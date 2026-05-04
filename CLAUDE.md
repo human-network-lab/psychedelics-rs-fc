@@ -1,0 +1,71 @@
+# psychedelics-rs-fc — Claude instructions
+
+## Project context
+
+Resting-state fMRI functional connectivity analysis comparing naturalistic psychedelic
+users (N=33) vs non-users (N=34) from Orłowski et al. (2025, Human Brain Mapping).
+Preregistration amendment: https://doi.org/10.17605/OSF.IO/CQUJR (amendment timestamped on OSF — link to be updated after submission)
+
+## Repo structure
+
+```
+scripts/confirmatory/   H1–H4 (preregistered — locked)
+scripts/exploratory/    E1–E6 (exploratory)
+scripts/fc/             FC computation pipeline
+scripts/qc/             motion QC and group matching
+scripts/preprocessing/  confound regression and scrubbing
+src/                    reusable library (fc, qc, stats, seeds, parcellation, io)
+notebooks/              narrative and QC exploration
+tests/                  pytest unit tests
+docs/decisions/         analysis decision log
+config/                 all parameters (config.yaml) and paths
+data/                   symlinks to fMRIPrep derivatives — never committed
+outputs/                pipeline outputs — never committed
+```
+
+## Data
+
+fMRIPrep 24.0.1 derivatives only (no raw BIDS in this repo).
+Data lives at the path defined in `config/config.yaml` → `paths.fmriprep`.
+Never commit data files. Never hardcode absolute paths.
+
+## Tech stack
+
+- Language: Python 3.11
+- Environment: `conda env create -f environment.yml` → activate `psychedelics-rs-fc`
+- Tests: `pytest tests/`
+- Linting: `ruff check src/`
+
+## Naming conventions
+
+Defined in `docs/naming.md`. Summary:
+- Subjects: `sub-[NNN]` (3-digit zero-padded, e.g. `sub-007`)
+- Groups: `group-users`, `group-nonusers`
+- Task: `task-rest` (resting-state only)
+- Atlas: `schaefer200-17networks`, `schaefer200-7networks`, `schaefer400-17networks`, `power264`
+- Seeds: `amygdala`, `dACC`, `DLPFC`, `mPFC`, `PCC`, `caudate`, `putamen`, `thalamus`, `vTHA`, `dTHA`
+- Metric: `pearson`
+- FC matrices: `sub-[NNN]_task-rest_atlas-[name]_metric-pearson_fc.tsv`
+- All filename construction via `src/psychedelics_rs_fc/io.py:make_filename` — no f-strings in scripts
+
+## Workflow rules
+
+- One branch per issue: `feat/issue-42-short-description`
+- PRs require passing tests + ruff + one reviewer approval before merge
+- Do not push to `main` directly
+- Results going into the paper → `reports/figures/` + entry in `docs/analysis_log.md`
+
+## Confirmatory hypothesis lock
+
+Scripts in `scripts/confirmatory/` (40–43) implement H1–H4 exactly as preregistered.
+Do NOT modify their statistical logic without a PI decision documented in `docs/decisions/`.
+
+## For Claude
+
+When helping in this repo:
+- Follow naming conventions in `docs/naming.md` strictly — always use `make_filename` from `src/psychedelics_rs_fc/io.py`
+- Prefer established libraries (nilearn, pingouin, statsmodels, bctpy, scipy)
+- Write tests in `tests/` for any new `src/` function
+- Do not delete or overwrite existing result files without confirmation
+- Flag any hardcoded paths as a bug immediately
+- Confirmatory scripts are locked to the preregistration — flag any proposed change
