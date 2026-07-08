@@ -33,7 +33,7 @@ KEEP_FUNC_PATTERNS = [
     re.compile(r".*_task-rest_desc-confounds_timeseries\.(tsv|json)$"),
 ]
 
-REMOVE_DIRS = {"fmap", "figures", "log"}
+REMOVE_DIRS = {"anat", "fmap", "figures", "log"}
 
 
 def should_keep(path: Path) -> bool:
