@@ -4,10 +4,11 @@ matplotlib.use("Agg")
 
 import nibabel as nib
 import numpy as np
+import pandas as pd
 import pytest
 from matplotlib.figure import Figure
 
-from psychedelics_rs_fc.plotting import plot_denoising_diagnostics
+from psychedelics_rs_fc.plotting import plot_denoising_diagnostics, plot_qcfc_diagnostics
 
 N_SCANS = 20
 
@@ -39,3 +40,22 @@ def test_plot_denoising_diagnostics_returns_figure(fake_run):
 
     assert isinstance(fig, Figure)
     assert len(fig.axes) >= 3
+
+
+def test_plot_qcfc_diagnostics_returns_figure():
+    labels = [f"p{i}" for i in range(10)]
+    n = len(labels)
+    rng = np.random.default_rng(0)
+
+    qcfc_data = rng.uniform(-1, 1, size=(n, n))
+    np.fill_diagonal(qcfc_data, np.nan)
+    qcfc = pd.DataFrame(qcfc_data, index=labels, columns=labels)
+
+    distance_data = rng.uniform(10, 150, size=(n, n))
+    np.fill_diagonal(distance_data, 0.0)
+    distance = pd.DataFrame(distance_data, index=labels, columns=labels)
+
+    fig = plot_qcfc_diagnostics(qcfc, distance, frac_significant=0.14, alpha=0.05, title="test")
+
+    assert isinstance(fig, Figure)
+    assert len(fig.axes) >= 2

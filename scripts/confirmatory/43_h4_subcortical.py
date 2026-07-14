@@ -13,7 +13,7 @@ Target: SMN_B parcels (Schaefer 200, 17-network).
 FDR correction across {H4a, H4b, H4c}.
 
 Inputs:
-    outputs/06_seed_fc/sub-*_task-rest_seed-{caudate,putamen,thalamus}_metric-pearson_seedfc.tsv
+    outputs/seed_fc/sub-*_task-rest_seed-{caudate,putamen,thalamus}_metric-pearson_seedfc.tsv
 
 Outputs:
     outputs/confirmatory/h4_subcortical/group_seed-caudate_desc-smnb_stats.tsv

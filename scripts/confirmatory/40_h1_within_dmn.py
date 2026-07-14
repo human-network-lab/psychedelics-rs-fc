@@ -10,7 +10,7 @@ Reports: Cohen's d, 95% CI, BF (JZS, r in {0.3, 0.5, sqrt(2)/2, 1.0}), TOST (SES
 Primary test: ANCOVA (age, sex, mean FD). Fallback: Welch's t / permutation (see decision 006).
 
 Inputs:
-    outputs/04_fc_matrices/sub-*_task-rest_atlas-schaefer200-17networks_metric-pearson_fc.tsv
+    outputs/fc/sub-*_task-rest_atlas-schaefer200-17networks_metric-pearson_fc.tsv
 
 Outputs:
     outputs/confirmatory/h1_within_dmn/group_desc-h1a_stats.tsv
