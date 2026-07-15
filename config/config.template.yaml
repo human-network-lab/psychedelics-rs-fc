@@ -13,6 +13,7 @@ paths:
 
 subjects:
   file:         config/participants.tsv
+  source_xlsx:  /path/to/Participants_info.xlsx  # raw scheduling sheet; see scripts/setup/01_make_participants_tsv.py
   exclude: []   # add sub-IDs with reason in docs/decisions/
 
 preprocessing:

@@ -1,13 +1,16 @@
 import numpy as np
 import pandas as pd
+import pingouin as pg
 import pytest
 from scipy import stats
 
 from psychedelics_rs_fc.qc import (
     compute_qcfc,
     mean_framewise_displacement,
+    motion_match_groups,
     qcfc_distance_correlation,
     qcfc_significant_fraction,
+    welch_ttest_by_group,
 )
 
 
@@ -144,3 +147,71 @@ def test_qcfc_distance_correlation_label_realignment():
     expected_r, _ = stats.pearsonr(qcfc_edges, distance_edges)
 
     assert r == pytest.approx(expected_r)
+
+
+def test_welch_ttest_by_group_matches_pingouin():
+    rng = np.random.default_rng(1)
+    x = rng.normal(0, 1, 20)
+    y = rng.normal(0.6, 1.5, 15)
+    values = pd.Series(np.concatenate([x, y]))
+    groups = pd.Series(["a"] * 20 + ["b"] * 15)
+
+    result = welch_ttest_by_group(values, groups)
+    expected = pg.ttest(x, y, correction=True)
+
+    assert result["t"] == pytest.approx(expected["T"].iloc[0])
+    assert result["p"] == pytest.approx(expected["p_val"].iloc[0])
+    assert result["dof"] == pytest.approx(expected["dof"].iloc[0])
+    assert result["n_a"] == 20
+    assert result["n_b"] == 15
+
+
+def test_welch_ttest_by_group_raises_on_wrong_group_count():
+    values = pd.Series([1, 2, 3])
+    groups = pd.Series(["a", "b", "c"])
+
+    with pytest.raises(ValueError):
+        welch_ttest_by_group(values, groups)
+
+
+def test_motion_match_groups_converges_to_nonsignificant():
+    rng = np.random.default_rng(0)
+    n = 15
+    subs_high = [f"sub-h{i:02d}" for i in range(n)]
+    subs_low = [f"sub-l{i:02d}" for i in range(n)]
+
+    fd_high = rng.normal(0.15, 0.03, n)
+    fd_high[:3] += 0.3  # inject a few high-motion outliers to force initial significance
+    fd_low = rng.normal(0.10, 0.03, n)
+
+    mean_fd = pd.Series(np.concatenate([fd_high, fd_low]), index=subs_high + subs_low)
+    groups = pd.Series(["high"] * n + ["low"] * n, index=subs_high + subs_low)
+
+    initial = welch_ttest_by_group(mean_fd, groups)
+    assert initial["p"] < 0.05  # sanity check: synthetic setup starts out significant
+
+    remaining, log = motion_match_groups(mean_fd, groups, alpha=0.05)
+
+    assert len(remaining) < len(mean_fd)
+    final = welch_ttest_by_group(mean_fd.loc[remaining], groups.loc[remaining])
+    assert final["p"] >= 0.05
+    assert log.iloc[-1]["p"] == pytest.approx(final["p"])
+    assert pd.isna(log.iloc[-1]["dropped_sub"])
+
+    dropped = log["dropped_sub"].dropna().tolist()
+    assert len(set(dropped)) == len(dropped)  # no duplicate drops
+    assert set(remaining) == set(mean_fd.index) - set(dropped)
+
+
+def test_motion_match_groups_no_drop_if_already_matched():
+    mean_fd = pd.Series(
+        [0.10, 0.11, 0.09, 0.10, 0.10, 0.11, 0.09, 0.10],
+        index=[f"sub-{i}" for i in range(8)],
+    )
+    groups = pd.Series(["a", "a", "a", "a", "b", "b", "b", "b"], index=mean_fd.index)
+
+    remaining, log = motion_match_groups(mean_fd, groups, alpha=0.05)
+
+    assert remaining == list(mean_fd.index)
+    assert len(log) == 1
+    assert pd.isna(log.iloc[0]["dropped_sub"])

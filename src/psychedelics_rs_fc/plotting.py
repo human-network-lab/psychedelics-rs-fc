@@ -106,3 +106,56 @@ def plot_qcfc_diagnostics(
         fig.suptitle(title)
     fig.tight_layout()
     return fig
+
+
+def plot_motion_match_diagnostics(
+    mean_fd: pd.Series,
+    groups: pd.Series,
+    log: pd.DataFrame,
+    alpha: float = 0.05,
+    title: str | None = None,
+) -> Figure:
+    """Between-group motion comparison and matching trajectory (§4.1 Motion QC item 2).
+
+    Left: each subject's mean FD, grouped and jittered, with group means
+    marked as horizontal bars — visibly overlapping distributions are
+    consistent with a non-significant Welch's t-test. Right: p-value across
+    matching iterations (a single point if no exclusions were needed);
+    dashed line marks alpha.
+    """
+    labels = sorted(groups.unique())
+    rng = np.random.default_rng(0)
+
+    fig, axes = plt.subplots(1, 2, figsize=(11, 5))
+
+    ax_strip = axes[0]
+    for i, label in enumerate(labels):
+        values = mean_fd[groups == label]
+        jitter = rng.uniform(-0.08, 0.08, size=len(values))
+        ax_strip.scatter(np.full(len(values), i) + jitter, values, alpha=0.6, s=25, label=label)
+        ax_strip.hlines(values.mean(), i - 0.15, i + 0.15, color="black", linewidth=2)
+    ax_strip.set_xticks(range(len(labels)))
+    ax_strip.set_xticklabels(labels)
+    ax_strip.set_ylabel("mean FD (mm)")
+    first_row = log.iloc[0]
+    ax_strip.set_title(
+        f"Full sample (n={int(first_row['n_a'] + first_row['n_b'])}): "
+        f"Welch's t={first_row['t']:.2f}, p={first_row['p']:.3f}"
+    )
+
+    ax_traj = axes[1]
+    ax_traj.plot(log["iteration"], log["p"], marker="o", color="black")
+    ax_traj.axhline(alpha, color="red", linestyle="--", linewidth=1, label=f"alpha={alpha}")
+    n_dropped = int(log["dropped_sub"].notna().sum())
+    ax_traj.set_xlabel("matching iteration")
+    ax_traj.set_ylabel("p-value")
+    ax_traj.set_title(f"Motion-matching trajectory\n{n_dropped} subject(s) dropped")
+    ax_traj.legend(loc="best", fontsize=8)
+    if len(log) == 1:
+        ax_traj.set_xlim(-0.5, 0.5)
+        ax_traj.set_xticks([0])
+
+    if title:
+        fig.suptitle(title)
+    fig.tight_layout()
+    return fig

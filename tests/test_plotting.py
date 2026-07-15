@@ -8,7 +8,11 @@ import pandas as pd
 import pytest
 from matplotlib.figure import Figure
 
-from psychedelics_rs_fc.plotting import plot_denoising_diagnostics, plot_qcfc_diagnostics
+from psychedelics_rs_fc.plotting import (
+    plot_denoising_diagnostics,
+    plot_motion_match_diagnostics,
+    plot_qcfc_diagnostics,
+)
 
 N_SCANS = 20
 
@@ -56,6 +60,40 @@ def test_plot_qcfc_diagnostics_returns_figure():
     distance = pd.DataFrame(distance_data, index=labels, columns=labels)
 
     fig = plot_qcfc_diagnostics(qcfc, distance, frac_significant=0.14, alpha=0.05, title="test")
+
+    assert isinstance(fig, Figure)
+    assert len(fig.axes) >= 2
+
+
+def test_plot_motion_match_diagnostics_no_drops():
+    subs = [f"sub-{i:02d}" for i in range(10)]
+    mean_fd = pd.Series([0.10, 0.11, 0.09, 0.10, 0.12, 0.11, 0.09, 0.10, 0.11, 0.10], index=subs)
+    groups = pd.Series(["users"] * 5 + ["nonusers"] * 5, index=subs)
+    log = pd.DataFrame(
+        [{"iteration": 0, "n_a": 5, "n_b": 5, "mean_fd_a": 0.104, "mean_fd_b": 0.102,
+          "t": 0.05, "p": 0.96, "dropped_sub": None}]
+    )
+
+    fig = plot_motion_match_diagnostics(mean_fd, groups, log, alpha=0.05, title="test")
+
+    assert isinstance(fig, Figure)
+    assert len(fig.axes) >= 2
+
+
+def test_plot_motion_match_diagnostics_with_drops():
+    subs = [f"sub-{i:02d}" for i in range(10)]
+    mean_fd = pd.Series([0.30, 0.11, 0.09, 0.10, 0.25, 0.11, 0.09, 0.10, 0.11, 0.10], index=subs)
+    groups = pd.Series(["users"] * 5 + ["nonusers"] * 5, index=subs)
+    log = pd.DataFrame(
+        [
+            {"iteration": 0, "n_a": 5, "n_b": 5, "mean_fd_a": 0.17, "mean_fd_b": 0.102,
+             "t": 3.1, "p": 0.02, "dropped_sub": "sub-00"},
+            {"iteration": 1, "n_a": 4, "n_b": 5, "mean_fd_a": 0.14, "mean_fd_b": 0.102,
+             "t": 1.2, "p": 0.08, "dropped_sub": None},
+        ]
+    )
+
+    fig = plot_motion_match_diagnostics(mean_fd, groups, log, alpha=0.05, title="test")
 
     assert isinstance(fig, Figure)
     assert len(fig.axes) >= 2

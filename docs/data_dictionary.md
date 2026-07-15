@@ -14,7 +14,17 @@ amendment: "ANCOVA with covariates (age, sex, mean FD)").
 | `age` | float | years | |
 | `sex` | string | `M` \| `F` | |
 
-Source: not yet available in this repo — needs to come from the original
-Orłowski et al. (2025) study records (see preregistration §2.2 for the
-reported sample statistics: users N=33, 15M/18F, mean age 29.0±5.2; non-users
-N=34, 16M/18F, mean age 29.5±7.6).
+Source: `subjects.source_xlsx` (`Participants_info.xlsx`, the original study's
+scheduling spreadsheet — not committed, lives alongside the fMRIPrep
+derivatives). Not a clean table: one row per time slot including empty slots,
+no-shows, and summary/aggregate rows. Cleaned into `config/participants.tsv`
+by `scripts/setup/01_make_participants_tsv.py`, via
+`src/psychedelics_rs_fc/participants.py:clean_participants`. Re-run that
+script any time `source_xlsx` changes — don't hand-edit `participants.tsv`.
+
+Two participants (`sub-54`, `sub-64`) are dropped during cleaning; see
+`docs/decisions/007_participant_exclusions.md` for why. Resulting sample
+(N=67: 33 users, 34 non-users) matches the demographics reported in the
+preregistration §2.2 almost exactly (users 15M/18F, age 29.0±5.2 — exact;
+non-users 16M/18F, age 29.5±7.5 vs. reported 7.6, likely a rounding
+difference).

@@ -91,7 +91,7 @@ def run(fmriprep_dir: Path, subject: str | None, execute: bool) -> None:
         if execute:
             for path in removals:
                 remove(path)
-            print(f"  -> done")
+            print("  -> done")
 
         total_removals += len(removals)
 

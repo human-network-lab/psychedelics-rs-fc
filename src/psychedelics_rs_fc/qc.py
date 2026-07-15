@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import numpy as np
 import pandas as pd
+import pingouin as pg
 from scipy import stats
 
 
@@ -73,3 +74,82 @@ def qcfc_distance_correlation(qcfc: pd.DataFrame, distance: pd.DataFrame) -> tup
 
     r, p = stats.pearsonr(qcfc_edges, distance_edges)
     return float(r), float(p)
+
+
+def welch_ttest_by_group(values: pd.Series, groups: pd.Series) -> dict:
+    """Welch's t-test on values between the two groups in `groups` (§4.1 Motion QC item 2).
+
+    Always uses Welch's (unequal-variance) correction, regardless of sample
+    size or variance homogeneity, per the preregistration's explicit choice
+    of test.
+    """
+    labels = sorted(groups.unique())
+    if len(labels) != 2:
+        raise ValueError(f"expected exactly 2 groups, got {labels}")
+    group_a, group_b = labels
+
+    x = values[groups == group_a]
+    y = values[groups == group_b]
+    result = pg.ttest(x, y, correction=True)
+
+    return {
+        "group_a": group_a,
+        "group_b": group_b,
+        "n_a": int(len(x)),
+        "n_b": int(len(y)),
+        "mean_a": float(x.mean()),
+        "mean_b": float(y.mean()),
+        "t": float(result["T"].iloc[0]),
+        "dof": float(result["dof"].iloc[0]),
+        "p": float(result["p_val"].iloc[0]),
+    }
+
+
+def motion_match_groups(
+    mean_fd: pd.Series, groups: pd.Series, alpha: float = 0.05, min_group_size: int = 2
+) -> tuple[list, pd.DataFrame]:
+    """Iteratively drop the highest-FD subject from the higher-motion group
+    until the between-group Welch's t-test on mean FD is no longer
+    significant (§4.1 Motion QC item 2). Returns the retained subject IDs and
+    a log of every iteration (including the final, non-significant one).
+    """
+    remaining = list(mean_fd.index)
+    log_rows = []
+    iteration = 0
+
+    while True:
+        current_fd = mean_fd.loc[remaining]
+        current_groups = groups.loc[remaining]
+        result = welch_ttest_by_group(current_fd, current_groups)
+
+        row = {
+            "iteration": iteration,
+            "n_a": result["n_a"],
+            "n_b": result["n_b"],
+            "mean_fd_a": result["mean_a"],
+            "mean_fd_b": result["mean_b"],
+            "t": result["t"],
+            "p": result["p"],
+            "dropped_sub": None,
+        }
+
+        if result["p"] >= alpha:
+            log_rows.append(row)
+            break
+
+        higher_motion_group = (
+            result["group_a"] if result["mean_a"] > result["mean_b"] else result["group_b"]
+        )
+        if row[f"n_{'a' if higher_motion_group == result['group_a'] else 'b'}"] <= min_group_size:
+            log_rows.append(row)
+            break
+
+        candidates = current_fd[current_groups == higher_motion_group]
+        sub_to_drop = candidates.idxmax()
+
+        row["dropped_sub"] = sub_to_drop
+        log_rows.append(row)
+        remaining.remove(sub_to_drop)
+        iteration += 1
+
+    return remaining, pd.DataFrame(log_rows)
