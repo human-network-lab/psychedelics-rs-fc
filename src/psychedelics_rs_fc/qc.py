@@ -13,6 +13,16 @@ def mean_framewise_displacement(framewise_displacement: pd.Series) -> float:
     return float(framewise_displacement.dropna().mean())
 
 
+def max_framewise_displacement(framewise_displacement: pd.Series) -> float:
+    """Peak FD across the run, ignoring the undefined first-volume NaN.
+
+    Post-hoc QC criterion (docs/decisions/008) — a rare but very large
+    motion spike can pass the mean-FD and %-flagged-volumes checks while
+    still being a data quality concern worth manual review.
+    """
+    return float(framewise_displacement.dropna().max())
+
+
 def compute_qcfc(fc_matrices: dict[str, pd.DataFrame], mean_fd: pd.Series) -> pd.DataFrame:
     """Edge-wise Spearman correlation between FC and mean FD, across subjects.
 

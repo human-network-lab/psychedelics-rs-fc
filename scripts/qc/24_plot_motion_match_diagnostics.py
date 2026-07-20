@@ -8,7 +8,9 @@ between-group motion comparison can be checked visually rather than just
 from the printed t/p values.
 
 Depends on 20_motion_summary.py and 22_motion_match_groups.py having already
-produced their outputs.
+produced their outputs. Subjects in config.yaml's subjects.exclude are
+dropped before plotting, matching what 22 actually computed (see
+docs/decisions/009).
 
 Usage
 -----
@@ -47,6 +49,8 @@ def run(config: dict) -> None:
     log = pd.read_csv(log_path, sep="\t")
 
     merged = participants.join(motion_summary, how="inner")
+    excluded_subs = set(config["subjects"]["exclude"])
+    merged = merged.drop(index=excluded_subs, errors="ignore")
 
     fig = plot_motion_match_diagnostics(
         merged["mean_fd"],

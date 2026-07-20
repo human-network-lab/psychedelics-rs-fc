@@ -4,6 +4,52 @@ One entry per result that feeds into the paper (per CLAUDE.md). Newest first.
 
 ---
 
+## 2026-07-20 — Motion QC exclusions applied; motion QC re-run (N=62)
+
+Following review of the peak-FD flag below, added a second criterion (mean
+FD >= 0.2mm) and **applied both as actual exclusions** — not just flags —
+via `config.yaml`'s `subjects.exclude` (see
+`docs/decisions/009_motion_qc_exclusions.md`). Both are deviations from the
+registered preregistration.
+
+**Excluded:** `sub-06`, `sub-21`, `sub-27`, `sub-45` (mean FD only) and
+`sub-57` (both peak and mean FD) — 5 subjects total. New cohort **N=62**
+(30 users, 32 non-users; down from 33/34).
+
+`motion_summary.tsv` still lists all 67 subjects with every flag column
+(for transparency/plotting); `21_qcfc_correlation.py`,
+`22_motion_match_groups.py`, and `24_plot_motion_match_diagnostics.py` now
+drop `subjects.exclude` subjects before computing anything.
+
+**Re-run results, N=62 vs. N=67:**
+- QC-FC significant fraction: **6.24%** (was 14.06%)
+- QC-FC vs. distance: r=**-0.044** (was -0.127), still p<0.000001
+- Between-group motion check: Welch's t(59.9)=0.726, p=**0.471** (was
+  p=0.99) — still not significant, groups remain motion-matched, no further
+  exclusions triggered
+
+The clear drop in both QC-FC metrics indicates these 5 subjects were
+disproportionately responsible for the residual motion-related connectivity
+contamination — good evidence the new criteria are catching something real,
+not just discarding data for no benefit.
+
+---
+
+## 2026-07-15 — Peak-FD review flag (post-hoc, deviation from preregistration)
+
+`scripts/qc/20_motion_summary.py` now also flags any subject with a
+single-volume FD >= 5mm (`preprocessing.fd_threshold_peak`), per PI decision
+after visually inspecting carpet plots during preprocessing QC. **Not in the
+preregistration** — see `docs/decisions/008_peak_fd_review_flag.md` for full
+rationale and why this needs to be reported as a deviation in the
+manuscript. Flag only, no automatic exclusion.
+
+**Result:** 1 subject flagged — `sub-57`, peak FD = 8.502mm (the same
+subject already noted as the highest-motion case during preprocessing QC).
+Pending PI review of whether to exclude.
+
+---
+
 ## 2026-07-15 — Preprocessing + Motion QC complete (§4.1)
 
 **Sample:** N=67 (33 users, 34 non-users). `sub-54` and `sub-64` excluded

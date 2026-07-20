@@ -16,6 +16,8 @@ dependencies:
   - pytest
   - ruff
   - ipykernel
+  - nbconvert
+  - nbformat
   - pip
   - pip:
       - bctpy

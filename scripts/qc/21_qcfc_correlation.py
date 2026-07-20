@@ -11,7 +11,8 @@ distance (item 3; Parkes et al., 2018), to check for residual
 distance-dependent motion contamination after cleaning.
 
 Depends on 20_motion_summary.py (mean FD) and 31_fc_matrix.py (FC matrices)
-having already run.
+having already run. Subjects in config.yaml's subjects.exclude are dropped
+before computing anything (see docs/decisions/009).
 
 Usage
 -----
@@ -48,7 +49,11 @@ def run(config: dict) -> None:
         sys.exit(f"{motion_summary_path} not found — run 20_motion_summary.py first")
 
     motion_summary = pd.read_csv(motion_summary_path, sep="\t", index_col="sub")
+    excluded_subs = set(config["subjects"]["exclude"])
+    motion_summary = motion_summary.drop(index=excluded_subs, errors="ignore")
     mean_fd = motion_summary["mean_fd"]
+    if excluded_subs:
+        print(f"Excluding {len(excluded_subs)} subject(s) per config subjects.exclude: {sorted(excluded_subs)}")
 
     atlas = load_schaefer_atlas(n_rois=config["parcellation"]["n_parcels_primary"], yeo_networks=17)
     atlas_name = atlas.name

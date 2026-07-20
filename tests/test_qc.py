@@ -6,6 +6,7 @@ from scipy import stats
 
 from psychedelics_rs_fc.qc import (
     compute_qcfc,
+    max_framewise_displacement,
     mean_framewise_displacement,
     motion_match_groups,
     qcfc_distance_correlation,
@@ -24,6 +25,12 @@ def test_mean_framewise_displacement_no_nan():
     fd = pd.Series([0.1, 0.2, 0.3])
 
     assert mean_framewise_displacement(fd) == pytest.approx((0.1 + 0.2 + 0.3) / 3)
+
+
+def test_max_framewise_displacement_ignores_leading_nan():
+    fd = pd.Series([np.nan, 0.1, 5.2, 0.3])
+
+    assert max_framewise_displacement(fd) == pytest.approx(5.2)
 
 
 def _make_fc_matrices(fd_values, target_edge=(0, 1), target_corr_strength=3.0, n_parcels=4, seed=0):
