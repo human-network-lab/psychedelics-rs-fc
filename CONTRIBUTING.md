@@ -53,7 +53,45 @@ docs/decisions/           one file per non-trivial analysis choice
 **Confirmatory scripts (40–49) are locked to the preregistration.**
 Any change to their logic requires a PI decision and a new entry in `docs/decisions/`.
 
-## 5. Coding standards
+## 5. Pipeline execution order
+
+The folder number ranges above (00–09, 10–19, 20–29, ...) group scripts by
+*stage*, not by run order — some scripts in a later-numbered folder are
+inputs to scripts in an earlier-numbered one (e.g. `qc/21_qcfc_correlation.py`
+needs FC matrices from `fc/31_fc_matrix.py`). Running scripts in plain
+numeric/folder order will fail partway through. The actual dependency order,
+for a full run from a fresh fMRIPrep derivatives folder:
+
+```
+scripts/setup/01_make_participants_tsv.py
+scripts/preprocessing/trim_fmriprep_output.py       # optional — saves disk
+scripts/preprocessing/10_confound_regression.py
+scripts/preprocessing/11_scrub_and_bandpass.py
+scripts/preprocessing/12_plot_denoising_diagnostics.py   # optional — visual QC
+scripts/fc/30_parcel_timeseries.py
+scripts/fc/31_fc_matrix.py
+scripts/qc/20_motion_summary.py
+scripts/qc/21_qcfc_correlation.py
+scripts/qc/23_plot_qcfc_diagnostics.py               # optional — visual QC
+scripts/qc/22_motion_match_groups.py
+```
+
+**`01_make_participants_tsv.py`** builds `config/participants.tsv` (group,
+age, sex per subject) from the raw scheduling spreadsheet at
+`subjects.source_xlsx` in `config.yaml` — that spreadsheet is one row per
+time slot, not a clean participant table, so don't hand-edit the sheet or the
+resulting `.tsv`; re-run the script instead if the source data changes. See
+`docs/data_dictionary.md` for the cleaning rules and
+`docs/decisions/007_participant_exclusions.md` for why 2 of the 69 scheduled
+subjects (`sub-54`, `sub-64`) are dropped, leaving the N=67 analysis sample.
+This step has to run before `22_motion_match_groups.py`, which needs group
+labels for the between-group motion comparison.
+
+Confirmatory (`40–49`) and exploratory (`50–59`) scripts run after this,
+once `scripts/fc/32_seed_timeseries.py` (seed-based FC, not yet built) also
+exists for the scripts that need seed FC rather than the full FC matrix.
+
+## 6. Coding standards
 
 - New functions in `src/` → matching test in `tests/`
 - No hardcoded paths — all paths via `config/config.yaml`
@@ -61,7 +99,7 @@ Any change to their logic requires a PI decision and a new entry in `docs/decisi
 - `notebooks/` = exploration only; clean up into `src/` before a PR
 - Follow naming conventions in `docs/naming.md` strictly
 
-## 6. Using Claude
+## 7. Using Claude
 
 We use Claude Code as a shared coding assistant. Setup:
 
@@ -77,7 +115,7 @@ Good uses: writing boilerplate, debugging, generating tests, explaining unfamili
 Not a substitute for: understanding what you run, reviewing your own output, making
 analysis decisions without discussing with the PI.
 
-## 7. Questions and communication
+## 8. Questions and communication
 
 - Conceptual / design questions → GitHub Discussion
 - Blockers on an issue → comment on the issue and tag `@kfinc`

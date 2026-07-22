@@ -7,6 +7,10 @@ outputs/
 # Local config with paths (template is committed; local copy is not)
 config/config.yaml
 
+# Real per-subject data (group/age/sex) — never committed, regenerate via
+# scripts/setup/01_make_participants_tsv.py
+config/participants.tsv
+
 # Large binary / imaging files
 *.nii
 *.nii.gz

@@ -12,7 +12,7 @@ Tests:
                       Descriptive only — not used for confirmatory inference.
 
 Inputs:
-    outputs/06_seed_fc/sub-*_task-rest_seed-{amygdala,dACC,DLPFC,mPFC,PCC}_metric-pearson_seedfc.tsv
+    outputs/seed_fc/sub-*_task-rest_seed-{amygdala,dACC,DLPFC,mPFC,PCC}_metric-pearson_seedfc.tsv
 
 Outputs:
     outputs/confirmatory/h3_seed_emotional/group_seed-{label}_desc-roi_stats.tsv

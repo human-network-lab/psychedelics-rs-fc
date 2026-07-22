@@ -1,0 +1,23 @@
+name: psychedelics-rs-fc
+channels:
+  - conda-forge
+dependencies:
+  - python=3.11
+  - numpy
+  - scipy
+  - pandas
+  - openpyxl
+  - nibabel
+  - nilearn
+  - statsmodels
+  - pingouin
+  - matplotlib
+  - pyyaml
+  - pytest
+  - ruff
+  - ipykernel
+  - nbconvert
+  - nbformat
+  - pip
+  - pip:
+      - bctpy

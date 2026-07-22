@@ -13,6 +13,7 @@ paths:
 
 subjects:
   file:         config/participants.tsv
+  source_xlsx:  /path/to/Participants_info.xlsx  # raw scheduling sheet; see scripts/setup/01_make_participants_tsv.py
   exclude: []   # add sub-IDs with reason in docs/decisions/
 
 preprocessing:
@@ -25,6 +26,8 @@ preprocessing:
   bandpass_high: 0.1           # Hz
   fd_threshold: 0.5            # mm — primary
   fd_threshold_strict: 0.3     # mm — sensitivity check
+  fd_threshold_peak: 5.0       # mm — post-hoc flag/exclusion, see docs/decisions/008-009
+  fd_threshold_mean_max: 0.2   # mm — post-hoc flag/exclusion, see docs/decisions/009
   scrub_before: 1              # volumes to censor before spike
   scrub_after: 2               # volumes to censor after spike
   max_censored_fraction: 0.30  # exclude participant if > 30% censored

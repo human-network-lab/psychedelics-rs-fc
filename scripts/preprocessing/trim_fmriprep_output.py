@@ -33,7 +33,7 @@ KEEP_FUNC_PATTERNS = [
     re.compile(r".*_task-rest_desc-confounds_timeseries\.(tsv|json)$"),
 ]
 
-REMOVE_DIRS = {"fmap", "figures", "log"}
+REMOVE_DIRS = {"anat", "fmap", "figures", "log"}
 
 
 def should_keep(path: Path) -> bool:
@@ -91,7 +91,7 @@ def run(fmriprep_dir: Path, subject: str | None, execute: bool) -> None:
         if execute:
             for path in removals:
                 remove(path)
-            print(f"  -> done")
+            print("  -> done")
 
         total_removals += len(removals)
 
