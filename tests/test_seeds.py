@@ -1,0 +1,164 @@
+import nibabel as nib
+import numpy as np
+import pandas as pd
+import pytest
+from nilearn.maskers import NiftiLabelsMasker
+
+from psychedelics_rs_fc.seeds import (
+    bilateral,
+    cortical_seed_parcels,
+    exclude_seed_voxels,
+    mean_parcel_signal,
+    merge_atlas_labels,
+    region_mean_timeseries,
+    resample_labels_to_grid,
+    seed_to_targets_fc,
+)
+
+LABELS = [
+    "17Networks_LH_DefaultA_PFCm_1",
+    "17Networks_LH_DefaultA_pCunPCC_1",
+    "17Networks_RH_DefaultA_PFCm_1",
+    "17Networks_LH_ContA_PFCl_1",
+    "17Networks_RH_ContB_PFCld_1",
+    "17Networks_RH_ContB_PFClv_1",
+]
+
+
+def test_cortical_seed_parcels_matches_network_region_pairs():
+    seeds = cortical_seed_parcels(
+        LABELS,
+        {
+            "mPFC": [("DefaultA", "PFCm")],
+            "DLPFC": [("ContA", "PFCl"), ("ContB", "PFCld")],
+        },
+    )
+
+    assert seeds["mPFC"] == [LABELS[0], LABELS[2]]
+    assert seeds["DLPFC"] == [LABELS[3], LABELS[4]]  # PFClv not included
+
+
+def test_cortical_seed_parcels_rejects_empty_seed():
+    with pytest.raises(ValueError, match="matches no parcel"):
+        cortical_seed_parcels(LABELS, {"dACC": [("SalVentAttnA", "FrMed")]})
+
+
+def test_bilateral():
+    assert bilateral({"caudate": "Caudate"}) == {"caudate": ["Left Caudate", "Right Caudate"]}
+
+
+def _atlas():
+    data = np.zeros((4, 4, 4), dtype=np.int16)
+    data[0] = 1  # Left Caudate
+    data[1] = 2  # Right Caudate
+    data[2] = 3  # Left Putamen
+    data[3, :2] = 4  # Right Putamen
+    labels = ["Background", "Left Caudate", "Right Caudate", "Left Putamen", "Right Putamen"]
+    return nib.Nifti1Image(data, np.eye(4)), labels
+
+
+def test_merge_atlas_labels_unions_left_and_right():
+    img, labels = _atlas()
+
+    merged = merge_atlas_labels(
+        img, labels, bilateral({"caudate": "Caudate", "putamen": "Putamen"})
+    )
+    data = np.asarray(merged.dataobj)
+
+    assert (data[:2] == 1).all()
+    assert (data[2] == 2).all() and (data[3, :2] == 2).all()
+    assert (data[3, 2:] == 0).all()
+
+
+def test_merge_atlas_labels_rejects_unknown_label():
+    img, labels = _atlas()
+
+    with pytest.raises(ValueError, match="not an atlas label"):
+        merge_atlas_labels(img, labels, {"amygdala": ["Left Amygdala"]})
+
+
+def test_merge_atlas_labels_rejects_label_in_two_regions():
+    img, labels = _atlas()
+
+    with pytest.raises(ValueError, match="more than one region"):
+        merge_atlas_labels(img, labels, {"a": ["Left Caudate"], "b": ["Left Caudate"]})
+
+
+def test_resample_labels_to_grid_keeps_integer_labels_on_coarser_grid():
+    img, _ = _atlas()
+    reference = nib.Nifti1Image(np.zeros((2, 2, 2), dtype=np.float32), np.diag([2, 2, 2, 1]))
+
+    resampled = resample_labels_to_grid(img, reference)
+
+    assert resampled.shape == (2, 2, 2)
+    assert set(np.unique(resampled)) <= {0, 1, 2, 3, 4}
+
+
+def test_exclude_seed_voxels_removes_only_seed_voxels():
+    targets = np.array([[1, 1, 2], [2, 0, 3]])
+    seed = np.array([[True, False, False], [True, True, False]])
+
+    exclusive = exclude_seed_voxels(targets, seed)
+
+    np.testing.assert_array_equal(exclusive, [[0, 1, 2], [0, 0, 3]])
+    np.testing.assert_array_equal(targets, [[1, 1, 2], [2, 0, 3]])  # input untouched
+
+
+def test_exclude_seed_voxels_rejects_shape_mismatch():
+    with pytest.raises(ValueError, match="shape mismatch"):
+        exclude_seed_voxels(np.zeros((2, 2), dtype=int), np.zeros((3, 2), dtype=bool))
+
+
+def test_region_mean_timeseries_matches_nilearn_masker():
+    img, labels = _atlas()
+    label_img = merge_atlas_labels(
+        img, labels, bilateral({"caudate": "Caudate", "putamen": "Putamen"})
+    )
+    rng = np.random.default_rng(0)
+    bold = rng.normal(size=(4, 4, 4, 20)).astype(np.float32)
+    bold_img = nib.Nifti1Image(bold, np.eye(4))
+
+    ours = region_mean_timeseries(bold, np.asarray(label_img.dataobj), ["caudate", "putamen"])
+    nilearn = NiftiLabelsMasker(labels_img=label_img, standardize=None).fit_transform(bold_img)
+
+    np.testing.assert_allclose(ours.to_numpy(), nilearn, rtol=1e-5)
+
+
+def test_region_mean_timeseries_omits_empty_region():
+    bold = np.random.default_rng(1).normal(size=(2, 2, 2, 5))
+    label_data = np.zeros((2, 2, 2), dtype=int)
+    label_data[0] = 2  # region 1 has no voxels
+
+    timeseries = region_mean_timeseries(bold, label_data, ["gone", "kept"])
+
+    assert list(timeseries.columns) == ["kept"]
+
+
+def test_region_mean_timeseries_rejects_grid_mismatch():
+    with pytest.raises(ValueError, match="do not match"):
+        region_mean_timeseries(np.zeros((2, 2, 2, 5)), np.zeros((3, 2, 2), dtype=int), ["a"])
+
+
+def test_mean_parcel_signal():
+    timeseries = pd.DataFrame({"a": [1.0, 2.0, 3.0], "b": [3.0, 4.0, 5.0], "c": [9.0, 9.0, 9.0]})
+
+    np.testing.assert_allclose(mean_parcel_signal(timeseries, ["a", "b"]), [2.0, 3.0, 4.0])
+
+
+def test_seed_to_targets_fc_fisher_z():
+    rng = np.random.default_rng(1)
+    seed = pd.Series(rng.normal(size=100))
+    targets = pd.DataFrame({"t1": seed + rng.normal(size=100), "t2": rng.normal(size=100)})
+
+    z = seed_to_targets_fc(seed, targets)
+
+    assert z["t1"] == pytest.approx(np.arctanh(np.corrcoef(seed, targets["t1"])[0, 1]))
+    assert list(z.index) == ["t1", "t2"]
+
+
+def test_seed_to_targets_fc_rejects_target_identical_to_seed():
+    seed = pd.Series(np.arange(10.0))
+    targets = pd.DataFrame({"self": seed, "other": np.sin(np.arange(10.0))})
+
+    with pytest.raises(ValueError, match="identical to the seed"):
+        seed_to_targets_fc(seed, targets)

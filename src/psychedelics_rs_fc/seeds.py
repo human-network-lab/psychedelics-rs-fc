@@ -1,0 +1,246 @@
+"""Seed and target region definitions and seed-based FC (preregistration §4.2-4.3, H3-H4).
+
+Cortical seeds are sets of Schaefer 200 (17-network) parcels; a cortical seed's
+signal is the mean of its parcels' timeseries (same definition as H1b).
+Subcortical seeds and the H3 target regions come from the Harvard-Oxford
+max-probability atlases thresholded at 50%, left and right merged into one
+bilateral region.
+
+The parcel/label choices below are the operationalisation of the
+preregistration's wording (e.g. "dACC: Schaefer salience/ventral attention
+parcels"); they are listed here so they can be reviewed in one place.
+"""
+
+from __future__ import annotations
+
+import nibabel as nib
+import numpy as np
+import pandas as pd
+from nilearn import image
+from nilearn.datasets import fetch_atlas_harvard_oxford
+
+from psychedelics_rs_fc.network import parse_network, parse_region
+
+# seed -> (17-network, region) pairs of Schaefer 200 parcels
+CORTICAL_SEEDS = {
+    "mPFC": [("DefaultA", "PFCm")],
+    "PCC": [("DefaultA", "pCunPCC")],
+    "dACC": [("SalVentAttnA", "FrMed")],
+    "DLPFC": [("ContA", "PFCl"), ("ContB", "PFCl"), ("ContB", "PFCld")],
+}
+
+# seed -> Harvard-Oxford subcortical label stem ("Left <stem>" + "Right <stem>")
+SUBCORTICAL_SEEDS = {
+    "amygdala": "Amygdala",
+    "caudate": "Caudate",
+    "putamen": "Putamen",
+    "thalamus": "Thalamus",
+}
+
+# H3 target -> Harvard-Oxford cortical labels (bilateral in this atlas)
+H3_CORTICAL_TARGETS = {
+    "ACC": ["Cingulate Gyrus, anterior division"],
+    "FMC": ["Frontal Medial Cortex"],
+    "frontalpole": ["Frontal Pole"],
+    "MFG": ["Middle Frontal Gyrus"],
+    "fusiform": [
+        "Temporal Fusiform Cortex, anterior division",
+        "Temporal Fusiform Cortex, posterior division",
+        "Temporal Occipital Fusiform Cortex",
+        "Occipital Fusiform Gyrus",
+    ],
+    "parahippocampal": [
+        "Parahippocampal Gyrus, anterior division",
+        "Parahippocampal Gyrus, posterior division",
+    ],
+}
+H3_SUBCORTICAL_TARGETS = ["amygdala"]
+
+HO_SUBCORTICAL = "sub-maxprob-thr50-2mm"
+HO_CORTICAL = "cort-maxprob-thr50-2mm"
+
+
+def cortical_seed_parcels(
+    labels: list[str], definitions: dict[str, list[tuple[str, str]]]
+) -> dict[str, list[str]]:
+    """Schaefer parcels of each cortical seed.
+
+    Parameters
+    ----------
+    labels : list of str
+        Schaefer parcel labels (no "Background").
+    definitions : dict
+        Seed name -> list of (17-network, region) pairs, e.g. `CORTICAL_SEEDS`.
+
+    Returns
+    -------
+    dict
+        Seed name -> parcel labels, in atlas order.
+
+    Raises
+    ------
+    ValueError
+        If a seed matches no parcel.
+    """
+    seeds = {}
+    for seed, pairs in definitions.items():
+        parcels = [
+            label for label in labels if (parse_network(label), parse_region(label)) in set(pairs)
+        ]
+        if not parcels:
+            raise ValueError(f"seed {seed!r} matches no parcel for {pairs}")
+        seeds[seed] = parcels
+    return seeds
+
+
+def merge_atlas_labels(
+    atlas_img: nib.Nifti1Image, atlas_labels: list[str], regions: dict[str, list[str]]
+) -> nib.Nifti1Image:
+    """Label image with one integer per region, each region the union of atlas labels.
+
+    Parameters
+    ----------
+    atlas_img : nib.Nifti1Image
+        Integer-labelled atlas (value i = ``atlas_labels[i]``).
+    atlas_labels : list of str
+        Label names, index = label value (index 0 = background).
+    regions : dict
+        Region name -> atlas label names to merge. Region k (in dict order)
+        gets value k + 1.
+
+    Returns
+    -------
+    nib.Nifti1Image
+        New label image on the atlas grid.
+
+    Raises
+    ------
+    ValueError
+        If a label name is not in the atlas, a label is used by two regions,
+        or a region ends up empty.
+    """
+    data = np.asarray(atlas_img.dataobj).astype(int)
+    merged = np.zeros(data.shape, dtype=np.int16)
+    used: set[str] = set()
+    for value, (region, names) in enumerate(regions.items(), start=1):
+        for name in names:
+            if name not in atlas_labels:
+                raise ValueError(f"{name!r} (region {region!r}) is not an atlas label")
+            if name in used:
+                raise ValueError(f"{name!r} assigned to more than one region")
+            used.add(name)
+            merged[data == atlas_labels.index(name)] = value
+        if not np.any(merged == value):
+            raise ValueError(f"region {region!r} has no voxels")
+    return nib.Nifti1Image(merged, atlas_img.affine)
+
+
+def load_harvard_oxford_regions(atlas_name: str, regions: dict[str, list[str]]) -> nib.Nifti1Image:
+    """Fetch a Harvard-Oxford atlas (cached by nilearn) and merge it into ``regions``."""
+    fetched = fetch_atlas_harvard_oxford(atlas_name)
+    atlas_img = (
+        fetched.maps if isinstance(fetched.maps, nib.Nifti1Image) else nib.load(fetched.maps)
+    )
+    return merge_atlas_labels(atlas_img, list(fetched.labels), regions)
+
+
+def bilateral(stems: dict[str, str]) -> dict[str, list[str]]:
+    """Region name -> ["Left <stem>", "Right <stem>"] for Harvard-Oxford subcortical labels."""
+    return {name: [f"Left {stem}", f"Right {stem}"] for name, stem in stems.items()}
+
+
+def resample_labels_to_grid(
+    label_img: nib.Nifti1Image, reference_img: nib.Nifti1Image
+) -> np.ndarray:
+    """Integer label array of ``label_img`` on the voxel grid of ``reference_img``.
+
+    Nearest-neighbour resampling, as `nilearn.maskers.NiftiLabelsMasker` does
+    with ``resampling_target="data"``.
+    """
+    resampled = image.resample_to_img(
+        label_img, reference_img, interpolation="nearest", force_resample=True, copy_header=True
+    )
+    return np.asarray(resampled.dataobj).astype(int)
+
+
+def exclude_seed_voxels(target_labels: np.ndarray, seed_mask: np.ndarray) -> np.ndarray:
+    """Target label array with the seed's voxels removed (seed precedence, decision 010).
+
+    Parameters
+    ----------
+    target_labels : np.ndarray
+        Integer target labels on the BOLD grid (0 = no target).
+    seed_mask : np.ndarray
+        Boolean seed mask on the same grid.
+
+    Returns
+    -------
+    np.ndarray
+        Copy of ``target_labels`` with 0 wherever ``seed_mask`` is True.
+
+    Raises
+    ------
+    ValueError
+        If the two arrays differ in shape.
+    """
+    if target_labels.shape != seed_mask.shape:
+        raise ValueError(f"shape mismatch: {target_labels.shape} vs {seed_mask.shape}")
+    exclusive = target_labels.copy()
+    exclusive[seed_mask] = 0
+    return exclusive
+
+
+def region_mean_timeseries(
+    bold_data: np.ndarray, label_data: np.ndarray, names: list[str]
+) -> pd.DataFrame:
+    """Mean BOLD timeseries of each region of a label array on the BOLD grid.
+
+    Parameters
+    ----------
+    bold_data : np.ndarray
+        4D BOLD data (x, y, z, time).
+    label_data : np.ndarray
+        3D integer labels on the same grid; value k + 1 is ``names[k]``.
+    names : list of str
+        Region names in label-value order.
+
+    Returns
+    -------
+    pd.DataFrame
+        One column per region that has voxels; regions left with no voxels
+        (e.g. a target entirely inside the seed) are omitted.
+
+    Raises
+    ------
+    ValueError
+        If the label array does not match the BOLD grid.
+    """
+    if label_data.shape != bold_data.shape[:3]:
+        raise ValueError(f"labels {label_data.shape} do not match BOLD {bold_data.shape[:3]}")
+    columns = {}
+    for value, name in enumerate(names, start=1):
+        mask = label_data == value
+        if mask.any():
+            columns[name] = bold_data[mask].mean(axis=0)
+    return pd.DataFrame(columns)
+
+
+def mean_parcel_signal(timeseries: pd.DataFrame, parcels: list[str]) -> pd.Series:
+    """Seed signal as the mean of its parcels' timeseries."""
+    return timeseries[parcels].mean(axis=1)
+
+
+def seed_to_targets_fc(seed: pd.Series, targets: pd.DataFrame) -> pd.Series:
+    """Fisher-z correlation of one seed signal with every target column.
+
+    Raises
+    ------
+    ValueError
+        If a target is perfectly correlated with the seed (e.g. the seed
+        itself), which would give an infinite z.
+    """
+    r = targets.corrwith(seed)
+    identical = r.index[np.isclose(r.abs(), 1.0)].tolist()
+    if identical:
+        raise ValueError(f"targets identical to the seed: {identical}")
+    return np.arctanh(r)
