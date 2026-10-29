@@ -9,6 +9,7 @@ from psychedelics_rs_fc.seeds import (
     cortical_seed_parcels,
     exclude_seed_voxels,
     mean_parcel_signal,
+    mean_seed_fc,
     merge_atlas_labels,
     region_mean_timeseries,
     resample_labels_to_grid,
@@ -162,3 +163,23 @@ def test_seed_to_targets_fc_rejects_target_identical_to_seed():
 
     with pytest.raises(ValueError, match="identical to the seed"):
         seed_to_targets_fc(seed, targets)
+
+
+def _seed_fc():
+    return pd.DataFrame(
+        {
+            "target_set": ["schaefer", "schaefer", "schaefer", "ho", "ho"],
+            "z": [0.1, 0.3, 0.9, 0.5, 0.7],
+        },
+        index=pd.Index(["p1", "p2", "p3", "ACC", "MFG"], name="target"),
+    )
+
+
+def test_mean_seed_fc_averages_selected_targets_within_set():
+    assert mean_seed_fc(_seed_fc(), ["p1", "p2"], "schaefer") == pytest.approx(0.2)
+    assert mean_seed_fc(_seed_fc(), ["ACC", "MFG"], "ho") == pytest.approx(0.6)
+
+
+def test_mean_seed_fc_rejects_target_from_other_set():
+    with pytest.raises(ValueError, match="not in 'schaefer'"):
+        mean_seed_fc(_seed_fc(), ["p1", "ACC"], "schaefer")

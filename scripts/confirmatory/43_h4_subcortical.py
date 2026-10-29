@@ -3,22 +3,131 @@ H4 — Subcortical seed-based FC: caudate, putamen, thalamus (NEW — this amend
 
 Motivation: Girn et al. (2026) mega-analysis. No GSR pipeline (see decision 001).
 
-Tests:
-    H4a (caudate -> SMN_B):  directional prior — increased coupling in users.
-    H4b (putamen -> SMN_B):  directional prior — increased coupling in users.
-    H4c (thalamus -> SMN_B): null-replication test. Primary quantity: BF01.
+Tests (outcome = mean seed-to-parcel Fisher-z over SMN_B parcels):
+    H4a (caudate -> SMN_B):  one-tailed, users > non-users (preregistered)
+    H4b (putamen -> SMN_B):  one-tailed, users > non-users (preregistered)
+    H4c (thalamus -> SMN_B): two-tailed null-replication test; primary quantity BF01
 
 Seeds: bilateral caudate / putamen / whole-thalamus (Harvard-Oxford, 50% threshold).
-Target: SMN_B parcels (Schaefer 200, 17-network).
+Target: SMN_B parcels (Schaefer 200, 17-network; 15 parcels).
 FDR correction across {H4a, H4b, H4c}.
+Primary test: ANCOVA (age, sex, mean FD); permutation test (10,000) as sensitivity.
+Also written: the same family with H4a/b two-tailed (group_desc-h4twotailed_stats.tsv),
+so the tail choice (docs/decisions/005, still empty) does not require a re-run.
 
 Inputs:
+    config/participants.tsv, outputs/qc/motion_summary.tsv
     outputs/seed_fc/sub-*_task-rest_seed-{caudate,putamen,thalamus}_metric-pearson_seedfc.tsv
 
 Outputs:
+    outputs/confirmatory/h4_subcortical/group_desc-h4_values.tsv
     outputs/confirmatory/h4_subcortical/group_seed-caudate_desc-smnb_stats.tsv
     outputs/confirmatory/h4_subcortical/group_seed-putamen_desc-smnb_stats.tsv
     outputs/confirmatory/h4_subcortical/group_seed-thalamus_desc-smnb_stats.tsv
+    outputs/confirmatory/h4_subcortical/group_desc-h4twotailed_stats.tsv
+
+Usage
+-----
+    python 43_h4_subcortical.py
 
 See: preregistration_amendment.md §3 H4
 """
+
+import sys
+from pathlib import Path
+
+import pandas as pd
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "src"))
+
+from psychedelics_rs_fc.config import load_config
+from psychedelics_rs_fc.io import make_filename
+from psychedelics_rs_fc.network import select_parcels
+from psychedelics_rs_fc.parcellation import load_schaefer_atlas
+from psychedelics_rs_fc.participants import build_analysis_cohort
+from psychedelics_rs_fc.seeds import mean_seed_fc
+from psychedelics_rs_fc.stats import compare_family
+
+COVARIATES = ["age", "sex", "mean_fd"]
+TARGET_NETWORK = "SomMotB"
+SEEDS = {"h4a": "caudate", "h4b": "putamen", "h4c": "thalamus"}
+PREREGISTERED_ALTERNATIVES = {"h4a": "greater", "h4b": "greater"}
+
+
+def compute_h4_values(
+    subjects: list[str], seed_fc_dir: Path, atlas_name: str, smnb: list[str]
+) -> pd.DataFrame:
+    rows = []
+    for sub_id in subjects:
+        row = {"sub": sub_id}
+        for outcome, seed in SEEDS.items():
+            seed_fc = pd.read_csv(
+                seed_fc_dir
+                / make_filename(sub=sub_id, seed=seed, metric="pearson", suffix="seedfc"),
+                sep="\t",
+                index_col="target",
+            )
+            row[outcome] = mean_seed_fc(seed_fc, smnb, atlas_name)
+        rows.append(row)
+    return pd.DataFrame(rows)
+
+
+def run(config: dict) -> None:
+    outputs_dir = Path(config["paths"]["outputs"])
+    out_dir = outputs_dir / "confirmatory" / "h4_subcortical"
+    out_dir.mkdir(parents=True, exist_ok=True)
+    stats_config = config["statistics"]
+
+    cohort = build_analysis_cohort(
+        pd.read_csv(config["subjects"]["file"], sep="\t"),
+        pd.read_csv(outputs_dir / "qc" / "motion_summary.tsv", sep="\t"),
+        config["subjects"]["exclude"],
+    )
+    atlas = load_schaefer_atlas(n_rois=config["parcellation"]["n_parcels_primary"], yeo_networks=17)
+    smnb = select_parcels(atlas.labels[1:], TARGET_NETWORK)
+    print(f"SMN_B: {len(smnb)} parcels")
+
+    values = compute_h4_values(cohort["sub"].tolist(), outputs_dir / "seed_fc", atlas.name, smnb)
+    values.to_csv(
+        out_dir / make_filename(task=None, desc="h4", suffix="values"), sep="\t", index=False
+    )
+    data = cohort.merge(values, on="sub")
+
+    def family(alternatives: dict[str, str]) -> pd.DataFrame:
+        result = compare_family(
+            data,
+            list(SEEDS),
+            COVARIATES,
+            stats_config["bf_prior_r"],
+            stats_config["sesoi_d"],
+            stats_config["n_permutations"],
+            alternatives,
+            stats_config["random_seed"],
+        )
+        bf10_columns = [c for c in result.columns if c.startswith("bf10_")]
+        for column in bf10_columns:
+            result[column.replace("bf10_", "bf01_")] = 1 / result[column]
+        return result
+
+    primary = family(PREREGISTERED_ALTERNATIVES)
+    for outcome, seed in SEEDS.items():
+        out_path = out_dir / make_filename(task=None, seed=seed, desc="smnb", suffix="stats")
+        primary.loc[[outcome]].to_csv(out_path, sep="\t")
+        print(f"wrote {out_path}")
+
+    two_tailed = family({})
+    out_path = out_dir / make_filename(task=None, desc="h4twotailed", suffix="stats")
+    two_tailed.to_csv(out_path, sep="\t")
+    print(f"wrote {out_path}")
+
+    print(primary.T.to_string())
+    print("\ntwo-tailed H4a/b:")
+    print(two_tailed.loc[["h4a", "h4b"]].T.to_string())
+
+
+def main() -> None:
+    run(load_config())
+
+
+if __name__ == "__main__":
+    main()

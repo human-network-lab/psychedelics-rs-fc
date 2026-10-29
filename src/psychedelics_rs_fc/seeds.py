@@ -244,3 +244,33 @@ def seed_to_targets_fc(seed: pd.Series, targets: pd.DataFrame) -> pd.Series:
     if identical:
         raise ValueError(f"targets identical to the seed: {identical}")
     return np.arctanh(r)
+
+
+def mean_seed_fc(seed_fc: pd.DataFrame, targets: list[str], target_set: str) -> float:
+    """Mean Fisher-z FC of one seed over a set of targets from one target set.
+
+    Parameters
+    ----------
+    seed_fc : pd.DataFrame
+        A seedfc table from 32_seed_timeseries.py (index = target, columns
+        ``target_set`` and ``z``).
+    targets : list of str
+        Targets to average over (e.g. SMN_B parcel labels, or H3 target names).
+    target_set : str
+        Which target set the targets belong to.
+
+    Returns
+    -------
+    float
+        Mean z over ``targets``.
+
+    Raises
+    ------
+    ValueError
+        If any requested target is missing from ``target_set``.
+    """
+    table = seed_fc.loc[seed_fc["target_set"] == target_set, "z"]
+    missing = sorted(set(targets) - set(table.index))
+    if missing:
+        raise ValueError(f"targets not in {target_set!r}: {missing}")
+    return float(table.loc[targets].mean())

@@ -4,6 +4,42 @@ One entry per result that feeds into the paper (per CLAUDE.md). Newest first.
 
 ---
 
+## 2026-10-29 — H4 (confirmatory), N=62
+
+**Seeds (`32_seed_timeseries.py`).** Bilateral caudate (268 voxels on the
+3 mm BOLD grid), putamen (450), whole thalamus (688) from Harvard–Oxford
+subcortical, 50% threshold. Outcome = mean seed-to-parcel Fisher-z over the
+15 SMN_B parcels (Schaefer 200, 17-network). No overlap between these seeds
+and their targets.
+
+**H4 (`43_h4_subcortical.py`)** — as preregistered: H4a/b one-tailed (users >
+non-users), H4c two-tailed with BF₀₁ as the primary quantity; FDR across
+{H4a, H4b, H4c}.
+
+| | d [95% CI] | ANCOVA p | p FDR | perm p | BF₀₁ (r=0.707) [r=0.3–1.0] | TOST p |
+|---|---|---|---|---|---|---|
+| H4a caudate–SMN_B (one-tailed) | −0.32 [−0.83, 0.19] | 0.861 | 0.928 | 0.863 | 7.86 [3.80–10.89] | 0.239 |
+| H4b putamen–SMN_B (one-tailed) | −0.04 [−0.55, 0.46] | 0.542 | 0.928 | 0.536 | 4.37 [2.32–5.93] | 0.039 |
+| H4c thalamus–SMN_B (two-tailed) | −0.03 [−0.53, 0.48] | 0.928 | 0.928 | 0.928 | 3.85 [2.09–5.19] | 0.034 |
+
+Two-tailed H4a/b (written to `group_desc-h4twotailed_stats.tsv`, so the
+open tail question in `docs/decisions/005` needs no re-run): H4a p = 0.279,
+BF₀₁ = 1.99; H4b p = 0.916, BF₀₁ = 3.81.
+
+**Reading (per §3 interpretation thresholds):** no group difference in H4.
+The predicted increase in caudate– and putamen–SMN_B coupling in users
+(Girn et al., 2026, acute, no GSR) is not seen: moderate evidence against
+it for both (directional BF₀₁ 7.9 and 4.4). For caudate the point estimate
+goes the other way (users lower, d = −0.32), so the strong directional BF
+reflects the wrong-direction estimate; two-tailed, the caudate result is
+inconclusive (BF₀₁ = 2.0). Putamen and thalamus are equivalent within
+d = ±0.5 (TOST p < 0.05); the thalamus null-replication prediction (H4c) is
+supported with moderate evidence (BF₀₁ = 3.8).
+
+Outputs: `outputs/confirmatory/h4_subcortical/`.
+
+---
+
 ## 2026-10-29 — H1 and H2 (confirmatory), N=62
 
 **Pipeline re-run first.** Steps `01`, `10`, `11`, `30`, `31`, `20–22` re-run
