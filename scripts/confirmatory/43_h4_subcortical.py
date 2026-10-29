@@ -30,6 +30,7 @@ Usage
 -----
     python 43_h4_subcortical.py
     python 43_h4_subcortical.py --n-parcels 400   # Schaefer 400 robustness (§4.2)
+    python 43_h4_subcortical.py --power264        # Power 264 robustness (§4.2)
 
 See: preregistration_amendment.md §3 H4
 """
@@ -44,7 +45,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "src"))
 
 from psychedelics_rs_fc.config import load_config
 from psychedelics_rs_fc.io import make_filename
-from psychedelics_rs_fc.network import select_parcels
+from psychedelics_rs_fc.network import parse_network, select_parcels
 from psychedelics_rs_fc.parcellation import load_schaefer_atlas
 from psychedelics_rs_fc.participants import build_analysis_cohort
 from psychedelics_rs_fc.seeds import mean_seed_fc
@@ -54,6 +55,7 @@ COVARIATES = ["age", "sex", "mean_fd"]
 TARGET_NETWORK = "SomMotB"
 SEEDS = {"h4a": "caudate", "h4b": "putamen", "h4c": "thalamus"}
 PREREGISTERED_ALTERNATIVES = {"h4a": "greater", "h4b": "greater"}
+POWER_ATLAS = "power264"
 
 
 def compute_h4_values(
@@ -76,14 +78,26 @@ def compute_h4_values(
     return pd.DataFrame(rows)
 
 
-def run(config: dict, n_parcels: int | None = None) -> None:
+def power_spheres_in_network(timeseries_dir: Path, network: str) -> list[str]:
+    """Power spheres whose centre lies in a Schaefer 200 parcel of ``network``."""
+    assignment = pd.read_csv(
+        timeseries_dir
+        / make_filename(task=None, atlas=POWER_ATLAS, desc="schaefer200", suffix="assignment"),
+        sep="\t",
+    ).dropna(subset=["parcel"])
+    in_network = assignment["parcel"].map(parse_network) == network
+    return assignment.loc[in_network, "roi"].tolist()
+
+
+def run(config: dict, n_parcels: int | None = None, power264: bool = False) -> None:
     outputs_dir = Path(config["paths"]["outputs"])
     primary_parcels = config["parcellation"]["n_parcels_primary"]
     atlas = load_schaefer_atlas(n_rois=n_parcels or primary_parcels, yeo_networks=17)
+    atlas_name = POWER_ATLAS if power264 else atlas.name
     out_dir = outputs_dir / "confirmatory" / "h4_subcortical"
-    if n_parcels and n_parcels != primary_parcels:
-        out_dir = out_dir / "robustness" / atlas.name
-    print(f"SMN_B from {atlas.name}; outputs in {out_dir}")
+    if power264 or (n_parcels and n_parcels != primary_parcels):
+        out_dir = out_dir / "robustness" / atlas_name
+    print(f"SMN_B from {atlas_name}; outputs in {out_dir}")
     out_dir.mkdir(parents=True, exist_ok=True)
     stats_config = config["statistics"]
 
@@ -92,10 +106,13 @@ def run(config: dict, n_parcels: int | None = None) -> None:
         pd.read_csv(outputs_dir / "qc" / "motion_summary.tsv", sep="\t"),
         config["subjects"]["exclude"],
     )
-    smnb = select_parcels(atlas.labels[1:], TARGET_NETWORK)
-    print(f"SMN_B: {len(smnb)} parcels")
+    if power264:
+        smnb = power_spheres_in_network(outputs_dir / "timeseries", TARGET_NETWORK)
+    else:
+        smnb = select_parcels(atlas.labels[1:], TARGET_NETWORK)
+    print(f"SMN_B: {len(smnb)} {atlas_name} ROIs")
 
-    values = compute_h4_values(cohort["sub"].tolist(), outputs_dir / "seed_fc", atlas.name, smnb)
+    values = compute_h4_values(cohort["sub"].tolist(), outputs_dir / "seed_fc", atlas_name, smnb)
     values.to_csv(
         out_dir / make_filename(task=None, desc="h4", suffix="values"), sep="\t", index=False
     )
@@ -143,9 +160,15 @@ def main() -> None:
         help="Schaefer parcel count (default: primary from config); "
         "a non-primary atlas writes to <out_dir>/robustness/<atlas>/",
     )
+    parser.add_argument(
+        "--power264",
+        action="store_true",
+        help="Power 264 spheres instead of Schaefer parcels (robustness, §4.2); "
+        "run 32_seed_timeseries.py --power264 first",
+    )
     args = parser.parse_args()
 
-    run(load_config(), args.n_parcels)
+    run(load_config(), args.n_parcels, args.power264)
 
 
 if __name__ == "__main__":

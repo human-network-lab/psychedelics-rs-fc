@@ -20,6 +20,7 @@ from nilearn import image
 from nilearn.datasets import fetch_atlas_harvard_oxford
 
 from psychedelics_rs_fc.network import parse_network, parse_region
+from psychedelics_rs_fc.parcellation import Atlas
 
 # seed -> (17-network, region) pairs of Schaefer 200 parcels
 CORTICAL_SEEDS = {
@@ -274,3 +275,73 @@ def mean_seed_fc(seed_fc: pd.DataFrame, targets: list[str], target_set: str) -> 
     if missing:
         raise ValueError(f"targets not in {target_set!r}: {missing}")
     return float(table.loc[targets].mean())
+
+
+def sphere_labels_on_grid(
+    centers_mm: np.ndarray, radius_mm: float, reference_img: nib.Nifti1Image
+) -> np.ndarray:
+    """Label array of spheres on a voxel grid (sphere k -> value k + 1).
+
+    A voxel belongs to a sphere if its centre lies within ``radius_mm`` of the
+    sphere centre; where spheres overlap, the nearest centre wins, so every
+    voxel is in at most one sphere (decision 010).
+
+    Parameters
+    ----------
+    centers_mm : np.ndarray
+        (n_spheres, 3) world coordinates in mm.
+    radius_mm : float
+        Sphere radius in mm.
+    reference_img : nib.Nifti1Image
+        Image defining the grid (shape and affine; only the first 3 dims used).
+
+    Returns
+    -------
+    np.ndarray
+        Integer labels with the reference image's 3D shape.
+
+    Raises
+    ------
+    ValueError
+        If a sphere contains no voxel centre.
+    """
+    shape = reference_img.shape[:3]
+    voxels = np.indices(shape).reshape(3, -1).T
+    voxel_mm = nib.affines.apply_affine(reference_img.affine, voxels)
+
+    labels = np.zeros(len(voxel_mm), dtype=np.int16)
+    nearest = np.full(len(voxel_mm), np.inf)
+    for k, center in enumerate(np.asarray(centers_mm, dtype=float)):
+        distance = np.linalg.norm(voxel_mm - center, axis=1)
+        take = (distance <= radius_mm) & (distance < nearest)
+        if not np.any(distance <= radius_mm):
+            raise ValueError(f"sphere {k} at {center} contains no voxel centre")
+        labels[take] = k + 1
+        nearest[take] = distance[take]
+    return labels.reshape(shape)
+
+
+def points_to_parcels(points_mm: np.ndarray, atlas: Atlas) -> list[str | None]:
+    """Atlas parcel label at each point (nearest voxel); None outside the parcels.
+
+    Parameters
+    ----------
+    points_mm : np.ndarray
+        (n_points, 3) world coordinates in mm.
+    atlas : Atlas
+        Integer-labelled atlas.
+
+    Returns
+    -------
+    list of str or None
+        One entry per point.
+    """
+    img = nib.load(atlas.maps)
+    data = np.asarray(img.dataobj).astype(int)
+    ijk = np.rint(nib.affines.apply_affine(np.linalg.inv(img.affine), points_mm)).astype(int)
+    parcels: list[str | None] = []
+    for i, j, k in ijk:
+        inside = all(0 <= c < n for c, n in zip((i, j, k), data.shape, strict=True))
+        value = data[i, j, k] if inside else 0
+        parcels.append(atlas.labels[value] if value > 0 else None)
+    return parcels

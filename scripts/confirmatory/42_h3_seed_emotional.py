@@ -31,6 +31,7 @@ Usage
 -----
     python 42_h3_seed_emotional.py
     python 42_h3_seed_emotional.py --n-parcels 400   # Schaefer 400 robustness (§4.2)
+    python 42_h3_seed_emotional.py --power264        # Power 264 robustness (§4.2)
 
 See: preregistration_amendment.md §3 H3, docs/decisions/010
 """
@@ -56,6 +57,7 @@ H3_TARGETS = list(H3_CORTICAL_TARGETS) + H3_SUBCORTICAL_TARGETS
 TARGET_SET_PRIMARY = "harvardoxford-exclusive"
 TARGET_SET_SENSITIVITY = "harvardoxford"
 SENSITIVITY_SUFFIX = "overlap"
+POWER_ATLAS = "power264"
 
 
 def targets_for(seed: str) -> list[str]:
@@ -83,12 +85,14 @@ def compute_h3_values(subjects: list[str], seed_fc_dir: Path, atlas_name: str) -
     return pd.DataFrame(rows)
 
 
-def run(config: dict, n_parcels: int | None = None) -> None:
+def run(config: dict, n_parcels: int | None = None, power264: bool = False) -> None:
     outputs_dir = Path(config["paths"]["outputs"])
     primary_parcels = config["parcellation"]["n_parcels_primary"]
     atlas_name = load_schaefer_atlas(n_rois=n_parcels or primary_parcels, yeo_networks=17).name
+    if power264:
+        atlas_name = POWER_ATLAS
     out_dir = outputs_dir / "confirmatory" / "h3_seed_emotional"
-    if n_parcels and n_parcels != primary_parcels:
+    if power264 or (n_parcels and n_parcels != primary_parcels):
         out_dir = out_dir / "robustness" / atlas_name
     print(f"cortical seeds from {atlas_name}; outputs in {out_dir}")
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -145,9 +149,15 @@ def main() -> None:
         help="Schaefer parcel count (default: primary from config); "
         "a non-primary atlas writes to <out_dir>/robustness/<atlas>/",
     )
+    parser.add_argument(
+        "--power264",
+        action="store_true",
+        help="Power 264 spheres instead of Schaefer parcels (robustness, §4.2); "
+        "run 32_seed_timeseries.py --power264 first",
+    )
     args = parser.parse_args()
 
-    run(load_config(), args.n_parcels)
+    run(load_config(), args.n_parcels, args.power264)
 
 
 if __name__ == "__main__":

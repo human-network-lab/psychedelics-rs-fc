@@ -4,6 +4,47 @@ One entry per result that feeds into the paper (per CLAUDE.md). Newest first.
 
 ---
 
+## 2026-10-29 — Robustness of H3 and H4 to parcellation: Power 264
+
+Preregistration §4.2, second robustness atlas. Operationalisation: Power et
+al. (2011) coordinates (nilearn `fetch_coords_power_2011`), 5 mm spheres on
+the BOLD grid (nearest centre wins where spheres touch); each sphere assigned
+to the Schaefer 200 parcel containing its centre (236/264 inside a parcel).
+Cortical seeds = mean of the spheres inside the seed's Schaefer 200 parcels
+(mPFC 9, PCC 5, dACC 7, DLPFC 9 spheres); SMN_B = 16 spheres in SomMotB
+parcels. Anatomy of seeds and targets unchanged, ROI shape and size changed.
+Subcortical seeds, Harvard–Oxford targets and decision 010 unchanged (seed
+voxels = the seed's sphere voxels). Power coordinates come from an older MNI
+template than the data (MNI152NLin2009cAsym); offset typically 1–2 mm.
+
+| | Schaefer 200: d, p (FDR), BF₀₁ | Power 264: d, p (FDR), BF₀₁ |
+|---|---|---|
+| H3 amygdala | 0.54, 0.027 (0.058), 0.62 | 0.54, 0.027 (0.136), 0.62 |
+| H3 dACC | −0.15, 0.575 (0.575), 3.33 | −0.13, 0.632 (0.632), 3.47 |
+| H3 DLPFC | 0.26, 0.283 (0.354), 2.49 | 0.15, 0.509 (0.632), 3.36 |
+| H3 mPFC | 0.59, 0.018 (0.058), 0.43 | 0.37, 0.132 (0.219), 1.60 |
+| H3 PCC | 0.51, 0.035 (0.058), 0.71 | 0.46, 0.062 (0.154), 1.00 |
+| H4a caudate (one-tailed) | −0.32, 0.861 (0.928), 7.86 | −0.09, 0.584 (0.642), 4.90 |
+| H4b putamen (one-tailed) | −0.04, 0.542 (0.928), 4.37 | 0.15, 0.266 (0.642), 2.33 |
+| H4c thalamus | −0.03, 0.928 (0.928), 3.85 | 0.06, 0.642 (0.642), 3.76 |
+
+**Reading:** H4 conclusions unchanged (no increase in users; thalamus BF₀₁
+3.8). Two-tailed H4a/b on Power: BF₀₁ 3.7 / 3.3. In H3 the direction of
+every seed is the same as with Schaefer 200/400, but the cortical-seed
+effects are smaller with spheres: mPFC d 0.37 (Schaefer 200: 0.59, 400:
+0.69), PCC 0.46; none passes FDR. The amygdala seed is atlas-independent;
+its FDR p changes only because the other p-values in the family change.
+
+**Across the three parcellations:** the H3 mPFC/PCC effect is consistent in
+sign and of moderate size with parcel-based seeds but shrinks with small
+spherical seeds, so its magnitude depends on how the cortical seed is
+defined. This fits the confirmatory status (FDR p = 0.058, inconclusive BF):
+a direction-consistent pattern, not a robust effect.
+
+Outputs: `outputs/confirmatory/h{3,4}_*/robustness/power264/`.
+
+---
+
 ## 2026-10-29 — Robustness of H3 and H4 to parcellation: Schaefer 400
 
 Preregistration §4.2: seed-based analyses repeated with Schaefer 400

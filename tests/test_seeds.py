@@ -4,6 +4,7 @@ import pandas as pd
 import pytest
 from nilearn.maskers import NiftiLabelsMasker
 
+from psychedelics_rs_fc.parcellation import Atlas
 from psychedelics_rs_fc.seeds import (
     bilateral,
     cortical_seed_parcels,
@@ -11,9 +12,11 @@ from psychedelics_rs_fc.seeds import (
     mean_parcel_signal,
     mean_seed_fc,
     merge_atlas_labels,
+    points_to_parcels,
     region_mean_timeseries,
     resample_labels_to_grid,
     seed_to_targets_fc,
+    sphere_labels_on_grid,
 )
 
 LABELS = [
@@ -183,3 +186,36 @@ def test_mean_seed_fc_averages_selected_targets_within_set():
 def test_mean_seed_fc_rejects_target_from_other_set():
     with pytest.raises(ValueError, match="not in 'schaefer'"):
         mean_seed_fc(_seed_fc(), ["p1", "ACC"], "schaefer")
+
+
+def test_sphere_labels_on_grid_radius_and_nearest_centre_wins():
+    reference = nib.Nifti1Image(np.zeros((9, 9, 9), dtype=np.float32), np.eye(4))
+    centers = np.array([[2.0, 4.0, 4.0], [5.0, 4.0, 4.0]])  # 3 mm apart, radius 2
+
+    labels = sphere_labels_on_grid(centers, 2.0, reference)
+
+    assert labels[2, 4, 4] == 1 and labels[5, 4, 4] == 2
+    assert labels[3, 4, 4] == 1  # 1 mm from sphere 1, 2 mm from sphere 2
+    assert labels[4, 4, 4] == 2
+    assert labels[2, 4, 7] == 0  # 3 mm away from both
+    assert (labels == 1).sum() > 1
+
+
+def test_sphere_labels_on_grid_rejects_empty_sphere():
+    reference = nib.Nifti1Image(np.zeros((3, 3, 3), dtype=np.float32), np.diag([3, 3, 3, 1]))
+
+    with pytest.raises(ValueError, match="contains no voxel"):
+        sphere_labels_on_grid(np.array([[1.5, 1.5, 1.5]]), 1.0, reference)
+
+
+def test_points_to_parcels(tmp_path):
+    data = np.zeros((4, 4, 4), dtype=np.int16)
+    data[0] = 1
+    data[1] = 2
+    path = tmp_path / "atlas.nii.gz"
+    nib.save(nib.Nifti1Image(data, np.eye(4)), path)
+    atlas = Atlas(name="toy", maps=str(path), labels=["Background", "first", "second"])
+
+    parcels = points_to_parcels(np.array([[0, 1, 1], [1.2, 2, 2], [3, 0, 0], [9, 9, 9]]), atlas)
+
+    assert parcels == ["first", "second", None, None]
