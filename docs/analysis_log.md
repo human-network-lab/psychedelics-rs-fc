@@ -4,6 +4,47 @@ One entry per result that feeds into the paper (per CLAUDE.md). Newest first.
 
 ---
 
+## 2026-10-29 — H3 (confirmatory, ROI-level), N=62
+
+**Seeds** (`src/psychedelics_rs_fc/seeds.py`): amygdala = Harvard–Oxford
+subcortical, bilateral, 50%; mPFC = 6 `DefaultA_PFCm` parcels; PCC = 4
+`DefaultA_pCunPCC`; dACC = 4 `SalVentAttnA_FrMed`; DLPFC = 9 `ContA/ContB
+PFCl` + `ContB PFCld`. **Targets**: Harvard–Oxford cortical, 50% (ACC, FMC,
+frontal pole, MFG, fusiform = 4 divisions, parahippocampal = 2 divisions) +
+amygdala. Outcome = mean Fisher-z over the targets.
+
+**Primary** = targets minus the seed's voxels (decision 010, recorded before
+this analysis); amygdala seed has 6 targets (no amygdala→amygdala). FDR
+across the 5 seeds, two-tailed.
+
+| Seed | d [95% CI] | ANCOVA p | p FDR | perm p | BF₀₁ (r=0.707) | TOST p |
+|---|---|---|---|---|---|---|
+| amygdala | 0.54 [0.02, 1.05] | 0.027 | 0.058 | 0.028 | 0.62 | 0.555 |
+| dACC | −0.15 [−0.66, 0.36] | 0.575 | 0.575 | 0.573 | 3.33 | 0.087 |
+| DLPFC | 0.26 [−0.25, 0.77] | 0.283 | 0.354 | 0.282 | 2.49 | 0.173 |
+| mPFC | 0.59 [0.07, 1.11] | 0.018 | 0.058 | 0.017 | 0.43 | 0.633 |
+| PCC | 0.51 [−0.00, 1.03] | 0.035 | 0.058 | 0.033 | 0.71 | 0.520 |
+
+**Sensitivity — overlap included** (`group_desc-h3overlap_stats.tsv`): same
+picture; amygdala, mPFC, PCC uncorrected p = 0.027 / 0.037 / 0.034, all
+FDR p = 0.061; dACC and DLPFC n.s.
+
+**Reading (per §3 interpretation thresholds):** no FDR-significant group
+difference in H3. Amygdala, mPFC and PCC seeds show higher connectivity to
+the emotional-processing targets in users (d ≈ 0.5–0.6, uncorrected p <
+0.05, permutation p agrees), but FDR p = 0.058 and the Bayes factors are
+inconclusive (BF₁₀ 1.4–2.3, i.e. BF₀₁ 0.4–0.7). dACC gives moderate
+evidence against a difference (BF₀₁ = 3.3); DLPFC inconclusive. Not a
+global offset: mean whole-brain FC does not differ between groups
+(d = −0.05, checked 2026-10-29 while testing `stats.py`).
+
+**Not done:** H3 supplementary seed-to-voxel maps (FSL randomise, TFCE;
+descriptive only) — FSL not installed.
+
+Outputs: `outputs/confirmatory/h3_seed_emotional/`.
+
+---
+
 ## 2026-10-29 — H4 (confirmatory), N=62
 
 **Seeds (`32_seed_timeseries.py`).** Bilateral caudate (268 voxels on the
