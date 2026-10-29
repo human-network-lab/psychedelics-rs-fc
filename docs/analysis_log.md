@@ -4,6 +4,62 @@ One entry per result that feeds into the paper (per CLAUDE.md). Newest first.
 
 ---
 
+## 2026-10-29 — H1 and H2 (confirmatory), N=62
+
+**Pipeline re-run first.** Steps `01`, `10`, `11`, `30`, `31`, `20–22` re-run
+from scratch on a fresh download of the task-rest fMRIPrep files (67
+subjects). All N=62 motion QC numbers reproduce the 2026-07-20 entry exactly
+(QC-FC 6.24%, distance r=-0.044, Welch t(59.9)=0.726, p=0.471).
+*Correction to the 2026-07-15 entry:* the highest flagged-volume fractions are
+`sub-27` (26.4%) and `sub-06` (14.2%), not `sub-57` (11.8%). Still no subject
+over the 30% threshold, and both are excluded by decision 009, so the cohort
+is unchanged.
+
+**Statistics (`src/psychedelics_rs_fc/stats.py`).** One function per
+preregistered quantity, combined by `compare_family`: ANCOVA (age, sex, mean
+FD; primary), permutation test of the ANCOVA group t (10,000, seed 42),
+Cohen's d + 95% CI, JZS BF₁₀ for r ∈ {0.3, 0.5, 0.7071, 1.0}, TOST (SESOI
+d=0.5, converted to raw units with the pooled SD), BH-FDR within family. d,
+BF and TOST use the unadjusted group difference. The JZS BF is computed by
+numerical integration because pingouin ≥0.6 dropped one-sided BFs (needed
+for H4a/b); the two-sided result matches `pingouin.bayesfactor_ttest`.
+Positive effects = users > non-users.
+
+**H1 (`40_h1_within_dmn.py`)** — DN_A = 14 parcels; mPFC seed = 6
+`DefaultA_PFCm` parcels, PCC seed = 4 `DefaultA_pCunPCC` parcels.
+
+| | d [95% CI] | ANCOVA p | p FDR | perm p | BF₀₁ (r=0.707) | TOST p |
+|---|---|---|---|---|---|---|
+| H1a within-DN_A | 0.34 [−0.17, 0.86] | 0.137 | 0.203 | 0.140 | 1.79 | 0.270 |
+| H1b mPFC–PCC | 0.30 [−0.21, 0.81] | 0.203 | 0.203 | 0.205 | 2.13 | 0.219 |
+
+**H2 (`41_h2_dmn_between_network.py`)** — primary 7-network membership =
+label of the same parcel in the Schaefer 200 7-network atlas (DMN 46, CON 30,
+SN 22 parcels). Collapsing 17-network names instead (§4.2 wording) changes
+the network of 31/200 parcels (DMN 43, CON 37, SN 26); run as a separate
+sensitivity family — same conclusions.
+
+| | d [95% CI] | ANCOVA p | p FDR | perm p | BF₀₁ (r=0.707) | TOST p |
+|---|---|---|---|---|---|---|
+| H2a DMN–CON | 0.32 [−0.20, 0.83] | 0.167 | 0.333 | 0.165 | 2.02 | 0.235 |
+| H2b DMN–SN | 0.04 [−0.47, 0.55] | 0.824 | 0.824 | 0.822 | 3.82 | 0.039 |
+| H2a collapsed | 0.32 [−0.20, 0.83] | 0.172 | 0.345 | 0.168 | 2.01 | 0.236 |
+| H2b collapsed | 0.05 [−0.46, 0.56] | 0.754 | 0.754 | 0.748 | 3.81 | 0.040 |
+
+**Reading (per §3 interpretation thresholds):** no FDR-significant group
+difference in H1 or H2. H1a, H1b and H2a are inconclusive (BF₀₁ < 3; small
+positive d, i.e. users ≥ non-users, opposite to the acute desynchronisation
+prediction). H2b gives moderate evidence against a group difference (BF₀₁ =
+3.8) and is equivalent within d = ±0.5 (TOST p = 0.039).
+
+**Open:** whether the primary H2 labeling stays as Schaefer 7-network labels
+(H2 wording) or switches to collapsed 17-network names (§4.2 wording) — PI
+decision, to be recorded in `docs/decisions/`.
+
+Outputs: `outputs/confirmatory/h1_within_dmn/`, `outputs/confirmatory/h2_dmn_between/`.
+
+---
+
 ## 2026-07-20 — Motion QC exclusions applied; motion QC re-run (N=62)
 
 Following review of the peak-FD flag below, added a second criterion (mean

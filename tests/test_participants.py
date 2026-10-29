@@ -1,7 +1,8 @@
 import numpy as np
 import pandas as pd
+import pytest
 
-from psychedelics_rs_fc.participants import clean_participants
+from psychedelics_rs_fc.participants import build_analysis_cohort, clean_participants
 
 
 def _raw_row(**kwargs):
@@ -43,3 +44,39 @@ def test_clean_participants_empty_input_returns_empty_frame():
 
     assert clean.empty
     assert list(clean.columns) == ["sub", "group", "age", "sex"]
+
+
+def _participants():
+    return pd.DataFrame(
+        {
+            "sub": ["sub-01", "sub-02", "sub-03", "sub-04"],
+            "group": ["users", "nonusers", "users", "nonusers"],
+            "age": [30, 31, 28, 40],
+            "sex": ["F", "M", "M", "F"],
+        }
+    )
+
+
+def _motion():
+    return pd.DataFrame(
+        {"sub": ["sub-04", "sub-03", "sub-02", "sub-01"], "mean_fd": [0.1, 0.2, 0.3, 0.4]}
+    )
+
+
+def test_build_analysis_cohort_drops_excluded_and_attaches_mean_fd():
+    cohort = build_analysis_cohort(_participants(), _motion(), exclude=["sub-02"])
+
+    assert cohort["sub"].tolist() == ["sub-01", "sub-03", "sub-04"]
+    assert cohort["mean_fd"].tolist() == [0.4, 0.2, 0.1]
+
+
+def test_build_analysis_cohort_rejects_unknown_exclusion():
+    with pytest.raises(ValueError, match="unknown subjects"):
+        build_analysis_cohort(_participants(), _motion(), exclude=["sub-99"])
+
+
+def test_build_analysis_cohort_rejects_missing_mean_fd():
+    motion = _motion()[_motion()["sub"] != "sub-03"]
+
+    with pytest.raises(ValueError, match="no mean FD"):
+        build_analysis_cohort(_participants(), motion, exclude=[])
