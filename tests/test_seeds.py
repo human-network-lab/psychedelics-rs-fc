@@ -16,6 +16,7 @@ from psychedelics_rs_fc.seeds import (
     region_mean_timeseries,
     resample_labels_to_grid,
     seed_to_targets_fc,
+    seed_to_voxel_fc,
     sphere_labels_on_grid,
 )
 
@@ -219,3 +220,22 @@ def test_points_to_parcels(tmp_path):
     parcels = points_to_parcels(np.array([[0, 1, 1], [1.2, 2, 2], [3, 0, 0], [9, 9, 9]]), atlas)
 
     assert parcels == ["first", "second", None, None]
+
+
+def test_seed_to_voxel_fc_matches_numpy_corrcoef():
+    rng = np.random.default_rng(3)
+    bold = rng.normal(size=(3, 3, 2, 40))
+    mask = np.ones((3, 3, 2), dtype=bool)
+    mask[0, 0, 0] = False
+    seed = bold[1, 1, 1] + rng.normal(size=40)
+
+    z = seed_to_voxel_fc(bold, mask, seed)
+
+    expected = [np.arctanh(np.corrcoef(v, seed)[0, 1]) for v in bold[mask]]
+    np.testing.assert_allclose(z, expected, rtol=1e-6)
+    assert len(z) == mask.sum()
+
+
+def test_seed_to_voxel_fc_rejects_wrong_seed_length():
+    with pytest.raises(ValueError, match="volumes"):
+        seed_to_voxel_fc(np.zeros((2, 2, 2, 10)), np.ones((2, 2, 2), dtype=bool), np.zeros(9))

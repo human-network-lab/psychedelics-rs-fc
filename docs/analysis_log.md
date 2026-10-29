@@ -4,6 +4,37 @@ One entry per result that feeds into the paper (per CLAUDE.md). Newest first.
 
 ---
 
+## 2026-10-29 — H3 supplementary: seed-to-voxel group maps (descriptive), N=62
+
+`scripts/confirmatory/44_h3_wholebrain.py`. Per subject and H3 seed
+(Schaefer 200 seeds, amygdala HO): Fisher-z FC of the seed with every voxel
+of the group mask (intersection of the 62 fMRIPrep brain masks, 58,517
+voxels at 3 mm), maps smoothed 6 mm FWHM. Group model as for the ROI level
+(users vs non-users + age, sex, mean FD), two-sided, permutation inference
+with TFCE, 5,000 permutations (seed 42). The preregistration names FSL
+randomise; this uses nilearn `non_parametric_inference` (permuted OLS +
+TFCE), FSL not installed.
+
+| Seed | min FWE p (TFCE) | voxels FWE p < 0.05 | peak t | peak MNI (x, y, z) | peak location (HO, 25%) |
+|---|---|---|---|---|---|
+| amygdala | 0.72 | 0 | 4.26 | 54, −39, −12 | right white matter |
+| dACC | 0.79 | 0 | −4.26 | −48, −33, −15 | left white matter |
+| DLPFC | 0.95 | 0 | −4.60 | 36, −69, 0 | right white matter |
+| mPFC | 0.32 | 0 | 4.39 | −42, −60, −15 | left temporal-occipital fusiform |
+| PCC | 0.68 | 0 | −4.63 | 63, −12, 27 | right postcentral gyrus |
+
+**Reading:** no voxel survives whole-brain FWE correction for any seed
+(descriptive analysis, as preregistered). Three of five peaks lie in white
+matter because the fMRIPrep brain mask includes it; restricting to a
+grey-matter mask would be a natural refinement if these maps go into a
+figure. Maps for figures: `group_seed-*_desc-wholebrain_tstat.nii.gz`,
+FWE: `..._logpfwe.nii.gz`.
+
+Outputs: `outputs/confirmatory/h3_seed_emotional/wholebrain/`, subject maps
+in `outputs/seed_voxel/` (69 MB).
+
+---
+
 ## 2026-10-29 — Robustness of H3 and H4 to parcellation: Power 264
 
 Preregistration §4.2, second robustness atlas. Operationalisation: Power et

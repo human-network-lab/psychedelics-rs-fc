@@ -345,3 +345,42 @@ def points_to_parcels(points_mm: np.ndarray, atlas: Atlas) -> list[str | None]:
         value = data[i, j, k] if inside else 0
         parcels.append(atlas.labels[value] if value > 0 else None)
     return parcels
+
+
+def seed_to_voxel_fc(bold_data: np.ndarray, mask: np.ndarray, seed: np.ndarray) -> np.ndarray:
+    """Fisher-z correlation of a seed timeseries with every voxel inside ``mask``.
+
+    Parameters
+    ----------
+    bold_data : np.ndarray
+        4D BOLD data (x, y, z, time).
+    mask : np.ndarray
+        3D boolean brain mask on the same grid.
+    seed : np.ndarray
+        Seed timeseries, one value per volume.
+
+    Returns
+    -------
+    np.ndarray
+        z values of the in-mask voxels, in ``bold_data[mask]`` order. Voxels
+        with a flat timeseries get NaN.
+
+    Raises
+    ------
+    ValueError
+        If the mask or the seed does not match the BOLD data.
+    """
+    if mask.shape != bold_data.shape[:3]:
+        raise ValueError(f"mask {mask.shape} does not match BOLD {bold_data.shape[:3]}")
+    if len(seed) != bold_data.shape[3]:
+        raise ValueError(f"seed has {len(seed)} volumes, BOLD has {bold_data.shape[3]}")
+    voxels = bold_data[mask].astype(np.float64)
+    voxels -= voxels.mean(axis=1, keepdims=True)
+    seed_centered = np.asarray(seed, dtype=np.float64) - np.mean(seed)
+    with np.errstate(invalid="ignore", divide="ignore"):
+        r = (
+            voxels
+            @ seed_centered
+            / (np.linalg.norm(voxels, axis=1) * np.linalg.norm(seed_centered))
+        )
+    return np.arctanh(np.clip(r, -1 + 1e-7, 1 - 1e-7))
