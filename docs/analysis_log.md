@@ -4,6 +4,47 @@ One entry per result that feeds into the paper (per CLAUDE.md). Newest first.
 
 ---
 
+## 2026-10-29 — Robustness of H3 and H4 to parcellation: Schaefer 400
+
+Preregistration §4.2: seed-based analyses repeated with Schaefer 400
+(17-network). Same rules, only the parcellation changes: cortical seeds
+re-selected by network/region name (mPFC 12, PCC 12, dACC 7, DLPFC 12
+parcels; DLPFC = `ContA_PFCl` + `ContB_PFCld`, Schaefer 400 has no
+`ContB_PFCl`), SMN_B = 31 parcels; subcortical seeds and Harvard–Oxford
+targets unchanged; decision 010 applied with the Schaefer 400 seed masks.
+Seed outputs now carry the `atlas-` entity in their filenames; the primary
+(Schaefer 200) H3/H4 statistics were re-run and are identical to the
+entries below (12 files, max difference 0).
+
+| | Schaefer 200: d, p (FDR), BF₀₁ | Schaefer 400: d, p (FDR), BF₀₁ |
+|---|---|---|
+| H3 amygdala | 0.54, 0.027 (0.058), 0.62 | 0.54, 0.027 (0.068), 0.62 |
+| H3 dACC | −0.15, 0.575 (0.575), 3.33 | −0.14, 0.604 (0.604), 3.41 |
+| H3 DLPFC | 0.26, 0.283 (0.354), 2.49 | 0.16, 0.504 (0.604), 3.25 |
+| H3 mPFC | 0.59, 0.018 (0.058), 0.43 | 0.69, 0.006 (0.029), 0.20 |
+| H3 PCC | 0.51, 0.035 (0.058), 0.71 | 0.49, 0.042 (0.069), 0.81 |
+| H4a caudate (one-tailed) | −0.32, 0.861 (0.928), 7.86 | −0.32, 0.866 (0.891), 7.93 |
+| H4b putamen (one-tailed) | −0.04, 0.542 (0.928), 4.37 | 0.02, 0.445 (0.891), 3.60 |
+| H4c thalamus | −0.03, 0.928 (0.928), 3.85 | −0.02, 0.891 (0.891), 3.85 |
+
+(The amygdala seed is atlas-independent; only its targets' exclusion masks
+could change, and they do not overlap any cortical seed.)
+
+**Reading:** H4 conclusions are unchanged. The H3 pattern is stable —
+amygdala, mPFC and PCC higher in users with d ≈ 0.5–0.7, dACC and DLPFC
+not different. With Schaefer 400 the mPFC seed passes FDR (p = 0.029,
+BF₁₀ = 5.0, moderate evidence for a difference); this is a robustness
+analysis, so the confirmatory H3 result remains the Schaefer 200 one
+(FDR p = 0.058). Overlap-included Schaefer 400 version: amygdala, mPFC,
+PCC FDR p = 0.067.
+
+**Open:** Power 264 robustness (§4.2) — needs an operationalisation of the
+cortical seeds and SMN_B in Power ROIs (PI decision).
+
+Outputs: `outputs/confirmatory/h{3,4}_*/robustness/schaefer400-17networks/`.
+
+---
+
 ## 2026-10-29 — H3 (confirmatory, ROI-level), N=62
 
 **Seeds** (`src/psychedelics_rs_fc/seeds.py`): amygdala = Harvard–Oxford

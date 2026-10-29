@@ -22,20 +22,21 @@ exclusions are applied in the confirmatory scripts.
 
 Inputs:
     outputs/cleaned/sub-*_task-rest_desc-cleaned_bold.nii.gz
-    outputs/timeseries/sub-*_task-rest_atlas-schaefer200-17networks_timeseries.tsv
+    outputs/timeseries/sub-*_task-rest_atlas-{atlas}_timeseries.tsv   ({atlas} = schaefer200-17networks by default)
 
 Outputs:
-    outputs/seed_timeseries/sub-*_task-rest_desc-seeds_timeseries.tsv
-    outputs/seed_timeseries/sub-*_task-rest_desc-h3targets_timeseries.tsv
-    outputs/seed_fc/sub-*_task-rest_seed-{label}_metric-pearson_seedfc.tsv
+    outputs/seed_timeseries/sub-*_task-rest_atlas-{atlas}_desc-seeds_timeseries.tsv
+    outputs/seed_timeseries/sub-*_task-rest_atlas-{atlas}_desc-h3targets_timeseries.tsv
+    outputs/seed_fc/sub-*_task-rest_seed-{label}_atlas-{atlas}_metric-pearson_seedfc.tsv
         rows = targets, columns: target_set, z
-    outputs/seed_fc/group_desc-h3overlap_voxels.tsv
+    outputs/seed_fc/group_atlas-{atlas}_desc-h3overlap_voxels.tsv
         per seed x target: target voxels, voxels shared with the seed
 
 Usage
 -----
     python 32_seed_timeseries.py                  # all subjects
     python 32_seed_timeseries.py --subject sub-01  # single subject
+    python 32_seed_timeseries.py --n-parcels 400   # Schaefer 400 robustness (§4.2); run 30 first
 """
 
 import argparse
@@ -154,7 +155,7 @@ def seed_fc_table(
     return table
 
 
-def run(config: dict, subject: str | None) -> None:
+def run(config: dict, subject: str | None, n_parcels: int | None = None) -> None:
     fmriprep_dir = Path(config["paths"]["fmriprep"])
     outputs_dir = Path(config["paths"]["outputs"])
     cleaned_dir = outputs_dir / "cleaned"
@@ -178,7 +179,7 @@ def run(config: dict, subject: str | None) -> None:
 
     reference_img = nib.load(subjects[0][1])
     grid = build_grid_regions(
-        reference_img.slicer[..., 0], config["parcellation"]["n_parcels_primary"]
+        reference_img.slicer[..., 0], n_parcels or config["parcellation"]["n_parcels_primary"]
     )
     atlas, target_names = grid["atlas"], grid["target_names"]
     for seed, parcels in grid["cortical_seeds"].items():
@@ -186,7 +187,7 @@ def run(config: dict, subject: str | None) -> None:
 
     overlap = overlap_table(grid["targets"], target_names, grid["seed_masks"])
     overlap.to_csv(
-        seed_fc_dir / make_filename(task=None, desc="h3overlap", suffix="voxels"),
+        seed_fc_dir / make_filename(task=None, atlas=atlas.name, desc="h3overlap", suffix="voxels"),
         sep="\t",
         index=False,
     )
@@ -224,12 +225,14 @@ def run(config: dict, subject: str | None) -> None:
             axis=1,
         )
         seeds_ts.to_csv(
-            seed_ts_dir / make_filename(sub=sub_id, desc="seeds", suffix="timeseries"),
+            seed_ts_dir
+            / make_filename(sub=sub_id, atlas=atlas.name, desc="seeds", suffix="timeseries"),
             sep="\t",
             index=False,
         )
         targets_ts.to_csv(
-            seed_ts_dir / make_filename(sub=sub_id, desc="h3targets", suffix="timeseries"),
+            seed_ts_dir
+            / make_filename(sub=sub_id, atlas=atlas.name, desc="h3targets", suffix="timeseries"),
             sep="\t",
             index=False,
         )
@@ -244,7 +247,9 @@ def run(config: dict, subject: str | None) -> None:
             )
             seed_fc.to_csv(
                 seed_fc_dir
-                / make_filename(sub=sub_id, seed=seed, metric="pearson", suffix="seedfc"),
+                / make_filename(
+                    sub=sub_id, seed=seed, atlas=atlas.name, metric="pearson", suffix="seedfc"
+                ),
                 sep="\t",
             )
         print(f"{sub_id}: {seeds_ts.shape[1]} seeds, {targets_ts.shape[1]} H3 targets")
@@ -255,9 +260,12 @@ def main() -> None:
         description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
     )
     parser.add_argument("--subject", metavar="sub-XX", help="Process a single subject only")
+    parser.add_argument(
+        "--n-parcels", type=int, help="Schaefer parcel count (default: primary from config)"
+    )
     args = parser.parse_args()
 
-    run(load_config(), args.subject)
+    run(load_config(), args.subject, args.n_parcels)
 
 
 if __name__ == "__main__":

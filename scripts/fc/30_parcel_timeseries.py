@@ -4,12 +4,14 @@ Extract parcel-mean BOLD timeseries per subject (preregistration §4.2-4.3).
 Uses the primary parcellation (Schaefer 200, 17-network Yeo labels) applied
 to each subject's cleaned (confound-regressed + bandpass-filtered) BOLD from
 11_scrub_and_bandpass.py. Subjects excluded by 11 (>30% flagged volumes) have
-no cleaned BOLD and are skipped.
+no cleaned BOLD and are skipped. ``--n-parcels 400`` runs the Schaefer 400
+robustness parcellation (§4.2) instead.
 
 Usage
 -----
     python 30_parcel_timeseries.py                  # all subjects
     python 30_parcel_timeseries.py --subject sub-01  # single subject
+    python 30_parcel_timeseries.py --n-parcels 400   # robustness atlas
 """
 
 import argparse
@@ -29,7 +31,7 @@ def find_subjects(fmriprep_dir: Path, subject: str | None) -> list[Path]:
     return sorted(p for p in fmriprep_dir.iterdir() if p.is_dir() and p.name.startswith("sub-"))
 
 
-def run(config: dict, subject: str | None) -> None:
+def run(config: dict, subject: str | None, n_parcels: int | None = None) -> None:
     fmriprep_dir = Path(config["paths"]["fmriprep"])
     outputs_dir = Path(config["paths"]["outputs"])
 
@@ -37,7 +39,9 @@ def run(config: dict, subject: str | None) -> None:
     timeseries_dir = outputs_dir / "timeseries"
     timeseries_dir.mkdir(parents=True, exist_ok=True)
 
-    atlas = load_schaefer_atlas(n_rois=config["parcellation"]["n_parcels_primary"], yeo_networks=17)
+    atlas = load_schaefer_atlas(
+        n_rois=n_parcels or config["parcellation"]["n_parcels_primary"], yeo_networks=17
+    )
 
     for sub_dir in find_subjects(fmriprep_dir, subject):
         sub_id = sub_dir.name
@@ -53,9 +57,7 @@ def run(config: dict, subject: str | None) -> None:
 
         timeseries = extract_parcel_timeseries(cleaned_bold_path, atlas)
 
-        out_path = timeseries_dir / make_filename(
-            sub=sub_id, atlas=atlas.name, suffix="timeseries"
-        )
+        out_path = timeseries_dir / make_filename(sub=sub_id, atlas=atlas.name, suffix="timeseries")
         timeseries.to_csv(out_path, sep="\t", index=False)
         print(f"{sub_id}: wrote {out_path} {timeseries.shape}")
 
@@ -65,9 +67,12 @@ def main() -> None:
         description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
     )
     parser.add_argument("--subject", metavar="sub-XX", help="Process a single subject only")
+    parser.add_argument(
+        "--n-parcels", type=int, help="Schaefer parcel count (default: primary from config)"
+    )
     args = parser.parse_args()
 
-    run(load_config(), args.subject)
+    run(load_config(), args.subject, args.n_parcels)
 
 
 if __name__ == "__main__":

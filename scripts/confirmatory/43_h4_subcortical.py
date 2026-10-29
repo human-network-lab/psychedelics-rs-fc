@@ -17,7 +17,7 @@ so the tail choice (docs/decisions/005, still empty) does not require a re-run.
 
 Inputs:
     config/participants.tsv, outputs/qc/motion_summary.tsv
-    outputs/seed_fc/sub-*_task-rest_seed-{caudate,putamen,thalamus}_metric-pearson_seedfc.tsv
+    outputs/seed_fc/sub-*_task-rest_seed-{caudate,putamen,thalamus}_atlas-{atlas}_metric-pearson_seedfc.tsv
 
 Outputs:
     outputs/confirmatory/h4_subcortical/group_desc-h4_values.tsv
@@ -29,10 +29,12 @@ Outputs:
 Usage
 -----
     python 43_h4_subcortical.py
+    python 43_h4_subcortical.py --n-parcels 400   # Schaefer 400 robustness (§4.2)
 
 See: preregistration_amendment.md §3 H4
 """
 
+import argparse
 import sys
 from pathlib import Path
 
@@ -63,7 +65,9 @@ def compute_h4_values(
         for outcome, seed in SEEDS.items():
             seed_fc = pd.read_csv(
                 seed_fc_dir
-                / make_filename(sub=sub_id, seed=seed, metric="pearson", suffix="seedfc"),
+                / make_filename(
+                    sub=sub_id, seed=seed, atlas=atlas_name, metric="pearson", suffix="seedfc"
+                ),
                 sep="\t",
                 index_col="target",
             )
@@ -72,9 +76,14 @@ def compute_h4_values(
     return pd.DataFrame(rows)
 
 
-def run(config: dict) -> None:
+def run(config: dict, n_parcels: int | None = None) -> None:
     outputs_dir = Path(config["paths"]["outputs"])
+    primary_parcels = config["parcellation"]["n_parcels_primary"]
+    atlas = load_schaefer_atlas(n_rois=n_parcels or primary_parcels, yeo_networks=17)
     out_dir = outputs_dir / "confirmatory" / "h4_subcortical"
+    if n_parcels and n_parcels != primary_parcels:
+        out_dir = out_dir / "robustness" / atlas.name
+    print(f"SMN_B from {atlas.name}; outputs in {out_dir}")
     out_dir.mkdir(parents=True, exist_ok=True)
     stats_config = config["statistics"]
 
@@ -83,7 +92,6 @@ def run(config: dict) -> None:
         pd.read_csv(outputs_dir / "qc" / "motion_summary.tsv", sep="\t"),
         config["subjects"]["exclude"],
     )
-    atlas = load_schaefer_atlas(n_rois=config["parcellation"]["n_parcels_primary"], yeo_networks=17)
     smnb = select_parcels(atlas.labels[1:], TARGET_NETWORK)
     print(f"SMN_B: {len(smnb)} parcels")
 
@@ -126,7 +134,18 @@ def run(config: dict) -> None:
 
 
 def main() -> None:
-    run(load_config())
+    parser = argparse.ArgumentParser(
+        description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
+    )
+    parser.add_argument(
+        "--n-parcels",
+        type=int,
+        help="Schaefer parcel count (default: primary from config); "
+        "a non-primary atlas writes to <out_dir>/robustness/<atlas>/",
+    )
+    args = parser.parse_args()
+
+    run(load_config(), args.n_parcels)
 
 
 if __name__ == "__main__":
