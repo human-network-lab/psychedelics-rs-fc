@@ -13,7 +13,7 @@ Target: SMN_B parcels (Schaefer 200, 17-network; 15 parcels).
 FDR correction across {H4a, H4b, H4c}.
 Primary test: ANCOVA (age, sex, mean FD); permutation test (10,000) as sensitivity.
 Also written: the same family with H4a/b two-tailed (group_desc-h4twotailed_stats.tsv),
-so the tail choice (docs/decisions/005, still empty) does not require a re-run.
+as a sensitivity result (decision 005: one-tailed, as registered on OSF 28mjc).
 
 Inputs:
     config/participants.tsv, outputs/qc/motion_summary.tsv

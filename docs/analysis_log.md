@@ -4,6 +4,25 @@ One entry per result that feeds into the paper (per CLAUDE.md). Newest first.
 
 ---
 
+## 2026-10-30 — Registered text checked on OSF (28mjc)
+
+The amendment is registered as [osf.io/28mjc](https://osf.io/28mjc)
+(2026-06-24, no updates); README now links it. Two points where the
+registered form and `preregistration/preregistration_amendment.md` differ:
+
+- **Tails of H4a/b:** the form says one-tailed in three places; the local
+  §6 row "All two-tailed" is not in the form. As run; decision 005.
+- **QC-FC criterion (§4.1 item 1):** the form says the FD threshold "is
+  tightened iteratively until QC–FC is non-significant"; the local text says
+  only "tighten FD threshold". At FD 0.3 mm the criterion is still
+  significant (ρ = 0.33, p = 0.009), so the entry below ("The preregistration
+  names no further step") does not hold for the registered text. Open;
+  decision 011.
+
+No result changed.
+
+---
+
 ## 2026-10-30 — Primary analysis (N=64, FD 0.3): robustness atlases and H3 seed-to-voxel maps
 
 Same steps as for N=62 (entries of 2026-10-29), on the primary analysis:

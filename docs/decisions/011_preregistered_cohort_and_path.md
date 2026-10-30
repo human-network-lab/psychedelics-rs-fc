@@ -32,12 +32,20 @@ sensitivity analysis.
 Results: `docs/analysis_log.md`, entries of 2026-10-30 (primary) and
 2026-10-29 (N=62).
 
-## Status: as preregistered, with one point to state in Methods
+## Status: open — the registered text asks for further tightening
 
 After tightening, the QC-FC criterion is still significant (N=64, ρ = 0.33,
-p = 0.009). The preregistration names no step beyond the tightened
-threshold; mean FD is a covariate in every confirmatory model, and the
+p = 0.009). Mean FD is a covariate in every confirmatory model, and the
 edge-wise QC-FC fraction falls from 14.1 % (N=67, FD 0.5) to 9.6 %.
+
+The local `preregistration/preregistration_amendment.md` (§4.1) says only
+"If significant, tighten FD threshold." The registered form on OSF
+([28mjc](https://osf.io/28mjc), analysis plan, motion QC item 1; checked
+2026-10-30) says the threshold "is tightened iteratively until QC–FC is
+non-significant". Read literally, the preregistered path continues below
+FD 0.3 mm (e.g. 0.2 mm), with the > 30 % rule applied at each step. How the
+primary analysis handles this is open (PI decision); FD 0.3 mm / N=64
+remains the primary analysis until it is settled.
 
 ## Rationale
 
