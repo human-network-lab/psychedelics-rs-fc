@@ -47,6 +47,11 @@ FD 0.3 mm (e.g. 0.2 mm), with the > 30 % rule applied at each step. How the
 primary analysis handles this is open (PI decision); FD 0.3 mm / N=64
 remains the primary analysis until it is settled.
 
+Continued on 2026-10-30 (`docs/analysis_log.md`): at FD 0.2 mm the rule
+removes 10 subjects (N=57) and the criterion is still significant
+(ρ = 0.32, p = 0.016); FD 0.15 would leave N=34 and FD 0.1 N=6. The
+iteration does not converge before the sample is lost.
+
 ## Rationale
 
 The visual QC that motivated decision 009 identified five subjects with

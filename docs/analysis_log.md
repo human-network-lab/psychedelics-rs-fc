@@ -4,6 +4,39 @@ One entry per result that feeds into the paper (per CLAUDE.md). Newest first.
 
 ---
 
+## 2026-10-30 — Registered QC-FC rule continued: FD 0.2 mm (sensitivity, QC only)
+
+**Why.** The registered form (28mjc) tightens FD "iteratively until QC–FC is
+non-significant"; at FD 0.3 the criterion is still significant (entry
+below). Local `config/config_fd02.yaml` (FD 0.2, `subjects.exclude: []`,
+`paths.outputs: outputs_fd02/`); scripts 10, 11, 30, 31, 20, 21, 22. No
+confirmatory test run. Log `outputs_fd02/run_2026-10-30_fd02.log`.
+
+**Cohort.** The > 30 % rule removes 10 subjects: `sub-06`, `sub-27`,
+`sub-45` (as at FD 0.3), `sub-21`, `sub-57` (decision 009 list) and
+`sub-26`, `sub-35`, `sub-37`, `sub-44`, `sub-49` (32–39 % flagged; mean FD
+0.12–0.16). **N=57, 28 users / 29 non-users.** Mean flagged fraction 14.4 %
+(FD 0.3: 4.3 %).
+
+| FD (mm) | N (users / non-users) | ρ (mean FC, mean FD) | p | QC-FC edges | distance r | Welch p |
+|---|---|---|---|---|---|---|
+| 0.5 | 67 (33 / 34) | 0.39 | 0.001 | 14.1 % | | |
+| 0.3 | 64 (32 / 32) | 0.33 | 0.009 | 9.6 % | −0.035 | 0.58 |
+| 0.2 | 57 (28 / 29) | 0.32 | 0.016 | 6.1 % | −0.027 | 0.70 |
+
+**Further steps (flagged fractions only, no denoising):** FD 0.15 would
+remove 33 subjects (N=34, 16 / 18), FD 0.1 would remove 61 (N=6).
+
+**Reading.** Tightening lowers the edge-wise QC-FC but not the literal
+criterion: ρ stays about 0.32 from FD 0.3 on, while the cohort shrinks
+quickly. The iteration does not reach a non-significant criterion before
+the sample is lost; the remaining mean FC–mean FD association is the one
+expected without GSR (decision 001) and is handled by mean FD as a
+covariate. How to report this against the registered rule is open
+(decision 011).
+
+---
+
 ## 2026-10-30 — Registered text checked on OSF (28mjc)
 
 The amendment is registered as [osf.io/28mjc](https://osf.io/28mjc)
