@@ -24,8 +24,8 @@ Reported in Methods as a change of software.
 - Smoothing: 6 mm FWHM (§4.3) is applied to the subject-level Fisher-z
   maps at the group stage, not to the BOLD before correlation. One clause
   in Methods.
-- Mask: intersection of the subjects' fMRIPrep brain masks (58,517 voxels
-  at 3 mm, N=62). It includes white matter; three of the five peaks lie
+- Mask: intersection of the subjects' fMRIPrep brain masks (58,503 voxels
+  at 3 mm in the primary analysis, N=64; 58,517 at N=62). It includes white matter; three of the five peaks lie
   there. A grey-matter mask is the natural refinement if the maps go into
   a figure.
 

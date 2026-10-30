@@ -110,6 +110,7 @@ and `sub-57` stay (19.4 %, 19.6 %). `config/config_prereg.yaml` =
 outputs_prereg/`; denoising, timeseries and FC are those of the FD 0.3 run
 (symbolic links to `outputs_fd03/`), scripts 20 → 21 → 22 → 40–43
 recomputed. No file under `outputs/` or `outputs_fd03/` changed.
+(Since the renaming in the entry above: `config/config.yaml`, `outputs/`.)
 
 *Code fix in the same step:* the > 30 % rule was applied only by script 11
 (no cleaned BOLD); the cohort used by scripts 21, 22 and 40–43 did not drop
