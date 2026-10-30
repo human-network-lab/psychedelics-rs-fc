@@ -83,6 +83,6 @@ Folder history: until 2026-10-30 `outputs/` held the FD 0.5 / N=62
 analysis; it is now `outputs_fd05/`, and log entries before 2026-10-30 that
 name `outputs/` refer to it.
 
-**Not yet run for the primary analysis:** the robustness atlases
-(Schaefer 400, Power 264; §4.2) and the descriptive seed-to-voxel maps
-(script 44).
+Robustness atlases (Schaefer 400, Power 264; §4.2) and the descriptive
+seed-to-voxel maps (script 44) were run for the primary analysis on
+2026-10-30 (`docs/analysis_log.md`); not run for the N=67 variant.

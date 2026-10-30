@@ -4,6 +4,75 @@ One entry per result that feeds into the paper (per CLAUDE.md). Newest first.
 
 ---
 
+## 2026-10-30 — Primary analysis (N=64, FD 0.3): robustness atlases and H3 seed-to-voxel maps
+
+Same steps as for N=62 (entries of 2026-10-29), on the primary analysis:
+`30 --n-parcels 400`, `32 --n-parcels 400`, `42/43 --n-parcels 400`,
+`32 --power264`, `42/43 --power264`, `44` (5,000 permutations). Log:
+`outputs/run_2026-10-30_robustness_wholebrain.log`. No file under
+`outputs_fd05/` changed. The amygdala, caudate, putamen and thalamus seeds
+come from Harvard–Oxford in every atlas, so their values are identical
+across atlases; only the cortical seeds, targets of H4 (SMN_B) and the FDR
+family change.
+
+**Schaefer 400.**
+
+| Test | d [95% CI] | ANCOVA p | p FDR | perm p | BF₀₁ (r=0.707) | TOST p | p FDR at N=62 (FD 0.5) |
+|---|---|---|---|---|---|---|---|
+| H3 amygdala | 0.58 [0.07, 1.09] | 0.027 | **0.045** | 0.027 | 0.42 | 0.625 | 0.068 |
+| H3 dACC | −0.03 [−0.53, 0.47] | 0.775 | 0.775 | 0.770 | 3.90 | 0.032 | 0.604 |
+| H3 DLPFC | 0.27 [−0.23, 0.77] | 0.305 | 0.381 | 0.309 | 2.37 | 0.183 | 0.604 |
+| H3 mPFC | 0.76 [0.24, 1.27] | 0.003 | **0.017** | 0.003 | 0.09 | 0.846 | 0.029 |
+| H3 PCC | 0.56 [0.06, 1.07] | 0.025 | **0.045** | 0.025 | 0.47 | 0.602 | 0.069 |
+| H4 caudate (one-tailed) | −0.33 [−0.83, 0.18] | 0.911 | 0.963 | 0.912 | 8.17 | 0.246 | 0.891 |
+| H4 putamen (one-tailed) | 0.01 [−0.49, 0.51] | 0.475 | 0.963 | 0.486 | 3.83 | 0.027 | 0.891 |
+| H4 thalamus | 0.01 [−0.49, 0.50] | 0.963 | 0.963 | 0.962 | 3.91 | 0.026 | 0.891 |
+
+**Power 264.**
+
+| Test | d [95% CI] | ANCOVA p | p FDR | perm p | BF₀₁ (r=0.707) | TOST p | p FDR at N=62 (FD 0.5) |
+|---|---|---|---|---|---|---|---|
+| H3 amygdala | 0.58 [0.07, 1.09] | 0.027 | 0.112 | 0.027 | 0.42 | 0.625 | 0.136 |
+| H3 dACC | −0.05 [−0.55, 0.45] | 0.744 | 0.744 | 0.739 | 3.85 | 0.039 | 0.632 |
+| H3 DLPFC | 0.26 [−0.24, 0.76] | 0.338 | 0.423 | 0.344 | 2.48 | 0.170 | 0.632 |
+| H3 mPFC | 0.46 [−0.04, 0.97] | 0.067 | 0.112 | 0.067 | 0.93 | 0.442 | 0.219 |
+| H3 PCC | 0.49 [−0.02, 0.99] | 0.053 | 0.112 | 0.055 | 0.81 | 0.478 | 0.154 |
+| H4 caudate (one-tailed) | −0.07 [−0.57, 0.43] | 0.632 | 0.685 | 0.632 | 4.79 | 0.047 | 0.642 |
+| H4 putamen (one-tailed) | 0.16 [−0.34, 0.66] | 0.266 | 0.685 | 0.277 | 2.31 | 0.088 | 0.642 |
+| H4 thalamus | 0.09 [−0.41, 0.59] | 0.685 | 0.685 | 0.692 | 3.71 | 0.053 | 0.642 |
+
+**Reading.** Schaefer 400 reproduces the primary result: amygdala, mPFC
+and PCC pass FDR (mPFC d = 0.76, BF₁₀ = 11), dACC and DLPFC do not, H4
+null with moderate evidence against H4a and H4c. Power 264 keeps the
+direction and most of the size (cortical seeds d 0.46–0.49, amygdala 0.58)
+but nothing passes FDR (0.112); its cortical seeds are 5 mm spheres
+(e.g. 9 spheres for mPFC instead of parcels), a noisier estimate of the
+same regions. Compared with N=62, every H3 p FDR is lower at N=64, in line
+with the primary-atlas results.
+
+**H3 seed-to-voxel maps (descriptive, §3 H3).** Group mask 58,503 voxels
+(intersection of the 64 brain masks).
+
+| Seed | min FWE p (TFCE) | voxels FWE p < 0.05 | peak t | peak MNI (x, y, z) | peak location (HO, 25%) |
+|---|---|---|---|---|---|
+| amygdala | 0.81 | 0 | −5.35 | 42, −9, −24 | right white matter |
+| dACC | 0.82 | 0 | −4.07 | −48, −33, −18 | left white matter / inferior temporal |
+| DLPFC | 0.85 | 0 | −4.31 | 36, −66, 0 | right white matter |
+| mPFC | 0.20 | 0 | 4.41 | −42, −60, −15 | left temporal-occipital fusiform |
+| PCC | 0.53 | 0 | −4.32 | −21, 24, 15 | left white matter |
+
+No voxel survives FWE correction, as at N=62. The mPFC peak is at the same
+coordinate as at N=62 (left temporal-occipital fusiform, min FWE p 0.32 →
+0.20), consistent with the per-target breakdown, where mPFC–fusiform is
+the largest single difference. The other peaks lie in white matter
+(decision 012: grey-matter mask if the maps go into a figure).
+
+Outputs: `outputs/confirmatory/h{3,4}_*/robustness/{schaefer400-17networks,power264}/`,
+`outputs/confirmatory/h3_seed_emotional/wholebrain/`, subject maps in
+`outputs/seed_voxel/` (71 MB).
+
+---
+
 ## 2026-10-30 — Primary analysis = preregistered motion path (decision 011)
 
 PI decision: the primary confirmatory analysis is the preregistered path
@@ -24,8 +93,7 @@ changes; `config/config.template.yaml` now holds the primary values.
 Entries before 2026-10-30 that name `outputs/` refer to today's
 `outputs_fd05/`.
 
-**Not yet run for the primary analysis:** robustness atlases (Schaefer 400,
-Power 264) and the descriptive seed-to-voxel maps (script 44).
+Robustness atlases and seed-to-voxel maps for the primary analysis: entry above.
 
 ---
 
