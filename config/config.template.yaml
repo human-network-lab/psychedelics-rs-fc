@@ -1,7 +1,8 @@
 # psychedelics-rs-fc analysis configuration
 # Copy to config.yaml and fill in your paths. Never commit config.yaml.
 # Another config can be selected per run with PSYCHEDELICS_RS_FC_CONFIG=<path>
-# (e.g. config_fd03.yaml for the FD 0.3 mm sensitivity run, docs/decisions/003).
+# (config_fd03.yaml: FD 0.3 mm sensitivity run, docs/decisions/003;
+#  config_n67.yaml: preregistered cohort without the motion exclusions, docs/decisions/011).
 
 project:
   name: psychedelics-rs-fc
@@ -16,7 +17,8 @@ paths:
 subjects:
   file:         config/participants.tsv
   source_xlsx:  /path/to/Participants_info.xlsx  # raw scheduling sheet; see scripts/setup/01_make_participants_tsv.py
-  exclude: []   # add sub-IDs with reason in docs/decisions/
+  exclude: [sub-06, sub-21, sub-27, sub-45, sub-57]   # motion QC, docs/decisions/009 (primary cohort N=62);
+                # [] gives the preregistered cohort N=67 (docs/decisions/011)
 
 preprocessing:
   fmriprep_version: "24.0.1"
@@ -30,8 +32,8 @@ preprocessing:
   fd_threshold_strict: 0.3     # mm — sensitivity check
   fd_threshold_peak: 5.0       # mm — post-hoc flag/exclusion, see docs/decisions/008-009
   fd_threshold_mean_max: 0.2   # mm — post-hoc flag/exclusion, see docs/decisions/009
-  scrub_before: 1              # volumes to censor before spike
-  scrub_after: 2               # volumes to censor after spike
+  scrub_before: 0              # volumes flagged before a spike (not read; rule in confounds.build_spike_regressors)
+  scrub_after: 1               # volumes flagged after a spike (§4.1: "and the subsequent volume")
   max_censored_fraction: 0.30  # exclude participant if > 30% censored
   apply_gsr: false             # see docs/decisions/001
 
