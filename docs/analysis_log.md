@@ -4,6 +4,72 @@ One entry per result that feeds into the paper (per CLAUDE.md). Newest first.
 
 ---
 
+## 2026-10-30 — H1–H4 on the preregistered cohort (decision 011), N=67
+
+**Why.** The post-hoc motion exclusions of decision 009 (N=67 → 62) are a
+deviation from the preregistration, which specifies only the > 30 %
+flagged-volume rule. This run gives the analysis exactly as preregistered:
+`config/config_n67.yaml` (`subjects.exclude: []`, `paths.outputs:
+outputs_n67/`); denoising, timeseries and FC are shared with the primary
+run (symbolic links), scripts 20 → 21 → 22 → 40–43 recomputed. No file
+under `outputs/` changed. Log: `outputs_n67/run_2026-10-30_n67.log`.
+
+**Cohort and motion QC (N=67, 33 users / 34 non-users).** Nobody exceeds
+30 % flagged volumes (max 26.4 %, `sub-27`). Between-group motion: Welch
+t(63.0) = −0.013, p = 0.99 — groups already matched, no exclusions by the
+§4.1 item 2 rule. QC-FC significant edges 14.06 %, QC-FC–distance
+r = −0.127; literal criterion ρ = 0.39, p = 0.001 (same numbers as the
+2026-07-15 entry).
+
+| Test | N | d [95% CI] | ANCOVA p | p FDR | perm p | BF₀₁ (r=0.707) | TOST p |
+|---|---|---|---|---|---|---|---|
+| H1a within-DN_A | 62 | 0.34 [−0.17, 0.86] | 0.137 | 0.203 | 0.140 | 1.79 | 0.270 |
+| | 67 | 0.22 [−0.27, 0.71] | 0.269 | 0.532 | 0.262 | 2.82 | 0.129 |
+| H1b mPFC–PCC | 62 | 0.30 [−0.21, 0.81] | 0.203 | 0.203 | 0.205 | 2.13 | 0.219 |
+| | 67 | 0.12 [−0.36, 0.61] | 0.532 | 0.532 | 0.539 | 3.57 | 0.065 |
+| H2a DMN–CON | 62 | 0.32 [−0.20, 0.83] | 0.167 | 0.333 | 0.165 | 2.02 | 0.235 |
+| | 67 | 0.33 [−0.16, 0.82] | 0.115 | 0.231 | 0.113 | 1.83 | 0.246 |
+| H2b DMN–SN | 62 | 0.04 [−0.47, 0.55] | 0.824 | 0.824 | 0.822 | 3.82 | 0.039 |
+| | 67 | 0.19 [−0.30, 0.68] | 0.429 | 0.429 | 0.436 | 3.10 | 0.103 |
+| H3 amygdala | 62 | 0.54 [0.02, 1.05] | 0.027 | 0.058 | 0.028 | 0.62 | 0.555 |
+| | 67 | 0.57 [0.07, 1.07] | 0.023 | **0.042** | 0.023 | 0.41 | 0.613 |
+| H3 dACC | 62 | −0.15 [−0.66, 0.36] | 0.575 | 0.575 | 0.573 | 3.33 | 0.087 |
+| | 67 | 0.00 [−0.49, 0.49] | 0.975 | 0.975 | 0.975 | 3.99 | 0.023 |
+| H3 DLPFC | 62 | 0.26 [−0.25, 0.77] | 0.283 | 0.354 | 0.282 | 2.49 | 0.173 |
+| | 67 | 0.34 [−0.15, 0.83] | 0.131 | 0.163 | 0.134 | 1.75 | 0.258 |
+| H3 mPFC | 62 | 0.59 [0.07, 1.11] | 0.018 | 0.058 | 0.017 | 0.43 | 0.633 |
+| | 67 | 0.65 [0.15, 1.15] | 0.007 | **0.037** | 0.007 | 0.22 | 0.726 |
+| H3 PCC | 62 | 0.51 [−0.00, 1.03] | 0.035 | 0.058 | 0.033 | 0.71 | 0.520 |
+| | 67 | 0.52 [0.02, 1.02] | 0.025 | **0.042** | 0.023 | 0.60 | 0.532 |
+| H4a caudate (one-tailed) | 62 | −0.32 [−0.83, 0.19] | 0.861 | 0.928 | 0.863 | 7.86 | 0.239 |
+| | 67 | −0.17 [−0.66, 0.32] | 0.737 | 0.884 | 0.735 | 6.19 | 0.090 |
+| H4b putamen (one-tailed) | 62 | −0.04 [−0.55, 0.46] | 0.542 | 0.928 | 0.536 | 4.37 | 0.039 |
+| | 67 | −0.12 [−0.61, 0.37] | 0.675 | 0.884 | 0.672 | 5.50 | 0.062 |
+| H4c thalamus | 62 | −0.03 [−0.53, 0.48] | 0.928 | 0.928 | 0.928 | 3.85 | 0.034 |
+| | 67 | 0.01 [−0.48, 0.50] | 0.884 | 0.884 | 0.877 | 3.99 | 0.025 |
+
+N=62 rows repeat the 2026-10-29 entries. BF₀₁ for H4a/b is one-sided.
+
+**Sensitivity families at N=67.** H2 collapsed labels: p FDR 0.232 /
+0.389. H3 overlap included: amygdala, mPFC, PCC p FDR 0.041 each; dACC,
+DLPFC n.s. H4 two-tailed: p FDR 0.884 for all three.
+
+**Reading (per §3 interpretation thresholds).** H1, H2 and H4: same
+conclusions as at N=62 — no FDR-significant difference; H4a/b moderate
+evidence against increased coupling in users (BF₀₁ 5.5–6.2), H4c and dACC
+moderate evidence against a difference (BF₀₁ ≈ 4.0), H1b now also BF₀₁ >
+3. H3: at N=67 the amygdala, mPFC and PCC seeds pass FDR (p 0.037–0.042;
+users > non-users, d 0.52–0.65, permutation p agrees). Bayes factors:
+BF₁₀ = 4.5 for mPFC (moderate evidence for a difference), 2.4 and 1.7 for
+amygdala and PCC (inconclusive). The effect sizes barely change between
+cohorts (d 0.51–0.59 at N=62); the five added subjects mainly narrow the
+intervals. Which cohort is primary in the manuscript is open
+(decision 011).
+
+Outputs: `outputs_n67/qc/`, `outputs_n67/confirmatory/`.
+
+---
+
 ## 2026-10-30 — Sensitivity: scrubbing threshold FD 0.3 mm (decision 003), N=62
 
 **Why.** The literal §4.1 item 1 criterion (Spearman correlation between
