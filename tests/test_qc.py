@@ -7,6 +7,8 @@ from scipy import stats
 from psychedelics_rs_fc.qc import (
     compute_qcfc,
     max_framewise_displacement,
+    mean_fc_fd_correlation,
+    mean_fc_per_subject,
     mean_framewise_displacement,
     motion_match_groups,
     qcfc_distance_correlation,
@@ -222,3 +224,37 @@ def test_motion_match_groups_no_drop_if_already_matched():
     assert remaining == list(mean_fd.index)
     assert len(log) == 1
     assert pd.isna(log.iloc[0]["dropped_sub"])
+
+
+def _small_fc(scale=1.0):
+    labels = ["a", "b", "c"]
+    values = np.array([[np.nan, 0.2, 0.4], [0.2, np.nan, 0.6], [0.4, 0.6, np.nan]]) * scale
+    return pd.DataFrame(values, index=labels, columns=labels)
+
+
+def test_mean_fc_per_subject_uses_each_edge_once_and_skips_diagonal():
+    means = mean_fc_per_subject({"sub-01": _small_fc(), "sub-02": _small_fc(2.0)})
+
+    assert list(means.index) == ["sub-01", "sub-02"]
+    assert means["sub-01"] == pytest.approx((0.2 + 0.4 + 0.6) / 3)
+    assert means["sub-02"] == pytest.approx(2 * (0.2 + 0.4 + 0.6) / 3)
+
+
+def test_mean_fc_fd_correlation_matches_scipy_and_aligns_on_subject():
+    mean_fc = pd.Series({"sub-01": 0.3, "sub-02": 0.5, "sub-03": 0.4, "sub-04": 0.6})
+    mean_fd = pd.Series(
+        {"sub-04": 0.2, "sub-03": 0.12, "sub-02": 0.15, "sub-01": 0.1, "sub-99": 9.0}
+    )
+
+    rho, p = mean_fc_fd_correlation(mean_fc, mean_fd)
+
+    expected = stats.spearmanr([0.3, 0.5, 0.4, 0.6], [0.1, 0.15, 0.12, 0.2])
+    assert rho == pytest.approx(expected.statistic)
+    assert p == pytest.approx(expected.pvalue)
+
+
+def test_mean_fc_fd_correlation_rejects_missing_fd():
+    with pytest.raises(ValueError, match="no mean FD"):
+        mean_fc_fd_correlation(
+            pd.Series({"sub-01": 0.3, "sub-02": 0.4}), pd.Series({"sub-01": 0.1})
+        )

@@ -1,11 +1,13 @@
 # Data (symlinks to external store — never committed)
 data/
 
-# Analysis outputs (regenerable from pipeline)
+# Analysis outputs (regenerable from pipeline), incl. sensitivity runs (outputs_fd03/)
 outputs/
+outputs_*/
 
-# Local config with paths (template is committed; local copy is not)
+# Local config with paths (template is committed; local copies are not)
 config/config.yaml
+config/config_*.yaml
 
 # Real per-subject data (group/age/sex) — never committed, regenerate via
 # scripts/setup/01_make_participants_tsv.py

@@ -2,9 +2,12 @@
 
 from __future__ import annotations
 
+import os
 from pathlib import Path
 
 import yaml
+
+CONFIG_ENV_VAR = "PSYCHEDELICS_RS_FC_CONFIG"
 
 
 def _find_repo_root(start: Path) -> Path:
@@ -15,9 +18,17 @@ def _find_repo_root(start: Path) -> Path:
 
 
 def load_config(path: Path | str | None = None) -> dict:
-    """Load the analysis config. Defaults to <repo_root>/config/config.yaml."""
+    """Load the analysis config.
+
+    Resolution order: the ``path`` argument; the ``PSYCHEDELICS_RS_FC_CONFIG``
+    environment variable (e.g. ``config/config_fd03.yaml`` for the FD 0.3 mm
+    sensitivity run, docs/decisions/003); otherwise
+    ``<repo_root>/config/config.yaml``.
+    """
     if path is None:
-        path = _find_repo_root(Path(__file__).resolve()) / "config" / "config.yaml"
+        path = os.environ.get(CONFIG_ENV_VAR) or (
+            _find_repo_root(Path(__file__).resolve()) / "config" / "config.yaml"
+        )
     path = Path(path)
     if not path.exists():
         raise FileNotFoundError(
