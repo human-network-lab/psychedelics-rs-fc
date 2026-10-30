@@ -4,6 +4,68 @@ One entry per result that feeds into the paper (per CLAUDE.md). Newest first.
 
 ---
 
+## 2026-10-30 — H1–H4 along the preregistered motion path (FD 0.3 mm, N=64; decision 011)
+
+**Why.** §4.1 item 1: if the Spearman correlation between participants'
+mean FC and mean FD is significant, the FD threshold is tightened. On the
+preregistered cohort it is (N=67, ρ = 0.39, p = 0.001; entry below), so the
+preregistration leads to FD 0.3 mm, where the > 30 % flagged-volume rule
+removes `sub-27` (59.4 %), `sub-45` (50.6 %) and `sub-06` (35.0 %) — three
+of the five subjects of decision 009, with no post-hoc criterion. `sub-21`
+and `sub-57` stay (19.4 %, 19.6 %). `config/config_prereg.yaml` =
+`config_fd03.yaml` with `subjects.exclude: []` and `paths.outputs:
+outputs_prereg/`; denoising, timeseries and FC are those of the FD 0.3 run
+(symbolic links to `outputs_fd03/`), scripts 20 → 21 → 22 → 40–43
+recomputed. No file under `outputs/` or `outputs_fd03/` changed.
+
+*Code fix in the same step:* the > 30 % rule was applied only by script 11
+(no cleaned BOLD); the cohort used by scripts 21, 22 and 40–43 did not drop
+these subjects. `participants.build_analysis_cohort`, `21` and `22` now
+drop subjects with `excluded = True` in `motion_summary.tsv` (new test).
+No earlier result changes: at FD 0.5 nobody crosses 30 %, and in the FD 0.3
+run the three were already in `subjects.exclude`.
+
+**Cohort and motion QC (N=64, 32 users / 32 non-users).** Highest flagged
+fraction among included 19.6 % (`sub-57`), mean 2.2 %. Welch t(47.2) =
+−0.551, p = 0.58 — no motion matching needed. QC-FC significant edges
+9.58 %, QC-FC–distance r = −0.035; literal criterion ρ = 0.33, p = 0.009 —
+still significant after tightening. The preregistration names no further
+step; mean FD remains a covariate in every model.
+
+| Test | d [95% CI] | ANCOVA p | p FDR | perm p | BF₀₁ (r=0.707) | TOST p | p FDR: N=62 / N=67 / FD 0.3 N=62 |
+|---|---|---|---|---|---|---|---|
+| H1a within-DN_A | 0.40 [−0.11, 0.90] | 0.084 | 0.163 | 0.084 | 1.36 | 0.341 | 0.203 / 0.532 / 0.153 |
+| H1b mPFC–PCC | 0.30 [−0.20, 0.81] | 0.163 | 0.163 | 0.167 | 2.10 | 0.218 | 0.203 / 0.532 / 0.153 |
+| H2a DMN–CON | 0.34 [−0.16, 0.85] | 0.161 | 0.322 | 0.160 | 1.76 | 0.268 | 0.333 / 0.231 / 0.383 |
+| H2b DMN–SN | 0.16 [−0.34, 0.66] | 0.620 | 0.620 | 0.625 | 3.26 | 0.092 | 0.824 / 0.429 / 0.955 |
+| H3 amygdala | 0.58 [0.07, 1.09] | 0.027 | **0.045** | 0.027 | 0.42 | 0.625 | 0.058 / 0.042 / 0.054 |
+| H3 dACC | −0.03 [−0.53, 0.47] | 0.768 | 0.768 | 0.767 | 3.90 | 0.031 | 0.575 / 0.975 / 0.426 |
+| H3 DLPFC | 0.39 [−0.11, 0.89] | 0.131 | 0.164 | 0.134 | 1.41 | 0.330 | 0.354 / 0.163 / 0.318 |
+| H3 mPFC | 0.68 [0.17, 1.19] | 0.009 | **0.043** | 0.008 | 0.19 | 0.763 | 0.058 / 0.037 / 0.054 |
+| H3 PCC | 0.58 [0.07, 1.09] | 0.021 | **0.045** | 0.021 | 0.42 | 0.623 | 0.058 / 0.042 / 0.054 |
+| H4a caudate (one-tailed) | −0.32 [−0.82, 0.18] | 0.904 | 0.977 | 0.906 | 8.08 | 0.238 | 0.928 / 0.884 / 0.983 |
+| H4b putamen (one-tailed) | −0.06 [−0.56, 0.44] | 0.581 | 0.977 | 0.593 | 4.66 | 0.043 | 0.928 / 0.884 / 0.983 |
+| H4c thalamus | −0.02 [−0.52, 0.48] | 0.977 | 0.977 | 0.978 | 3.91 | 0.029 | 0.928 / 0.884 / 0.983 |
+
+BF₀₁ for H4a/b is one-sided. **Sensitivity families:** H2 collapsed labels
+p FDR 0.292 / 0.616; H3 overlap included: amygdala, mPFC, PCC p FDR 0.045
+each, dACC and DLPFC n.s.; H4 two-tailed: p FDR 0.574 / 0.977 / 0.977.
+
+**Reading (per §3 interpretation thresholds).** H1, H2, H4: no
+FDR-significant difference, as in every other cohort. H4a/b moderate
+evidence against increased coupling in users (BF₀₁ 4.7–8.1), H4c, dACC and
+H2b moderate evidence against a difference (BF₀₁ 3.3–3.9). H3: amygdala,
+mPFC and PCC pass FDR (users > non-users, d 0.58–0.68, permutation p
+agrees); BF₁₀ = 5.3 for mPFC (moderate), 2.4 for amygdala and PCC
+(inconclusive). Across the four cohort/threshold variants the H3 effect
+sizes stay within d 0.51–0.68 and the uncorrected p below 0.05; only the
+FDR verdict moves around the 0.05 line (0.037–0.058).
+
+Outputs: `outputs_prereg/qc/`, `outputs_prereg/confirmatory/`; log
+`outputs_prereg/run_2026-10-30_prereg.log`.
+
+---
+
 ## 2026-10-30 — H1–H4 on the preregistered cohort (decision 011), N=67
 
 **Why.** The post-hoc motion exclusions of decision 009 (N=67 → 62) are a

@@ -2,7 +2,8 @@
 # Copy to config.yaml and fill in your paths. Never commit config.yaml.
 # Another config can be selected per run with PSYCHEDELICS_RS_FC_CONFIG=<path>
 # (config_fd03.yaml: FD 0.3 mm sensitivity run, docs/decisions/003;
-#  config_n67.yaml: preregistered cohort without the motion exclusions, docs/decisions/011).
+#  config_n67.yaml / config_prereg.yaml: preregistered cohort N=67 at FD 0.5 / preregistered
+#  path at FD 0.3 mm, N=64, both with subjects.exclude: [] — docs/decisions/011).
 
 project:
   name: psychedelics-rs-fc
