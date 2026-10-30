@@ -86,6 +86,59 @@ def qcfc_distance_correlation(qcfc: pd.DataFrame, distance: pd.DataFrame) -> tup
     return float(r), float(p)
 
 
+def mean_fc_per_subject(fc_matrices: dict[str, pd.DataFrame]) -> pd.Series:
+    """Mean Fisher-z FC over all distinct edges (upper triangle), one value per subject.
+
+    Parameters
+    ----------
+    fc_matrices : dict
+        Subject ID -> parcel x parcel FC matrix (diagonal NaN, as written by
+        ``fc.compute_fc_matrix``).
+
+    Returns
+    -------
+    pd.Series
+        Mean FC indexed by subject ID, in dict order.
+    """
+    means = {}
+    for sub_id, fc in fc_matrices.items():
+        values = fc.to_numpy()
+        iu = np.triu_indices_from(values, k=1)
+        means[sub_id] = float(np.nanmean(values[iu]))
+    return pd.Series(means, name="mean_fc")
+
+
+def mean_fc_fd_correlation(mean_fc: pd.Series, mean_fd: pd.Series) -> tuple[float, float]:
+    """Spearman correlation between participants' mean FC and mean FD (§4.1 item 1, literal).
+
+    This is the preregistration's wording of the QC-FC criterion; the
+    edge-wise QC-FC of `compute_qcfc` is the implemented diagnostic
+    (docs/decisions/003). Both are reported.
+
+    Parameters
+    ----------
+    mean_fc : pd.Series
+        Output of `mean_fc_per_subject`, indexed by subject ID.
+    mean_fd : pd.Series
+        Mean FD indexed by subject ID; may contain extra subjects.
+
+    Returns
+    -------
+    tuple of float
+        Spearman rho and its p-value, over the subjects of ``mean_fc``.
+
+    Raises
+    ------
+    ValueError
+        If a subject in ``mean_fc`` has no mean FD.
+    """
+    missing = mean_fc.index.difference(mean_fd.index).tolist()
+    if missing:
+        raise ValueError(f"no mean FD for: {missing}")
+    rho, p = stats.spearmanr(mean_fc.to_numpy(), mean_fd.loc[mean_fc.index].to_numpy())
+    return float(rho), float(p)
+
+
 def welch_ttest_by_group(values: pd.Series, groups: pd.Series) -> dict:
     """Welch's t-test on values between the two groups in `groups` (§4.1 Motion QC item 2).
 

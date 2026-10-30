@@ -1,5 +1,7 @@
 # psychedelics-rs-fc analysis configuration
 # Copy to config.yaml and fill in your paths. Never commit config.yaml.
+# Another config can be selected per run with PSYCHEDELICS_RS_FC_CONFIG=<path>
+# (e.g. config_fd03.yaml for the FD 0.3 mm sensitivity run, docs/decisions/003).
 
 project:
   name: psychedelics-rs-fc

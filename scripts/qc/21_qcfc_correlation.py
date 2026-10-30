@@ -8,7 +8,9 @@ Reports the fraction of edges with a significant (uncorrected) QC-FC
 correlation as the basis for the "if significant, tighten FD threshold"
 decision. Also correlates (Pearson) that same QC-FC vector against inter-parcel Euclidean
 distance (item 3; Parkes et al., 2018), to check for residual
-distance-dependent motion contamination after cleaning.
+distance-dependent motion contamination after cleaning. The literal §4.1
+wording of item 1 (Spearman correlation between each participant's mean FC
+and mean FD) is reported alongside (docs/decisions/003).
 
 Depends on 20_motion_summary.py (mean FD) and 31_fc_matrix.py (FC matrices)
 having already run. Subjects in config.yaml's subjects.exclude are dropped
@@ -33,7 +35,13 @@ from psychedelics_rs_fc.parcellation import (
     parcel_centroids,
     parcel_distance_matrix,
 )
-from psychedelics_rs_fc.qc import compute_qcfc, qcfc_distance_correlation, qcfc_significant_fraction
+from psychedelics_rs_fc.qc import (
+    compute_qcfc,
+    mean_fc_fd_correlation,
+    mean_fc_per_subject,
+    qcfc_distance_correlation,
+    qcfc_significant_fraction,
+)
 
 ALPHA = 0.05
 
@@ -76,6 +84,8 @@ def run(config: dict) -> None:
     distance = parcel_distance_matrix(centroids)
     distance_r, distance_p = qcfc_distance_correlation(qcfc, distance)
 
+    mean_fc_rho, mean_fc_p = mean_fc_fd_correlation(mean_fc_per_subject(fc_matrices), mean_fd)
+
     out_path = qc_dir / make_filename(sub=None, task=None, desc="qcfc", suffix="matrix")
     qcfc.to_csv(out_path, sep="\t")
 
@@ -88,6 +98,8 @@ def run(config: dict) -> None:
                 "frac_significant": round(frac_significant, 4),
                 "distance_r": round(distance_r, 4),
                 "distance_p": round(distance_p, 6),
+                "mean_fc_fd_rho": round(mean_fc_rho, 4),
+                "mean_fc_fd_p": round(mean_fc_p, 6),
             }
         ]
     ).to_csv(summary_path, sep="\t", index=False)
@@ -101,6 +113,10 @@ def run(config: dict) -> None:
     print(
         f"QC-FC vs. inter-parcel distance: r={distance_r:.4f}, p={distance_p:.6f} "
         "(nonzero indicates residual distance-dependent motion contamination)"
+    )
+    print(
+        f"Literal §4.1 item 1 — Spearman(mean FC, mean FD) across subjects: rho={mean_fc_rho:.4f}, "
+        f"p={mean_fc_p:.4f} (reported alongside, see docs/decisions/003)"
     )
 
 

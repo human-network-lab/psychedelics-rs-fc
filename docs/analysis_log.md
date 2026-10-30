@@ -4,6 +4,67 @@ One entry per result that feeds into the paper (per CLAUDE.md). Newest first.
 
 ---
 
+## 2026-10-30 — Sensitivity: scrubbing threshold FD 0.3 mm (decision 003), N=62
+
+**Why.** The literal §4.1 item 1 criterion (Spearman correlation between
+participants' mean FC and mean FD) is significant at N=62 (ρ = 0.27,
+p = 0.036; now stored in `outputs/qc/qcfc_summary.tsv`), and its
+preregistered consequence is a tighter FD threshold. The whole pipeline
+(10 → 11 → 30 → 31 → 32 → 20 → 21 → 22 → 40–43) was re-run with
+`config/config_fd03.yaml` — identical to `config.yaml` except
+`preprocessing.fd_threshold: 0.3` and `paths.outputs: outputs_fd03/` —
+selected through `PSYCHEDELICS_RS_FC_CONFIG`.
+
+**Scrubbing at FD 0.3.** Mean flagged fraction 1.3 % → 4.3 %. Three
+subjects exceed the 30 % exclusion threshold — `sub-27` (59.4 %), `sub-45`
+(50.6 %), `sub-06` (35.0 %) — all already excluded by decision 009, so the
+cohort is unchanged: N=62 (30 users, 32 non-users). Next highest: `sub-57`
+19.6 %, `sub-21` 19.4 % (both excluded), `sub-35` 18.4 %, `sub-16` 10.0 %.
+
+**Motion QC at FD 0.3 (N=62).** QC-FC significant edges 5.80 % (FD 0.5:
+6.24 %); QC-FC–distance r = −0.040 (−0.044); literal criterion ρ = 0.26,
+p = 0.040 (0.27, 0.036). Tightening the threshold barely moves the
+mean-FC/mean-FD association — as expected without global signal
+regression (decision 001), so the literal rule would call for ever tighter
+thresholds without being satisfied. Between-group motion check identical
+(mean FD does not depend on the threshold): Welch t(59.9) = 0.726,
+p = 0.471.
+
+| | FD 0.5 (primary): d, p (FDR), BF₀₁ | FD 0.3: d, p (FDR), BF₀₁ |
+|---|---|---|
+| H1a within-DN_A | 0.34, 0.137 (0.203), 1.79 | 0.37, 0.111 (0.153), 1.55 |
+| H1b mPFC–PCC | 0.30, 0.203 (0.203), 2.13 | 0.35, 0.153 (0.153), 1.71 |
+| H2a DMN–CON | 0.32, 0.167 (0.333), 2.02 | 0.30, 0.192 (0.383), 2.17 |
+| H2b DMN–SN | 0.04, 0.824 (0.824), 3.82 | −0.02, 0.955 (0.955), 3.85 |
+| H3 amygdala | 0.54, 0.027 (0.058), 0.62 | 0.53, 0.032 (0.054), 0.65 |
+| H3 dACC | −0.15, 0.575 (0.575), 3.33 | −0.21, 0.426 (0.426), 2.90 |
+| H3 DLPFC | 0.26, 0.283 (0.354), 2.49 | 0.29, 0.255 (0.318), 2.27 |
+| H3 mPFC | 0.59, 0.018 (0.058), 0.43 | 0.63, 0.014 (0.054), 0.32 |
+| H3 PCC | 0.51, 0.035 (0.058), 0.71 | 0.53, 0.032 (0.054), 0.63 |
+| H4a caudate (one-tailed) | −0.32, 0.861 (0.928), 7.86 | −0.37, 0.901 (0.983), 8.53 |
+| H4b putamen (one-tailed) | −0.04, 0.542 (0.928), 4.37 | −0.05, 0.569 (0.983), 4.43 |
+| H4c thalamus | −0.03, 0.928 (0.928), 3.85 | −0.04, 0.983 (0.983), 3.82 |
+
+(BF₀₁ at r = 0.7071; TOST p for H2b 0.033, H4b 0.041, H4c 0.037 at FD 0.3,
+i.e. the same three outcomes equivalent within d = ±0.5 as at FD 0.5.)
+
+**Reading.** Every conclusion is unchanged. H1 and H2: no difference, H2b
+with moderate evidence for no difference and equivalence. H3: amygdala,
+mPFC and PCC higher in users with d 0.53–0.63, FDR p = 0.054 (0.058 at
+FD 0.5), Bayes factors inconclusive; dACC and DLPFC not different. H4: no
+predicted increase (directional BF₀₁ 8.5 caudate, 4.4 putamen), thalamus
+null supported (BF₀₁ 3.8). The sensitivity families (H2 with collapsed
+17-network names, H3 with overlap included, H4 two-tailed) are in
+`outputs_fd03/confirmatory/` as well. For the manuscript: one sentence in
+Methods (decision 003) and this table in the supplement.
+
+Outputs: `outputs_fd03/` (outside git; `outputs_fd03/cleaned/`, 16 GB, is
+needed only to re-run 30/32 and can be deleted and regenerated with
+script 11 under the FD 0.3 config). Run log:
+`outputs_fd03/run_2026-10-30_fd03.log`.
+
+---
+
 ## 2026-10-29 — H3 supplementary: seed-to-voxel group maps (descriptive), N=62
 
 `scripts/confirmatory/44_h3_wholebrain.py`. Per subject and H3 seed
