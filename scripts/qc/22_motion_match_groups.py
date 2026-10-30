@@ -54,6 +54,10 @@ def run(config: dict) -> None:
     merged = merged.drop(index=excluded_subs, errors="ignore")
     if excluded_subs:
         print(f"Excluding {len(excluded_subs)} subject(s) per config subjects.exclude: {sorted(excluded_subs)}")
+    over_threshold = merged.index[merged["excluded"]].tolist()
+    merged = merged.drop(index=over_threshold)
+    if over_threshold:
+        print(f"Excluding {len(over_threshold)} subject(s) with >30% flagged volumes: {over_threshold}")
 
     mean_fd = merged["mean_fd"]
     groups = merged["group"]

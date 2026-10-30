@@ -1,7 +1,12 @@
 # psychedelics-rs-fc analysis configuration
 # Copy to config.yaml and fill in your paths. Never commit config.yaml.
-# Another config can be selected per run with PSYCHEDELICS_RS_FC_CONFIG=<path>
-# (e.g. config_fd03.yaml for the FD 0.3 mm sensitivity run, docs/decisions/003).
+# The values below are the PRIMARY analysis: the preregistered motion path
+# (docs/decisions/011) — FD 0.3 mm, exclusion only by the >30% flagged-volume rule, N=64.
+# Sensitivity runs use copies of this file selected with PSYCHEDELICS_RS_FC_CONFIG=<path>,
+# each with its own paths.outputs (docs/decisions/011 lists them):
+#   FD 0.5, subjects.exclude: []                       -> N=67 (first pass; QC-FC criterion)
+#   FD 0.5, subjects.exclude: decision 009 list below  -> N=62
+#   FD 0.3, subjects.exclude: decision 009 list below  -> N=62
 
 project:
   name: psychedelics-rs-fc
@@ -16,7 +21,8 @@ paths:
 subjects:
   file:         config/participants.tsv
   source_xlsx:  /path/to/Participants_info.xlsx  # raw scheduling sheet; see scripts/setup/01_make_participants_tsv.py
-  exclude: []   # add sub-IDs with reason in docs/decisions/
+  exclude: []   # primary: none beyond the >30% rule (docs/decisions/011)
+                # sensitivity (docs/decisions/009): [sub-06, sub-21, sub-27, sub-45, sub-57]
 
 preprocessing:
   fmriprep_version: "24.0.1"
@@ -26,12 +32,12 @@ preprocessing:
   n_acompcor_csf: 5
   bandpass_low: 0.008          # Hz
   bandpass_high: 0.1           # Hz
-  fd_threshold: 0.5            # mm — primary
-  fd_threshold_strict: 0.3     # mm — sensitivity check
-  fd_threshold_peak: 5.0       # mm — post-hoc flag/exclusion, see docs/decisions/008-009
-  fd_threshold_mean_max: 0.2   # mm — post-hoc flag/exclusion, see docs/decisions/009
-  scrub_before: 1              # volumes to censor before spike
-  scrub_after: 2               # volumes to censor after spike
+  fd_threshold: 0.3            # mm — primary; 0.5 in the first pass, tightened per §4.1 (decisions 003, 011)
+  fd_threshold_strict: 0.3     # mm — tightened threshold of §4.1 (not read; equals fd_threshold)
+  fd_threshold_peak: 5.0       # mm — post-hoc flag (reported); exclusion only in the decision 009 sensitivity run
+  fd_threshold_mean_max: 0.2   # mm — post-hoc flag (reported); exclusion only in the decision 009 sensitivity run
+  scrub_before: 0              # volumes flagged before a spike (not read; rule in confounds.build_spike_regressors)
+  scrub_after: 1               # volumes flagged after a spike (§4.1: "and the subsequent volume")
   max_censored_fraction: 0.30  # exclude participant if > 30% censored
   apply_gsr: false             # see docs/decisions/001
 

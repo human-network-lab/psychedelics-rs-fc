@@ -34,12 +34,18 @@ def build_analysis_cohort(
 ) -> pd.DataFrame:
     """Analysis cohort: participants minus exclusions, with mean FD attached.
 
+    Two exclusions are applied: the IDs in ``exclude`` (config
+    ``subjects.exclude``) and subjects flagged ``excluded`` in the motion
+    summary, i.e. more than 30 % flagged volumes (preregistered rule, §4.1;
+    set by scripts/preprocessing/11).
+
     Parameters
     ----------
     participants : pd.DataFrame
         config/participants.tsv (``sub``, ``group``, ``age``, ``sex``).
     motion_summary : pd.DataFrame
-        outputs/qc/motion_summary.tsv (needs ``sub`` and ``mean_fd``).
+        outputs/qc/motion_summary.tsv (needs ``sub`` and ``mean_fd``; an
+        ``excluded`` column, when present, removes the subjects marked True).
     exclude : list of str
         ``subjects.exclude`` from config.yaml.
 
@@ -59,9 +65,15 @@ def build_analysis_cohort(
     if unknown:
         raise ValueError(f"subjects.exclude lists unknown subjects: {sorted(unknown)}")
 
+    motion_columns = ["sub", "mean_fd"]
+    if "excluded" in motion_summary:
+        motion_columns.append("excluded")
     cohort = participants[~participants["sub"].isin(exclude)].merge(
-        motion_summary[["sub", "mean_fd"]], on="sub", how="left"
+        motion_summary[motion_columns], on="sub", how="left"
     )
+    if "excluded" in cohort:
+        flagged = cohort["excluded"].fillna(False).astype(bool)
+        cohort = cohort[~flagged].drop(columns="excluded")
     missing_fd = cohort.loc[cohort["mean_fd"].isna(), "sub"].tolist()
     if missing_fd:
         raise ValueError(f"no mean FD for: {missing_fd} (run scripts/qc/20 first)")

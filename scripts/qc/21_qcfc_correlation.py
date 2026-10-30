@@ -59,9 +59,13 @@ def run(config: dict) -> None:
     motion_summary = pd.read_csv(motion_summary_path, sep="\t", index_col="sub")
     excluded_subs = set(config["subjects"]["exclude"])
     motion_summary = motion_summary.drop(index=excluded_subs, errors="ignore")
-    mean_fd = motion_summary["mean_fd"]
     if excluded_subs:
         print(f"Excluding {len(excluded_subs)} subject(s) per config subjects.exclude: {sorted(excluded_subs)}")
+    over_threshold = motion_summary.index[motion_summary["excluded"]].tolist()
+    motion_summary = motion_summary.drop(index=over_threshold)
+    if over_threshold:
+        print(f"Excluding {len(over_threshold)} subject(s) with >30% flagged volumes: {over_threshold}")
+    mean_fd = motion_summary["mean_fd"]
 
     atlas = load_schaefer_atlas(n_rois=config["parcellation"]["n_parcels_primary"], yeo_networks=17)
     atlas_name = atlas.name

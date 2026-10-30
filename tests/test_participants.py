@@ -70,6 +70,15 @@ def test_build_analysis_cohort_drops_excluded_and_attaches_mean_fd():
     assert cohort["mean_fd"].tolist() == [0.4, 0.2, 0.1]
 
 
+def test_build_analysis_cohort_drops_subjects_over_flagged_threshold():
+    motion = _motion().assign(excluded=[False, True, False, False])  # sub-03 > 30 %
+
+    cohort = build_analysis_cohort(_participants(), motion, exclude=["sub-02"])
+
+    assert cohort["sub"].tolist() == ["sub-01", "sub-04"]
+    assert list(cohort.columns) == ["sub", "group", "age", "sex", "mean_fd"]
+
+
 def test_build_analysis_cohort_rejects_unknown_exclusion():
     with pytest.raises(ValueError, match="unknown subjects"):
         build_analysis_cohort(_participants(), _motion(), exclude=["sub-99"])

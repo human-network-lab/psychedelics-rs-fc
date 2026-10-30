@@ -1,5 +1,11 @@
 # 009 — Motion QC exclusions: sub-06, sub-21, sub-27, sub-45, sub-57
 
+> **Update 2026-10-30 (decision 011):** this cohort (N=62) is no longer the
+> primary analysis. The primary analysis follows the preregistered motion
+> path (FD 0.3 mm, > 30 % rule only, N=64), which removes `sub-06`,
+> `sub-27` and `sub-45`; the N=62 cohort is reported as a sensitivity
+> analysis. The text below describes the decision as taken in July.
+
 ## Decision
 
 Exclude 5 subjects from the primary analysis cohort based on the peak-FD
@@ -12,7 +18,8 @@ and mean-FD review criteria introduced in
   (0.305mm)
 
 Union of both criteria = 5 subjects (`sub-57` triggers both). Recorded in
-`config.yaml`'s `subjects.exclude` list, which downstream group-level
+`config.yaml`'s `subjects.exclude` list (and, since 2026-10-30, in the
+committed `config/config.template.yaml`), which downstream group-level
 scripts (`21_qcfc_correlation.py`, `22_motion_match_groups.py`, and future
 FC/confirmatory scripts) filter out before computing anything.
 

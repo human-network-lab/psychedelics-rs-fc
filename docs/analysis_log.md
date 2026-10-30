@@ -4,6 +4,228 @@ One entry per result that feeds into the paper (per CLAUDE.md). Newest first.
 
 ---
 
+## 2026-10-30 — Primary analysis (N=64, FD 0.3): robustness atlases and H3 seed-to-voxel maps
+
+Same steps as for N=62 (entries of 2026-10-29), on the primary analysis:
+`30 --n-parcels 400`, `32 --n-parcels 400`, `42/43 --n-parcels 400`,
+`32 --power264`, `42/43 --power264`, `44` (5,000 permutations). Log:
+`outputs/run_2026-10-30_robustness_wholebrain.log`. No file under
+`outputs_fd05/` changed. The amygdala, caudate, putamen and thalamus seeds
+come from Harvard–Oxford in every atlas, so their values are identical
+across atlases; only the cortical seeds, targets of H4 (SMN_B) and the FDR
+family change.
+
+**Schaefer 400.**
+
+| Test | d [95% CI] | ANCOVA p | p FDR | perm p | BF₀₁ (r=0.707) | TOST p | p FDR at N=62 (FD 0.5) |
+|---|---|---|---|---|---|---|---|
+| H3 amygdala | 0.58 [0.07, 1.09] | 0.027 | **0.045** | 0.027 | 0.42 | 0.625 | 0.068 |
+| H3 dACC | −0.03 [−0.53, 0.47] | 0.775 | 0.775 | 0.770 | 3.90 | 0.032 | 0.604 |
+| H3 DLPFC | 0.27 [−0.23, 0.77] | 0.305 | 0.381 | 0.309 | 2.37 | 0.183 | 0.604 |
+| H3 mPFC | 0.76 [0.24, 1.27] | 0.003 | **0.017** | 0.003 | 0.09 | 0.846 | 0.029 |
+| H3 PCC | 0.56 [0.06, 1.07] | 0.025 | **0.045** | 0.025 | 0.47 | 0.602 | 0.069 |
+| H4 caudate (one-tailed) | −0.33 [−0.83, 0.18] | 0.911 | 0.963 | 0.912 | 8.17 | 0.246 | 0.891 |
+| H4 putamen (one-tailed) | 0.01 [−0.49, 0.51] | 0.475 | 0.963 | 0.486 | 3.83 | 0.027 | 0.891 |
+| H4 thalamus | 0.01 [−0.49, 0.50] | 0.963 | 0.963 | 0.962 | 3.91 | 0.026 | 0.891 |
+
+**Power 264.**
+
+| Test | d [95% CI] | ANCOVA p | p FDR | perm p | BF₀₁ (r=0.707) | TOST p | p FDR at N=62 (FD 0.5) |
+|---|---|---|---|---|---|---|---|
+| H3 amygdala | 0.58 [0.07, 1.09] | 0.027 | 0.112 | 0.027 | 0.42 | 0.625 | 0.136 |
+| H3 dACC | −0.05 [−0.55, 0.45] | 0.744 | 0.744 | 0.739 | 3.85 | 0.039 | 0.632 |
+| H3 DLPFC | 0.26 [−0.24, 0.76] | 0.338 | 0.423 | 0.344 | 2.48 | 0.170 | 0.632 |
+| H3 mPFC | 0.46 [−0.04, 0.97] | 0.067 | 0.112 | 0.067 | 0.93 | 0.442 | 0.219 |
+| H3 PCC | 0.49 [−0.02, 0.99] | 0.053 | 0.112 | 0.055 | 0.81 | 0.478 | 0.154 |
+| H4 caudate (one-tailed) | −0.07 [−0.57, 0.43] | 0.632 | 0.685 | 0.632 | 4.79 | 0.047 | 0.642 |
+| H4 putamen (one-tailed) | 0.16 [−0.34, 0.66] | 0.266 | 0.685 | 0.277 | 2.31 | 0.088 | 0.642 |
+| H4 thalamus | 0.09 [−0.41, 0.59] | 0.685 | 0.685 | 0.692 | 3.71 | 0.053 | 0.642 |
+
+**Reading.** Schaefer 400 reproduces the primary result: amygdala, mPFC
+and PCC pass FDR (mPFC d = 0.76, BF₁₀ = 11), dACC and DLPFC do not, H4
+null with moderate evidence against H4a and H4c. Power 264 keeps the
+direction and most of the size (cortical seeds d 0.46–0.49, amygdala 0.58)
+but nothing passes FDR (0.112); its cortical seeds are 5 mm spheres
+(e.g. 9 spheres for mPFC instead of parcels), a noisier estimate of the
+same regions. Compared with N=62, every H3 p FDR is lower at N=64, in line
+with the primary-atlas results.
+
+**H3 seed-to-voxel maps (descriptive, §3 H3).** Group mask 58,503 voxels
+(intersection of the 64 brain masks).
+
+| Seed | min FWE p (TFCE) | voxels FWE p < 0.05 | peak t | peak MNI (x, y, z) | peak location (HO, 25%) |
+|---|---|---|---|---|---|
+| amygdala | 0.81 | 0 | −5.35 | 42, −9, −24 | right white matter |
+| dACC | 0.82 | 0 | −4.07 | −48, −33, −18 | left white matter / inferior temporal |
+| DLPFC | 0.85 | 0 | −4.31 | 36, −66, 0 | right white matter |
+| mPFC | 0.20 | 0 | 4.41 | −42, −60, −15 | left temporal-occipital fusiform |
+| PCC | 0.53 | 0 | −4.32 | −21, 24, 15 | left white matter |
+
+No voxel survives FWE correction, as at N=62. The mPFC peak is at the same
+coordinate as at N=62 (left temporal-occipital fusiform, min FWE p 0.32 →
+0.20), consistent with the per-target breakdown, where mPFC–fusiform is
+the largest single difference. The other peaks lie in white matter
+(decision 012: grey-matter mask if the maps go into a figure).
+
+Outputs: `outputs/confirmatory/h{3,4}_*/robustness/{schaefer400-17networks,power264}/`,
+`outputs/confirmatory/h3_seed_emotional/wholebrain/`, subject maps in
+`outputs/seed_voxel/` (71 MB).
+
+---
+
+## 2026-10-30 — Primary analysis = preregistered motion path (decision 011)
+
+PI decision: the primary confirmatory analysis is the preregistered path
+(FD 0.3 mm after the QC-FC criterion, > 30 % rule only, N=64, 32/32; entry
+below). The decision 009 cohort (N=62, FD 0.5 and FD 0.3) and the
+preregistered first pass (N=67, FD 0.5) are sensitivity analyses. No number
+changes; `config/config.template.yaml` now holds the primary values.
+
+**Local folders renamed** (outside git; nothing deleted):
+
+| Now | Content | Before |
+|---|---|---|
+| `outputs/` | primary: FD 0.3 denoising, timeseries, FC; QC and confirmatory at N=64 | `outputs_prereg/` + upstream from `outputs_fd03/` |
+| `outputs_fd03/` | QC and confirmatory, decision 009 cohort at FD 0.3; upstream links to `outputs/` | same name, upstream moved |
+| `outputs_fd05/` | FD 0.5 pipeline; QC and confirmatory at N=62, robustness, seed-to-voxel, QC plots | `outputs/` |
+| `outputs_n67/` | QC and confirmatory at N=67; upstream links to `outputs_fd05/` | same name |
+
+Entries before 2026-10-30 that name `outputs/` refer to today's
+`outputs_fd05/`.
+
+Robustness atlases and seed-to-voxel maps for the primary analysis: entry above.
+
+---
+
+## 2026-10-30 — H1–H4 along the preregistered motion path (FD 0.3 mm, N=64; decision 011) — PRIMARY
+
+**Why.** §4.1 item 1: if the Spearman correlation between participants'
+mean FC and mean FD is significant, the FD threshold is tightened. On the
+preregistered cohort it is (N=67, ρ = 0.39, p = 0.001; entry below), so the
+preregistration leads to FD 0.3 mm, where the > 30 % flagged-volume rule
+removes `sub-27` (59.4 %), `sub-45` (50.6 %) and `sub-06` (35.0 %) — three
+of the five subjects of decision 009, with no post-hoc criterion. `sub-21`
+and `sub-57` stay (19.4 %, 19.6 %). `config/config_prereg.yaml` =
+`config_fd03.yaml` with `subjects.exclude: []` and `paths.outputs:
+outputs_prereg/`; denoising, timeseries and FC are those of the FD 0.3 run
+(symbolic links to `outputs_fd03/`), scripts 20 → 21 → 22 → 40–43
+recomputed. No file under `outputs/` or `outputs_fd03/` changed.
+
+*Code fix in the same step:* the > 30 % rule was applied only by script 11
+(no cleaned BOLD); the cohort used by scripts 21, 22 and 40–43 did not drop
+these subjects. `participants.build_analysis_cohort`, `21` and `22` now
+drop subjects with `excluded = True` in `motion_summary.tsv` (new test).
+No earlier result changes: at FD 0.5 nobody crosses 30 %, and in the FD 0.3
+run the three were already in `subjects.exclude`.
+
+**Cohort and motion QC (N=64, 32 users / 32 non-users).** Highest flagged
+fraction among included 19.6 % (`sub-57`), mean 2.2 %. Welch t(47.2) =
+−0.551, p = 0.58 — no motion matching needed. QC-FC significant edges
+9.58 %, QC-FC–distance r = −0.035; literal criterion ρ = 0.33, p = 0.009 —
+still significant after tightening. The preregistration names no further
+step; mean FD remains a covariate in every model.
+
+| Test | d [95% CI] | ANCOVA p | p FDR | perm p | BF₀₁ (r=0.707) | TOST p | p FDR: N=62 / N=67 / FD 0.3 N=62 |
+|---|---|---|---|---|---|---|---|
+| H1a within-DN_A | 0.40 [−0.11, 0.90] | 0.084 | 0.163 | 0.084 | 1.36 | 0.341 | 0.203 / 0.532 / 0.153 |
+| H1b mPFC–PCC | 0.30 [−0.20, 0.81] | 0.163 | 0.163 | 0.167 | 2.10 | 0.218 | 0.203 / 0.532 / 0.153 |
+| H2a DMN–CON | 0.34 [−0.16, 0.85] | 0.161 | 0.322 | 0.160 | 1.76 | 0.268 | 0.333 / 0.231 / 0.383 |
+| H2b DMN–SN | 0.16 [−0.34, 0.66] | 0.620 | 0.620 | 0.625 | 3.26 | 0.092 | 0.824 / 0.429 / 0.955 |
+| H3 amygdala | 0.58 [0.07, 1.09] | 0.027 | **0.045** | 0.027 | 0.42 | 0.625 | 0.058 / 0.042 / 0.054 |
+| H3 dACC | −0.03 [−0.53, 0.47] | 0.768 | 0.768 | 0.767 | 3.90 | 0.031 | 0.575 / 0.975 / 0.426 |
+| H3 DLPFC | 0.39 [−0.11, 0.89] | 0.131 | 0.164 | 0.134 | 1.41 | 0.330 | 0.354 / 0.163 / 0.318 |
+| H3 mPFC | 0.68 [0.17, 1.19] | 0.009 | **0.043** | 0.008 | 0.19 | 0.763 | 0.058 / 0.037 / 0.054 |
+| H3 PCC | 0.58 [0.07, 1.09] | 0.021 | **0.045** | 0.021 | 0.42 | 0.623 | 0.058 / 0.042 / 0.054 |
+| H4a caudate (one-tailed) | −0.32 [−0.82, 0.18] | 0.904 | 0.977 | 0.906 | 8.08 | 0.238 | 0.928 / 0.884 / 0.983 |
+| H4b putamen (one-tailed) | −0.06 [−0.56, 0.44] | 0.581 | 0.977 | 0.593 | 4.66 | 0.043 | 0.928 / 0.884 / 0.983 |
+| H4c thalamus | −0.02 [−0.52, 0.48] | 0.977 | 0.977 | 0.978 | 3.91 | 0.029 | 0.928 / 0.884 / 0.983 |
+
+BF₀₁ for H4a/b is one-sided. **Sensitivity families:** H2 collapsed labels
+p FDR 0.292 / 0.616; H3 overlap included: amygdala, mPFC, PCC p FDR 0.045
+each, dACC and DLPFC n.s.; H4 two-tailed: p FDR 0.574 / 0.977 / 0.977.
+
+**Reading (per §3 interpretation thresholds).** H1, H2, H4: no
+FDR-significant difference, as in every other cohort. H4a/b moderate
+evidence against increased coupling in users (BF₀₁ 4.7–8.1), H4c, dACC and
+H2b moderate evidence against a difference (BF₀₁ 3.3–3.9). H3: amygdala,
+mPFC and PCC pass FDR (users > non-users, d 0.58–0.68, permutation p
+agrees); BF₁₀ = 5.3 for mPFC (moderate), 2.4 for amygdala and PCC
+(inconclusive). Across the four cohort/threshold variants the H3 effect
+sizes stay within d 0.51–0.68 and the uncorrected p below 0.05; only the
+FDR verdict moves around the 0.05 line (0.037–0.058).
+
+Outputs: computed in `outputs_prereg/`, now `outputs/qc/`,
+`outputs/confirmatory/` (see the entry above); log
+`outputs/run_2026-10-30_prereg.log`.
+
+---
+
+## 2026-10-30 — H1–H4 on the preregistered cohort (decision 011), N=67
+
+**Why.** The post-hoc motion exclusions of decision 009 (N=67 → 62) are a
+deviation from the preregistration, which specifies only the > 30 %
+flagged-volume rule. This run gives the analysis exactly as preregistered:
+`config/config_n67.yaml` (`subjects.exclude: []`, `paths.outputs:
+outputs_n67/`); denoising, timeseries and FC are shared with the primary
+run (symbolic links), scripts 20 → 21 → 22 → 40–43 recomputed. No file
+under `outputs/` changed. Log: `outputs_n67/run_2026-10-30_n67.log`.
+
+**Cohort and motion QC (N=67, 33 users / 34 non-users).** Nobody exceeds
+30 % flagged volumes (max 26.4 %, `sub-27`). Between-group motion: Welch
+t(63.0) = −0.013, p = 0.99 — groups already matched, no exclusions by the
+§4.1 item 2 rule. QC-FC significant edges 14.06 %, QC-FC–distance
+r = −0.127; literal criterion ρ = 0.39, p = 0.001 (same numbers as the
+2026-07-15 entry).
+
+| Test | N | d [95% CI] | ANCOVA p | p FDR | perm p | BF₀₁ (r=0.707) | TOST p |
+|---|---|---|---|---|---|---|---|
+| H1a within-DN_A | 62 | 0.34 [−0.17, 0.86] | 0.137 | 0.203 | 0.140 | 1.79 | 0.270 |
+| | 67 | 0.22 [−0.27, 0.71] | 0.269 | 0.532 | 0.262 | 2.82 | 0.129 |
+| H1b mPFC–PCC | 62 | 0.30 [−0.21, 0.81] | 0.203 | 0.203 | 0.205 | 2.13 | 0.219 |
+| | 67 | 0.12 [−0.36, 0.61] | 0.532 | 0.532 | 0.539 | 3.57 | 0.065 |
+| H2a DMN–CON | 62 | 0.32 [−0.20, 0.83] | 0.167 | 0.333 | 0.165 | 2.02 | 0.235 |
+| | 67 | 0.33 [−0.16, 0.82] | 0.115 | 0.231 | 0.113 | 1.83 | 0.246 |
+| H2b DMN–SN | 62 | 0.04 [−0.47, 0.55] | 0.824 | 0.824 | 0.822 | 3.82 | 0.039 |
+| | 67 | 0.19 [−0.30, 0.68] | 0.429 | 0.429 | 0.436 | 3.10 | 0.103 |
+| H3 amygdala | 62 | 0.54 [0.02, 1.05] | 0.027 | 0.058 | 0.028 | 0.62 | 0.555 |
+| | 67 | 0.57 [0.07, 1.07] | 0.023 | **0.042** | 0.023 | 0.41 | 0.613 |
+| H3 dACC | 62 | −0.15 [−0.66, 0.36] | 0.575 | 0.575 | 0.573 | 3.33 | 0.087 |
+| | 67 | 0.00 [−0.49, 0.49] | 0.975 | 0.975 | 0.975 | 3.99 | 0.023 |
+| H3 DLPFC | 62 | 0.26 [−0.25, 0.77] | 0.283 | 0.354 | 0.282 | 2.49 | 0.173 |
+| | 67 | 0.34 [−0.15, 0.83] | 0.131 | 0.163 | 0.134 | 1.75 | 0.258 |
+| H3 mPFC | 62 | 0.59 [0.07, 1.11] | 0.018 | 0.058 | 0.017 | 0.43 | 0.633 |
+| | 67 | 0.65 [0.15, 1.15] | 0.007 | **0.037** | 0.007 | 0.22 | 0.726 |
+| H3 PCC | 62 | 0.51 [−0.00, 1.03] | 0.035 | 0.058 | 0.033 | 0.71 | 0.520 |
+| | 67 | 0.52 [0.02, 1.02] | 0.025 | **0.042** | 0.023 | 0.60 | 0.532 |
+| H4a caudate (one-tailed) | 62 | −0.32 [−0.83, 0.19] | 0.861 | 0.928 | 0.863 | 7.86 | 0.239 |
+| | 67 | −0.17 [−0.66, 0.32] | 0.737 | 0.884 | 0.735 | 6.19 | 0.090 |
+| H4b putamen (one-tailed) | 62 | −0.04 [−0.55, 0.46] | 0.542 | 0.928 | 0.536 | 4.37 | 0.039 |
+| | 67 | −0.12 [−0.61, 0.37] | 0.675 | 0.884 | 0.672 | 5.50 | 0.062 |
+| H4c thalamus | 62 | −0.03 [−0.53, 0.48] | 0.928 | 0.928 | 0.928 | 3.85 | 0.034 |
+| | 67 | 0.01 [−0.48, 0.50] | 0.884 | 0.884 | 0.877 | 3.99 | 0.025 |
+
+N=62 rows repeat the 2026-10-29 entries. BF₀₁ for H4a/b is one-sided.
+
+**Sensitivity families at N=67.** H2 collapsed labels: p FDR 0.232 /
+0.389. H3 overlap included: amygdala, mPFC, PCC p FDR 0.041 each; dACC,
+DLPFC n.s. H4 two-tailed: p FDR 0.884 for all three.
+
+**Reading (per §3 interpretation thresholds).** H1, H2 and H4: same
+conclusions as at N=62 — no FDR-significant difference; H4a/b moderate
+evidence against increased coupling in users (BF₀₁ 5.5–6.2), H4c and dACC
+moderate evidence against a difference (BF₀₁ ≈ 4.0), H1b now also BF₀₁ >
+3. H3: at N=67 the amygdala, mPFC and PCC seeds pass FDR (p 0.037–0.042;
+users > non-users, d 0.52–0.65, permutation p agrees). Bayes factors:
+BF₁₀ = 4.5 for mPFC (moderate evidence for a difference), 2.4 and 1.7 for
+amygdala and PCC (inconclusive). The effect sizes barely change between
+cohorts (d 0.51–0.59 at N=62); the five added subjects mainly narrow the
+intervals. Which cohort is primary in the manuscript is open
+(decision 011).
+
+Outputs: `outputs_n67/qc/`, `outputs_n67/confirmatory/`.
+
+---
+
 ## 2026-10-30 — Sensitivity: scrubbing threshold FD 0.3 mm (decision 003), N=62
 
 **Why.** The literal §4.1 item 1 criterion (Spearman correlation between
