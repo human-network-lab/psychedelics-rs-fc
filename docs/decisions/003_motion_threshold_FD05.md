@@ -1,5 +1,10 @@
 # 003 — Motion threshold FD 0.5 mm and the QC-FC criterion
 
+> **Update 2026-10-30 (decision 011):** the primary analysis now applies the
+> literal criterion's consequence — FD tightened to 0.3 mm on the
+> preregistered cohort (N=64). The "deviation" status below no longer holds
+> for the primary analysis; the FD 0.5 analyses are sensitivity runs.
+
 **Date:** implementation 2026-07-15 (before any group-level result);
 recorded 2026-10-30 after the repository audit (`docs/audit_2026-10-29.md`).
 

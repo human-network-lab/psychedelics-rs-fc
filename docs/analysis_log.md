@@ -4,7 +4,32 @@ One entry per result that feeds into the paper (per CLAUDE.md). Newest first.
 
 ---
 
-## 2026-10-30 — H1–H4 along the preregistered motion path (FD 0.3 mm, N=64; decision 011)
+## 2026-10-30 — Primary analysis = preregistered motion path (decision 011)
+
+PI decision: the primary confirmatory analysis is the preregistered path
+(FD 0.3 mm after the QC-FC criterion, > 30 % rule only, N=64, 32/32; entry
+below). The decision 009 cohort (N=62, FD 0.5 and FD 0.3) and the
+preregistered first pass (N=67, FD 0.5) are sensitivity analyses. No number
+changes; `config/config.template.yaml` now holds the primary values.
+
+**Local folders renamed** (outside git; nothing deleted):
+
+| Now | Content | Before |
+|---|---|---|
+| `outputs/` | primary: FD 0.3 denoising, timeseries, FC; QC and confirmatory at N=64 | `outputs_prereg/` + upstream from `outputs_fd03/` |
+| `outputs_fd03/` | QC and confirmatory, decision 009 cohort at FD 0.3; upstream links to `outputs/` | same name, upstream moved |
+| `outputs_fd05/` | FD 0.5 pipeline; QC and confirmatory at N=62, robustness, seed-to-voxel, QC plots | `outputs/` |
+| `outputs_n67/` | QC and confirmatory at N=67; upstream links to `outputs_fd05/` | same name |
+
+Entries before 2026-10-30 that name `outputs/` refer to today's
+`outputs_fd05/`.
+
+**Not yet run for the primary analysis:** robustness atlases (Schaefer 400,
+Power 264) and the descriptive seed-to-voxel maps (script 44).
+
+---
+
+## 2026-10-30 — H1–H4 along the preregistered motion path (FD 0.3 mm, N=64; decision 011) — PRIMARY
 
 **Why.** §4.1 item 1: if the Spearman correlation between participants'
 mean FC and mean FD is significant, the FD threshold is tightened. On the
@@ -61,8 +86,9 @@ agrees); BF₁₀ = 5.3 for mPFC (moderate), 2.4 for amygdala and PCC
 sizes stay within d 0.51–0.68 and the uncorrected p below 0.05; only the
 FDR verdict moves around the 0.05 line (0.037–0.058).
 
-Outputs: `outputs_prereg/qc/`, `outputs_prereg/confirmatory/`; log
-`outputs_prereg/run_2026-10-30_prereg.log`.
+Outputs: computed in `outputs_prereg/`, now `outputs/qc/`,
+`outputs/confirmatory/` (see the entry above); log
+`outputs/run_2026-10-30_prereg.log`.
 
 ---
 

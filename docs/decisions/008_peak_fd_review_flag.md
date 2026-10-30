@@ -1,5 +1,9 @@
 # 008 — Peak-FD review flag (post-hoc, deviates from preregistration)
 
+> **Update 2026-10-30 (decision 011):** the flag is reported, and used for
+> exclusion only in the decision 009 sensitivity analysis; the primary
+> analysis excludes by the preregistered > 30 % rule alone.
+
 ## Decision
 
 Flag (do not auto-exclude) any subject with a single-volume FD >= 5mm
