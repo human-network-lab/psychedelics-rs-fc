@@ -209,10 +209,13 @@ def slice_image(
     display_mode: str,
     cut: float,
     extent: tuple[float, float, float, float] | None = None,
+    rotate: bool = False,
 ) -> np.ndarray:
     """One MNI152 slice with ``regions`` drawn on it.
 
-    ``extent`` (x0, x1, y0, y1 in mm, in the slice's own axes) crops the
+    ``rotate`` turns the image 90 degrees anticlockwise, so an axial slice lies
+    horizontally with anterior on the left, as in a lateral view of the left
+    hemisphere. ``extent`` (x0, x1, y0, y1 in mm, in the slice's own axes) crops the
     slice to the structures; None keeps the whole brain.
     """
     label_img = regions_to_label_image(list(regions.values()))
@@ -238,7 +241,8 @@ def slice_image(
                 slice_axes.ax.set_xlim(extent[0], extent[1])
                 slice_axes.ax.set_ylim(extent[2], extent[3])
 
-    return render_tight(draw)
+    image_rgba = render_tight(draw)
+    return np.rot90(image_rgba).copy() if rotate else image_rgba
 
 
 def legend_handles(names: list[str], outlined: tuple[str, ...] = ()) -> list[Patch]:
@@ -325,6 +329,7 @@ def plot_design_figure(surface_name: str = "pial") -> plt.Figure:
                 "z",
                 6,
                 None,
+                True,
             ),
         ),
     ]
