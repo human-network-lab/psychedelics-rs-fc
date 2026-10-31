@@ -9,6 +9,9 @@ so the figure shows exactly what was tested.
 
 from __future__ import annotations
 
+import contextlib
+import io
+
 import matplotlib.pyplot as plt
 import nibabel as nib
 import numpy as np
@@ -182,20 +185,22 @@ def plot_design_figure() -> plt.Figure:
         load_harvard_oxford_regions,
     )
 
-    atlas17 = load_schaefer_atlas(n_rois=200, yeo_networks=17)
-    atlas7 = load_schaefer_atlas(n_rois=200, yeo_networks=7)
-    img17, img7 = nib.load(atlas17.maps), nib.load(atlas7.maps)
-    subcortical = load_harvard_oxford_regions(
-        HO_SUBCORTICAL, bilateral(SUBCORTICAL_SEEDS)
-    )
-    sub = {
-        name: parcel_mask(subcortical, [value])
-        for value, name in enumerate(SUBCORTICAL_SEEDS, start=1)
-    }
-    targets = parcel_mask(
-        load_harvard_oxford_regions(HO_CORTICAL, H3_CORTICAL_TARGETS),
-        list(range(1, len(H3_CORTICAL_TARGETS) + 1)),
-    )
+    # nilearn's fetchers print the local data directory; keep it out of notebooks
+    with contextlib.redirect_stdout(io.StringIO()):
+        atlas17 = load_schaefer_atlas(n_rois=200, yeo_networks=17)
+        atlas7 = load_schaefer_atlas(n_rois=200, yeo_networks=7)
+        img17, img7 = nib.load(atlas17.maps), nib.load(atlas7.maps)
+        subcortical = load_harvard_oxford_regions(
+            HO_SUBCORTICAL, bilateral(SUBCORTICAL_SEEDS)
+        )
+        sub = {
+            name: parcel_mask(subcortical, [value])
+            for value, name in enumerate(SUBCORTICAL_SEEDS, start=1)
+        }
+        targets = parcel_mask(
+            load_harvard_oxford_regions(HO_CORTICAL, H3_CORTICAL_TARGETS),
+            list(range(1, len(H3_CORTICAL_TARGETS) + 1)),
+        )
     seeds = schaefer_regions(img17, atlas17.labels[1:], CORTICAL_SEEDS)
     net17 = schaefer_regions(
         img17,
