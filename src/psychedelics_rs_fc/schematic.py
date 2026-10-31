@@ -2,8 +2,7 @@
 
 Cortical networks and seeds (Schaefer 200 parcel sets) are projected to the
 full-resolution fsaverage left hemisphere and drawn on the pial surface with
-light sulcal shading; subcortical seeds and the Harvard-Oxford H3 targets are
-drawn on glass brains. Region definitions are the analysis ones (`seeds.py`,
+sulcal shading; subcortical seeds are drawn on cropped MNI152 slices. Region definitions are the analysis ones (`seeds.py`,
 `network.py`), so the figure shows exactly what was tested. The fsaverage mesh
 is downloaded once by nilearn (~33 MB, ~/nilearn_data/fsaverage).
 """
@@ -39,7 +38,7 @@ REGION_COLORS = {
     "caudate": "#e34948",
     "putamen": "#eda100",
     "thalamus": "#6250d6",
-    "H3 targets": "#b4b3ad",
+    "H3 targets": "#8f8e88",
 }
 MESH = "fsaverage"  # 163,842 vertices per hemisphere
 
@@ -116,12 +115,12 @@ def surface_texture(regions: dict[str, nib.Nifti1Image], fsaverage) -> np.ndarra
 def sulcal_shading(mesh: str = MESH) -> np.ndarray:
     """Light grey background per left-hemisphere vertex from sulcal depth.
 
-    Values lie in [0.06, 0.32], which nilearn draws as-is on its reversed grey
-    map: gyri near white, sulci light grey.
+    Values lie in [0.10, 0.50], which nilearn draws as-is on its reversed grey
+    map: gyri light, sulci mid grey.
     """
     sulc = datasets.load_fsaverage_data(mesh=mesh, data_type="sulcal")
     depth = np.asarray(sulc.data.parts["left"], dtype=float)
-    return 0.06 + 0.26 * (depth - depth.min()) / (depth.max() - depth.min())
+    return 0.10 + 0.40 * (depth - depth.min()) / (depth.max() - depth.min())
 
 
 def plot_surface_regions(
@@ -159,26 +158,33 @@ def plot_surface_regions(
             collection.set_rasterized(True)
 
 
-def plot_glass_regions(
-    regions: dict[str, nib.Nifti1Image], ax, display_mode: str = "yz"
+def plot_slice_regions(
+    regions: dict[str, nib.Nifti1Image],
+    ax,
+    display_mode: str,
+    cut: float,
+    extent: tuple[float, float, float, float],
 ) -> None:
-    """Draw regions on a glass brain (maximum projection; later regions on top)."""
+    """Draw regions on one MNI152 slice, cropped to ``extent`` (mm: x0, x1, y0, y1)."""
     label_img = regions_to_label_image(list(regions.values()))
-    plotting.plot_glass_brain(
+    display = plotting.plot_roi(
         label_img,
+        bg_img=datasets.load_mni152_template(resolution=1),
         display_mode=display_mode,
+        cut_coords=[cut],
         cmap=ListedColormap([REGION_COLORS[name] for name in regions]),
         vmin=0.5,
         vmax=len(regions) + 0.5,
-        threshold=0.5,
-        plot_abs=False,
-        colorbar=False,
-        annotate=False,
-        black_bg=False,
-        alpha=0.85,
         axes=ax,
-        resampling_interpolation="nearest",
+        annotate=False,
+        draw_cross=False,
+        black_bg=False,
+        alpha=0.95,
+        colorbar=False,
     )
+    for slice_axes in display.axes.values():
+        slice_axes.ax.set_xlim(extent[0], extent[1])
+        slice_axes.ax.set_ylim(extent[2], extent[3])
 
 
 def legend_handles(names: list[str]) -> list[Patch]:
@@ -190,9 +196,9 @@ def plot_design_figure(surface_name: str = "pial") -> plt.Figure:
     """Figure 1: the networks and regions of H1-H4.
 
     Rows: H1 (DN_A with the mPFC and PCC seeds of H1b), H2 (Yeo 7-network
-    DMN, CON, SN), H3 (cortical seeds on the surface; amygdala seed and the
-    Harvard-Oxford targets on a glass brain), H4 (SMN_B on the surface;
-    caudate, putamen and thalamus on a glass brain).
+    DMN, CON, SN), H3 (cortical seeds and Harvard-Oxford targets on the
+    surface; amygdala seed on a coronal slice), H4 (SMN_B on the surface;
+    caudate, putamen and thalamus on an axial slice).
     """
     from psychedelics_rs_fc.parcellation import load_schaefer_atlas
     from psychedelics_rs_fc.seeds import (
@@ -238,35 +244,49 @@ def plot_design_figure(surface_name: str = "pial") -> plt.Figure:
     )
     rows = [
         (
-            "a  H1 · within-DMN",
+            "a",
+            "H1  Within-DMN connectivity",
             {"DN_A": net17["DN_A"], "mPFC": seeds["mPFC"], "PCC": seeds["PCC"]},
             None,
         ),
-        ("b  H2 · DMN between-network", net7, None),
+        ("b", "H2  DMN between-network connectivity", net7, None),
         (
-            "c  H3 · emotional-processing seeds",
-            {s: seeds[s] for s in ("mPFC", "PCC", "dACC", "DLPFC")},
-            {"H3 targets": target_mask, "amygdala": sub["amygdala"]},
+            "c",
+            "H3  Seeds of emotional processing",
+            {"H3 targets": target_mask}
+            | {s: seeds[s] for s in ("mPFC", "PCC", "dACC", "DLPFC")},
+            ({"amygdala": sub["amygdala"]}, "y", -4, (-40, 40, -40, 20)),
         ),
         (
-            "d  H4 · subcortical–sensorimotor",
+            "d",
+            "H4  Subcortical–sensorimotor connectivity",
             {"SMN_B": net17["SMN_B"]},
-            {s: sub[s] for s in ("caudate", "putamen", "thalamus")},
+            (
+                {s: sub[s] for s in ("caudate", "putamen", "thalamus")},
+                "z",
+                6,
+                (-40, 40, -45, 35),
+            ),
         ),
     ]
-    fig = plt.figure(figsize=(7.4, 8.2))
+    fig = plt.figure(figsize=(7.4, 8.0))
     grid = fig.add_gridspec(
-        len(rows), 4, width_ratios=[1, 1, 1.25, 0.75], hspace=0.08, wspace=0.0
+        len(rows), 4, width_ratios=[1, 1, 0.62, 0.9], hspace=0.1, wspace=0.02
     )
-    for row, (title, surf_regions, glass_regions) in enumerate(rows):
+    for row, (letter, title, surf_regions, slice_spec) in enumerate(rows):
         axes = [fig.add_subplot(grid[row, c], projection="3d") for c in range(2)]
         plot_surface_regions(surf_regions, axes, fsaverage, shading, surface_name)
-        names = list(surf_regions)
-        if glass_regions:
-            plot_glass_regions(glass_regions, fig.add_subplot(grid[row, 2]))
-            names += [n for n in glass_regions if n != "H3 targets"]
-            names += ["H3 targets"] if "H3 targets" in glass_regions else []
-        legend_ax = fig.add_subplot(grid[row, 3 if glass_regions else 2])
+        names = [n for n in surf_regions if n != "H3 targets"]
+        column = 2
+        if slice_spec:
+            slice_regions, mode, cut, extent = slice_spec
+            plot_slice_regions(
+                slice_regions, fig.add_subplot(grid[row, 2]), mode, cut, extent
+            )
+            names += list(slice_regions)
+            column = 3
+        names += ["H3 targets"] if "H3 targets" in surf_regions else []
+        legend_ax = fig.add_subplot(grid[row, column])
         legend_ax.axis("off")
         legend_ax.legend(
             handles=legend_handles(names),
@@ -276,5 +296,6 @@ def plot_design_figure(surface_name: str = "pial") -> plt.Figure:
             handlelength=1.2,
         )
         box = axes[0].get_position()
-        fig.text(box.x0, box.y1, title, fontsize=9, fontweight="bold", va="bottom")
+        fig.text(box.x0, box.y1, letter, fontsize=10, fontweight="bold", va="bottom")
+        fig.text(box.x0 + 0.03, box.y1, title, fontsize=9, va="bottom")
     return fig
