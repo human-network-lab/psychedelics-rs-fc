@@ -47,6 +47,24 @@ run the remaining steps. `environment.lock.yml` records the exact package
 versions used for the reported results. Setup details and conventions:
 `CONTRIBUTING.md`.
 
+## Atlases
+
+The Schaefer (2018) and Harvard–Oxford atlases and the Power (2011)
+coordinates are fetched by nilearn.
+The two subcortical atlases used in E6 are not redistributed here; place them
+in the folder set as `paths.atlases` in `config/config.yaml`:
+
+- `saranathan2021/`: thalamic nuclei atlas of Saranathan et al. (2021,
+  *Scientific Data*, https://doi.org/10.1038/s41597-021-01062-y), MNI
+  maximum-probability maps of the left and right thalamus
+  (`Atlas-Thalamus_space-MNI_hemi-{left,right}_label-AllNuclei_desc-MaxProb.nii.gz`).
+  Restricted access on Zenodo (https://doi.org/10.5281/zenodo.5499504,
+  version 4.3); the authors grant access on request.
+- `tian2020/`: Melbourne Subcortex Atlas of Tian et al. (2020, *Nature
+  Neuroscience*, https://doi.org/10.1038/s41593-020-00711-6), scale S3, 3T,
+  MNI152NLin2009cAsym (`Tian_Subcortex_S3_3T_2009cAsym.nii.gz`,
+  `Tian_Subcortex_S3_3T_label.txt`), from https://github.com/yetianmed/subcortex.
+
 ## Results notebooks
 
 `notebooks/00` draws the main-text figures (study design, all confirmatory
