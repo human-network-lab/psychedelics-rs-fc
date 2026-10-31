@@ -19,6 +19,65 @@ before then use the old numbers:
 
 ---
 
+## 2026-10-31 — Exploratory analyses E1–E5 (N=64, EXPLORATORY)
+
+Primary cohort (FD 0.3, N=64, 32/32). Operationalisation in decision 014;
+scripts 50–54 (`make exploratory`). Group comparisons with the confirmatory
+machinery (ANCOVA with age, sex, mean FD; permutation; d; JZS BF; TOST),
+two-tailed, FDR within each family. BF₀₁ at r = 0.707. E6 not run (atlas
+access, decision 014).
+
+**E1 — graph measures** (weighted positive graph; 10 % density in brackets).
+
+| Measure | users / non-users | d [95% CI] | ANCOVA p | p FDR | BF₀₁ | TOST p |
+|---|---|---|---|---|---|---|
+| modularity Q | 0.288 / 0.277 | 0.23 [−0.27, 0.74] | 0.204 (0.251) | 0.817 (0.708) | 2.71 (2.74) | 0.145 |
+| global efficiency | 0.310 / 0.304 | 0.17 [−0.33, 0.67] | 0.639 (0.549) | 0.852 (0.708) | 3.23 (3.06) | 0.095 |
+| mean strength | 37.1 / 35.6 | 0.18 [−0.33, 0.68] | 0.617 (0.708) | 0.852 (0.708) | 3.18 (3.40) | 0.100 |
+| participation | 0.879 / 0.878 | 0.08 [−0.42, 0.58] | 0.944 (0.415) | 0.944 (0.708) | 3.75 (2.83) | 0.049 |
+
+**E2 — DMN participation coefficient.**
+
+| Outcome | d [95% CI] | ANCOVA p | p FDR | BF₀₁ | 10 % density: d, p, p FDR |
+|---|---|---|---|---|---|
+| DN_A | 0.31 [−0.20, 0.81] | 0.262 | 0.348 | 2.07 | 0.38, 0.097, 0.097 |
+| DefaultA/B/C | 0.27 [−0.24, 0.77] | 0.348 | 0.348 | 2.43 | 0.40, 0.090, 0.097 |
+
+**E5 — transmodal–unimodal FC.**
+
+| Outcome | d [95% CI] | ANCOVA p | p FDR | BF₀₁ | TOST p |
+|---|---|---|---|---|---|
+| mean of the three Girn pairs | 0.11 [−0.39, 0.61] | 0.769 | 0.769 | 3.58 | 0.064 |
+| DN_A–VIS_B | 0.13 [−0.37, 0.63] | 0.649 | 0.649 | 3.47 | 0.074 |
+| DN_A–SMN_B | 0.19 [−0.32, 0.69] | 0.520 | 0.649 | 3.10 | 0.106 |
+| FPN_A–SMN_B | −0.11 [−0.61, 0.39] | 0.504 | 0.649 | 3.60 | 0.062 |
+| broad transmodal × unimodal | 0.12 [−0.38, 0.62] | 0.801 | 0.979 | 3.56 | 0.066 |
+| broad, DAN with unimodal | 0.07 [−0.43, 0.57] | 0.979 | 0.979 | 3.78 | 0.046 |
+
+**E3 — brain–behaviour within users (N=32), 24 pairs.** No pair passes FDR
+(lowest p FDR 0.598; partial, controlling age, sex, mean FD: 0.289). Largest
+uncorrected: thalamus–SMN_B (h4c) with PIQ GAP ρ = −0.40, p = 0.025
+(partial −0.41, p = 0.028) and with PIQ AMP ρ = −0.31, p = 0.081 (partial
+−0.46, p = 0.012); DMN–SN (h2b) with lifetime psychedelic experiences
+ρ = −0.32, p = 0.076. Lifetime experiences: |ρ| ≤ 0.32 for every FC input.
+Full table: `outputs/exploratory/e3_bb_users/group_desc-e3_stats.tsv`.
+
+**E4 — brain–behaviour, full sample (N=64), 12 pairs.** Nothing passes FDR
+(all p FDR ≥ 0.85, partial ≥ 0.76); |ρ| ≤ 0.20.
+
+**Reading.** No exploratory group difference: E5 and most E1 measures give
+moderate evidence against a difference (BF₀₁ 3.1–3.8); E1 modularity and E2
+DMN participation are inconclusive (BF₀₁ 2.1–2.7), with users slightly
+higher on both — for modularity the opposite of the plan's expected
+direction (lower modularity after acute administration). No brain–behaviour
+association survives correction; the thalamus–PIQ correlations within users
+are the only ones near conventional uncorrected thresholds and are
+hypothesis-generating at most (24 tests, N=32).
+
+Outputs: `outputs/exploratory/{e1_graph,e2_participation,e3_bb_users,e4_bb_full,e5_transmodal}/`.
+
+---
+
 ## 2026-10-30 — Registered QC-FC rule continued: FD 0.2 mm (sensitivity, QC only)
 
 **Why.** The registered form (28mjc) tightens FD "iteratively until QC–FC is

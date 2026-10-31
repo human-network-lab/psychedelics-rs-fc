@@ -1,0 +1,89 @@
+# 014 — Exploratory analyses E1–E6: operationalisation
+
+**Date:** 2026-10-31. The choices below were agreed (PI) before the
+exploratory scripts were run; the note was written the same day, after the
+runs. Primary analysis cohort (N=64, decision 011).
+
+The registered amendment (OSF 28mjc, §4.5) names E1–E6 and refers to the
+analysis plan for details (vault `Projects/psychedelics-rs-fc/plan.md`,
+April 2026). The plan numbers them differently (its E5 is a task-based
+analysis that was dropped, its E6 is the registered E5); this repository
+uses the registered numbering.
+
+## Common to all
+
+- Group comparisons (E1, E2, E5, E6) use the confirmatory machinery
+  (`stats.compare_family`): ANCOVA with age, sex and mean FD, permutation
+  test (10,000), Cohen's d, JZS Bayes factors, TOST (SESOI d = 0.5),
+  two-tailed, BH-FDR within each family. The plan named a permutation
+  t-test; the ANCOVA keeps the exploratory tables in the same format as
+  the confirmatory ones and adjusts for motion.
+- Exploratory throughout: no confirmatory inference, no correction across
+  E-analyses.
+
+## E1 — graph measures (`graph.py`, script 50)
+
+- Graph: Fisher-z FC, negative edges and diagonal set to 0, weights kept
+  (plan: weighted positive graphs, Luppi et al. 2024). Sensitivity: the
+  same graph at 10 % proportional density (plan item 3). OMST filtering
+  (plan item 2) and absolute weights (item 4) are not run.
+- Modularity: Q of the consensus partition (Lancichinetti & Fortunato,
+  2012; 100 Louvain runs, τ = 0.5; seed from `statistics.random_seed`).
+  Implemented in `graph.consensus_partition` because bctpy's
+  `consensus_und` fails with NumPy 2.
+- Global efficiency: weighted, lengths 1/w (bctpy `efficiency_wei`).
+- Mean strength: node strength averaged over nodes.
+- Participation coefficient: a priori Yeo 17-network labels as the
+  partition (not the data-driven modules), so that the partition is the
+  same for every subject; averaged over all nodes.
+- One FDR family of the four measures per graph.
+
+## E2 — DMN participation (script 51)
+
+Participation coefficient as in E1, averaged over DN_A parcels (DefaultA,
+the DMN of H1a) and over all default-network parcels (DefaultA/B/C); one
+FDR family per graph. The plan's a priori unimodal nodes are not added.
+
+## E3–E4 — brain–behaviour (scripts 52–53)
+
+- FC inputs as registered: h1a, h2a, h2b, h4a, h4b, h4c (values written by
+  scripts 40–43). The plan's longer list (H1b, H3 ROI means, the E5 mean)
+  is not used; the registered list is shorter.
+- Behaviour from `participants_data_final.csv` (Orłowski et al., 2025,
+  OSF 46gmu, downloaded 2026-10-31; `subjects.behaviour_csv`): lifetime
+  number of psychedelic experiences (`lt_psychedelics`), PIQ subscales
+  AMP and GAP (users only; the file has no PIQ total), and
+  `Meditation_index`. The plan named meditation hours; the file holds an
+  index, whose definition is in Orłowski et al. (2025) — unverified here.
+  Subject IDs match all 67 participants; group labels agree; one age
+  differs by a year (`sub-02`: 26 in the scheduling sheet, 25 here; the
+  scheduling sheet is used for covariates).
+- E3 (users, N=32): 6 FC inputs × 4 measures. E4 (N=64): 6 × 2 (lifetime
+  psychedelics, 0 for non-users; meditation index).
+- Spearman's ρ (registered) and partial Spearman's ρ controlling for age,
+  sex and mean FD (the plan's partial correlations used age and sex; mean
+  FD is added as in every FC model). FDR over all pairs of each analysis.
+
+## E5 — transmodal–unimodal FC (script 54)
+
+Girn et al. (2026) name networks of the Schaefer–Yeo 17-network atlas:
+DN_A = DefaultA, FPN_A = ContA, VIS_A/B = VisCent/VisPeri, SMN_A/B =
+SomMotA/B, DAN_A/B = DorsAttnA/B. Outcomes, following the plan:
+
+- `e5`: mean of the three a priori pairs DN_A–VIS_B, DN_A–SMN_B,
+  FPN_A–SMN_B (primary);
+- `e5pair*`: the three pairs, one FDR family;
+- `e5broad`: transmodal {DN_A, DN_B, FPN_A, FPN_B} × unimodal {VIS_A,
+  VIS_B, SMN_A, SMN_B}; `e5broaddan` adds DAN_A/B to the unimodal side,
+  since Girn et al. group DAN with the sensorimotor circuits (the plan's
+  contingency); one FDR family.
+
+## E6 — thalamic nuclei (script 55): not run yet
+
+The registered atlas (Saranathan et al., 2021, Zenodo 10.5281/zenodo.5499504)
+is restricted on Zenodo: every version requires an access request from a
+Zenodo account. Girn et al. (2026) defined vTHA/dTHA with the Tian et al.
+subcortical atlas, not with Saranathan nuclei. Open (PI decision): request
+access and define ventral (e.g. VA, VLa, VLP, VPL) and dorsal (e.g. MD-Pf)
+groups, or use the Tian atlas as Girn did (a deviation from the registered
+atlas).
