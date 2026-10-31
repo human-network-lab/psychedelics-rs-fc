@@ -1162,7 +1162,7 @@ L 148.798727 174.108317
 " style="fill: none; stroke: #52514e; stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square"/>
    </g>
    <g id="text_10">
-    <text style="font-size: 10px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #0b0b0b" x="96.522293" y="43.380033" transform="rotate(-0 96.522293 43.380033)">*</text>
+    <text style="font-size: 13px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #0b0b0b" x="96.522293" y="42.870267" transform="rotate(-0 96.522293 42.870267)">*</text>
    </g>
    <g id="text_11">
     <text style="font-size: 9px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif" transform="translate(44.245859 14.084033)">H3 amygdala</text>
@@ -4410,7 +4410,7 @@ L 567.599149 174.108317
 " style="fill: none; stroke: #52514e; stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square"/>
    </g>
    <g id="text_37">
-    <text style="font-size: 10px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #0b0b0b" x="515.322715" y="43.380033" transform="rotate(-0 515.322715 43.380033)">*</text>
+    <text style="font-size: 13px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #0b0b0b" x="515.322715" y="42.870267" transform="rotate(-0 515.322715 42.870267)">*</text>
    </g>
    <g id="text_38">
     <text style="font-size: 9px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif" transform="translate(463.046281 14.545986)">H3 mPFC</text>
@@ -5506,7 +5506,7 @@ L 707.19929 174.108317
 " style="fill: none; stroke: #52514e; stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square"/>
    </g>
    <g id="text_48">
-    <text style="font-size: 10px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #0b0b0b" x="654.922856" y="43.380033" transform="rotate(-0 654.922856 43.380033)">*</text>
+    <text style="font-size: 13px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #0b0b0b" x="654.922856" y="42.870267" transform="rotate(-0 654.922856 42.870267)">*</text>
    </g>
    <g id="text_49">
     <text style="font-size: 9px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif" transform="translate(602.646422 14.545986)">H3 PCC</text>

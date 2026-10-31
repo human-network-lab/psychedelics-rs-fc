@@ -260,7 +260,7 @@ def raincloud(
         ax.plot(
             [0, 0, 1, 1], [y - 0.03 * span, y, y, y - 0.03 * span], color=INK, lw=0.9
         )
-        ax.text(0.5, y, stars, ha="center", va="bottom", fontsize=10, color=INK)
+        ax.text(0.5, y, stars, ha="center", va="bottom", fontsize=13, color=INK)
     ax.set_ylim(low - 0.05 * span, high + 0.22 * span)
 
 
@@ -606,9 +606,9 @@ def plot_h3_figure(
     spanning the same width as (a).
     """
     left, right = 0.08, 0.99
-    fig = plt.figure(figsize=(7.2, 5.6))
+    fig = plt.figure(figsize=(7.2, 5.2))
     top = fig.add_gridspec(
-        1, len(H3_SEEDS), left=left, right=right, top=0.85, bottom=0.57, wspace=0.45
+        1, len(H3_SEEDS), left=left, right=right, top=0.875, bottom=0.6, wspace=0.45
     )
     for k, seed in enumerate(H3_SEEDS):
         ax = fig.add_subplot(top[0, k])
@@ -619,7 +619,7 @@ def plot_h3_figure(
         ax.tick_params(labelsize=7)
         if k == 0:
             ax.set_ylabel("Mean FC with targets (Fisher z)", fontsize=8)
-    bottom = fig.add_gridspec(1, 1, left=left, right=right - 0.1, top=0.38, bottom=0.1)
+    bottom = fig.add_gridspec(1, 1, left=left, right=right - 0.1, top=0.435, bottom=0.11)
     ax = fig.add_subplot(bottom[0, 0])
     grid = effects.to_numpy(dtype=float)
     image = ax.imshow(
@@ -636,7 +636,7 @@ def plot_h3_figure(
     ax.set_yticks(range(grid.shape[0]), effects.index, fontsize=8)
     ax.tick_params(length=0)
     ax.spines[:].set_visible(False)
-    cax = fig.add_axes([right - 0.085, 0.1, 0.012, 0.28])
+    cax = fig.add_axes([right - 0.085, 0.11, 0.012, 0.325])
     colorbar = fig.colorbar(image, cax=cax)
     colorbar.set_label("Cohen's d", fontsize=8)
     colorbar.set_ticks([-0.8, -0.4, 0, 0.4, 0.8])
@@ -649,10 +649,10 @@ def plot_h3_figure(
         fontsize=9,
         va="top",
     )
-    fig.text(0.01, 0.45, "b", fontsize=10, fontweight="bold", va="top")
+    fig.text(0.01, 0.49, "b", fontsize=10, fontweight="bold", va="top")
     fig.text(
         0.04,
-        0.45,
+        0.49,
         "Group difference for each target region (descriptive)",
         fontsize=9,
         va="top",
