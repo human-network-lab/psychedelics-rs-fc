@@ -25,7 +25,7 @@ from psychedelics_rs_fc.network import parse_network, parse_region
 # 2018 atlas), so readers recognise them. Every seed has its own colour, used
 # nowhere else in the figure; within a panel colours are >= 15 OKLab units apart.
 REGION_COLORS = {
-    "DN_A": "#ffff00",  # 17-network DefaultA
+    "DN_A": "#f0c400",  # 17-network DefaultA (#ffff00), deepened to read on grey
     "DMN": "#cd3e4e",  # 7-network Default
     "CON": "#e69422",  # 7-network Cont
     "SN": "#c43afa",  # 7-network SalVentAttn
@@ -36,7 +36,7 @@ REGION_COLORS = {
     "DLPFC": "#8c510a",
     "amygdala": "#cc79a7",
     "caudate": "#004949",
-    "putamen": "#bcbd22",
+    "putamen": "#6b6ecf",
     "thalamus": "#882255",
     "H3 targets": "#3d3b36",  # outline over a light fill (TARGET_FILL)
 }
@@ -124,79 +124,100 @@ def sulcal_shading(mesh: str = MESH) -> np.ndarray:
     return 0.10 + 0.40 * (depth - depth.min()) / (depth.max() - depth.min())
 
 
-def plot_surface_regions(
+def render_tight(draw, size: float = 3.0, dpi: int = 400) -> np.ndarray:
+    """Render ``draw(fig)`` off-screen and crop the image to its non-white content.
+
+    Returns an RGBA array; used so every brain image in a figure can be placed
+    with exactly the same spacing, whatever margins the plotting function leaves.
+    """
+    fig = plt.figure(figsize=(size, size), dpi=dpi)
+    draw(fig)
+    fig.canvas.draw()
+    rgba = np.asarray(fig.canvas.buffer_rgba()).copy()
+    plt.close(fig)
+    content = (rgba[..., :3] < 250).any(axis=2) & (rgba[..., 3] > 0)
+    rows, cols = (
+        np.flatnonzero(content.any(axis=1)),
+        np.flatnonzero(content.any(axis=0)),
+    )
+    return rgba[rows[0] : rows[-1] + 1, cols[0] : cols[-1] + 1]
+
+
+def surface_images(
     regions: dict[str, nib.Nifti1Image],
-    axes: list,
     fsaverage,
     shading: np.ndarray,
     surface_name: str = "pial",
-    zoom: float = 1.45,
     outlined: dict[str, nib.Nifti1Image] | None = None,
-) -> None:
-    """Draw regions on the left hemisphere, lateral and medial views.
+) -> list[np.ndarray]:
+    """Lateral and medial left-hemisphere images of ``regions`` (later on top).
 
-    ``axes`` are two 3-D axes; regions are drawn in dict order (later on top).
-    ``outlined`` regions are drawn as contours over the filled ones.
+    ``outlined`` regions get a light fill under the others and a contour on top.
     """
     colors = [REGION_COLORS[name] for name in regions]
-    if outlined:  # light fill under the seeds, outline on top
+    if outlined:
         regions = outlined | regions
         colors = [TARGET_FILL] * len(outlined) + colors
     texture = surface_texture(regions, fsaverage)
     outline = surface_texture(outlined, fsaverage) if outlined else None
-    cmap = ListedColormap(colors)
-    for ax, view in zip(axes, ("lateral", "medial"), strict=True):
-        plotting.plot_surf_roi(
-            fsaverage[surface_name],
-            roi_map=np.where(texture > 0, texture, np.nan).astype(float),
-            hemi="left",
-            view=view,
-            cmap=cmap,
-            vmin=1,
-            vmax=len(regions) + 1,
-            bg_map=shading,
-            bg_on_data=False,
-            axes=ax,
+    roi_map = np.where(texture > 0, texture, np.nan).astype(float)
+
+    def draw_view(view: str):
+        def draw(fig):
+            ax = fig.add_subplot(projection="3d")
+            plotting.plot_surf_roi(
+                fsaverage[surface_name],
+                roi_map=roi_map,
+                hemi="left",
+                view=view,
+                cmap=ListedColormap(colors),
+                vmin=1,
+                vmax=len(regions) + 1,
+                bg_map=shading,
+                bg_on_data=False,
+                axes=ax,
+                colorbar=False,
+            )
+            if outline is not None:
+                plotting.plot_surf_contours(
+                    fsaverage[surface_name],
+                    np.where(outline > 0, 1, 0),
+                    hemi="left",
+                    levels=[1],
+                    colors=[REGION_COLORS[next(iter(outlined))]],
+                    axes=ax,
+                    figure=fig,
+                )
+
+        return draw
+
+    return [render_tight(draw_view(view)) for view in ("lateral", "medial")]
+
+
+def slice_image(
+    regions: dict[str, nib.Nifti1Image], display_mode: str, cut: float
+) -> np.ndarray:
+    """One whole-brain MNI152 slice with ``regions`` drawn on it."""
+    label_img = regions_to_label_image(list(regions.values()))
+
+    def draw(fig):
+        plotting.plot_roi(
+            label_img,
+            bg_img=datasets.load_mni152_template(resolution=1),
+            display_mode=display_mode,
+            cut_coords=[cut],
+            cmap=ListedColormap([REGION_COLORS[name] for name in regions]),
+            vmin=0.5,
+            vmax=len(regions) + 0.5,
+            axes=fig.add_subplot(),
+            annotate=False,
+            draw_cross=False,
+            black_bg=False,
+            alpha=0.95,
             colorbar=False,
         )
-        if outline is not None:
-            plotting.plot_surf_contours(
-                fsaverage[surface_name],
-                np.where(outline > 0, 1, 0),
-                hemi="left",
-                levels=[1],
-                colors=[REGION_COLORS[next(iter(outlined))]],
-                axes=ax,
-                figure=ax.figure,
-                linewidth=1.1,
-            )
-        ax.set_box_aspect(None, zoom=zoom)
-        # the mesh has ~330k faces: store it as an image (savefig.dpi) in vector
-        # files, keeping text and legends as vectors
-        for collection in ax.collections:
-            collection.set_rasterized(True)
 
-
-def plot_slice_regions(
-    regions: dict[str, nib.Nifti1Image], ax, display_mode: str, cut: float
-) -> None:
-    """Draw regions on one whole-brain MNI152 slice."""
-    label_img = regions_to_label_image(list(regions.values()))
-    plotting.plot_roi(
-        label_img,
-        bg_img=datasets.load_mni152_template(resolution=1),
-        display_mode=display_mode,
-        cut_coords=[cut],
-        cmap=ListedColormap([REGION_COLORS[name] for name in regions]),
-        vmin=0.5,
-        vmax=len(regions) + 0.5,
-        axes=ax,
-        annotate=False,
-        draw_cross=False,
-        black_bg=False,
-        alpha=0.95,
-        colorbar=False,
-    )
+    return render_tight(draw)
 
 
 def legend_handles(names: list[str], outlined: tuple[str, ...] = ()) -> list[Patch]:
@@ -213,15 +234,14 @@ def plot_design_figure(surface_name: str = "pial") -> plt.Figure:
     """Figure 1: the networks and regions of H1-H4.
 
     Rows: H1 (DN_A with the mPFC and PCC seeds of H1b), H2 (Yeo 7-network
-    DMN, CON, SN), H3 (cortical seeds filled and Harvard-Oxford targets
-    outlined on the surface; amygdala seed on a coronal slice), H4 (SMN_B on
-    the surface; caudate, putamen and thalamus on an axial slice).
+    DMN, CON, SN), H3 (cortical seeds on the surface, amygdala seed on a
+    coronal slice; the targets are named in the caption and shown in Figure 3),
+    H4 (SMN_B on the surface; caudate, putamen and thalamus on an axial slice).
+    ``plot_surface_regions(outlined=...)`` can still outline the H3 targets.
     """
     from psychedelics_rs_fc.parcellation import load_schaefer_atlas
     from psychedelics_rs_fc.seeds import (
         CORTICAL_SEEDS,
-        H3_CORTICAL_TARGETS,
-        HO_CORTICAL,
         HO_SUBCORTICAL,
         SUBCORTICAL_SEEDS,
         bilateral,
@@ -235,7 +255,6 @@ def plot_design_figure(surface_name: str = "pial") -> plt.Figure:
         subcortical = load_harvard_oxford_regions(
             HO_SUBCORTICAL, bilateral(SUBCORTICAL_SEEDS)
         )
-        targets = load_harvard_oxford_regions(HO_CORTICAL, H3_CORTICAL_TARGETS)
         fsaverage = datasets.load_fsaverage(MESH)
         shading = sulcal_shading()
     img17, img7 = nib.load(atlas17.maps), nib.load(atlas7.maps)
@@ -243,7 +262,6 @@ def plot_design_figure(surface_name: str = "pial") -> plt.Figure:
         name: parcel_mask(subcortical, [value])
         for value, name in enumerate(SUBCORTICAL_SEEDS, start=1)
     }
-    target_mask = parcel_mask(targets, list(range(1, len(H3_CORTICAL_TARGETS) + 1)))
     seeds = schaefer_regions(img17, atlas17.labels[1:], CORTICAL_SEEDS)
     net17 = schaefer_regions(
         img17,
@@ -272,7 +290,7 @@ def plot_design_figure(surface_name: str = "pial") -> plt.Figure:
             "c",
             "H3: Seeds of emotional processing",
             {s: seeds[s] for s in ("mPFC", "PCC", "dACC", "DLPFC")},
-            {"H3 targets": target_mask},
+            None,
             ({"amygdala": sub["amygdala"]}, "y", -4),
         ),
         (
@@ -283,33 +301,54 @@ def plot_design_figure(surface_name: str = "pial") -> plt.Figure:
             ({s: sub[s] for s in ("caudate", "putamen", "thalamus")}, "z", 6),
         ),
     ]
-    fig = plt.figure(figsize=(7.6, 8.0))
-    grid = fig.add_gridspec(
-        len(rows), 4, width_ratios=[1, 1, 0.78, 0.9], hspace=0.1, wspace=0.02
-    )
-    for row, (letter, title, surf_regions, outlined, slice_spec) in enumerate(rows):
-        axes = [fig.add_subplot(grid[row, c], projection="3d") for c in range(2)]
-        plot_surface_regions(
-            surf_regions, axes, fsaverage, shading, surface_name, outlined=outlined
+    # layout in inches: every image in a row has the same gap, slices are
+    # drawn smaller than the surfaces, rows are stacked with titles above
+    width, left, gap = 7.4, 0.05, 0.16
+    surface_h, slice_h, title_h, row_gap = 1.2, 0.95, 0.28, 0.22
+    row_h = title_h + surface_h
+    height = len(rows) * row_h + (len(rows) - 1) * row_gap + 0.05
+    fig = plt.figure(figsize=(width, height))
+
+    def place(img: np.ndarray, x: float, y_center: float, h: float) -> float:
+        w = h * img.shape[1] / img.shape[0]
+        ax = fig.add_axes(
+            [x / width, (y_center - h / 2) / height, w / width, h / height]
         )
+        ax.imshow(img, interpolation="lanczos")
+        ax.axis("off")
+        return x + w
+
+    for row, (letter, title, surf_regions, outlined, slice_spec) in enumerate(rows):
+        top = height - row * (row_h + row_gap)
+        y_center = top - title_h - surface_h / 2
+        x = left
+        for img in surface_images(
+            surf_regions, fsaverage, shading, surface_name, outlined=outlined
+        ):
+            x = place(img, x, y_center, surface_h) + gap
         names = list(surf_regions)
-        column = 2
         if slice_spec:
             slice_regions, mode, cut = slice_spec
-            plot_slice_regions(slice_regions, fig.add_subplot(grid[row, 2]), mode, cut)
+            x = place(slice_image(slice_regions, mode, cut), x, y_center, slice_h) + gap
             names += list(slice_regions)
-            column = 3
         names += list(outlined or {})
-        legend_ax = fig.add_subplot(grid[row, column])
-        legend_ax.axis("off")
-        legend_ax.legend(
+        fig.legend(
             handles=legend_handles(names, outlined=tuple(outlined or {})),
             loc="center left",
+            bbox_to_anchor=(x / width, y_center / height),
             fontsize=7.5,
             frameon=False,
             handlelength=1.2,
         )
-        box = axes[0].get_position()
-        fig.text(box.x0, box.y1, letter, fontsize=10, fontweight="bold", va="bottom")
-        fig.text(box.x0 + 0.03, box.y1, title, fontsize=9, va="bottom")
+        fig.text(
+            left / width,
+            (top - 0.02) / height,
+            letter,
+            fontsize=10,
+            fontweight="bold",
+            va="top",
+        )
+        fig.text(
+            (left + 0.22) / width, (top - 0.02) / height, title, fontsize=9, va="top"
+        )
     return fig
