@@ -1,5 +1,5 @@
 """
-E4 — Brain-behaviour associations across full sample (N=67, EXPLORATORY).
+E4 — Brain-behaviour associations across the full sample (EXPLORATORY).
 
 Same FC inputs as E3. Full sample includes both users and non-users.
 

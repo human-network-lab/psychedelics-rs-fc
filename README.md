@@ -9,32 +9,42 @@ amending the original preregistration https://doi.org/10.17605/OSF.IO/CQUJR
 
 ## Status
 
-- **Preprocessing (§4.1) — done.** Confound regression, FD-based scrubbing,
-  bandpass filtering, visual QC diagnostics.
-- **Motion QC (§4.1) — done.** QC-FC criterion, distance-dependence,
-  between-group motion check / matching. Groups are already motion-matched
-  (N=67, no exclusions needed).
-- **FC computation (§4.2-4.3)** — parcellation and FC matrices done; seed
-  timeseries (`scripts/20_fc/22_seed_timeseries.py`, needed for H3/H4) not yet
-  built.
-- **Confirmatory (H1-H4) and exploratory (E1-E6) analyses** — not yet
-  implemented (docstring stubs only).
+- **Preprocessing and motion QC (§4.1) — done.** Confound regression,
+  FD-based spike regression, band-pass filtering; QC-FC criterion,
+  distance dependence, between-group motion check. Primary analysis:
+  FD 0.3 mm, > 30 % flagged-volume rule, **N=64** (32 users, 32 non-users;
+  `docs/decisions/011`).
+- **Confirmatory analyses H1–H4 (§3) — done**, with permutation tests,
+  Bayes factors and equivalence tests; robustness with Schaefer 400 and
+  Power 264 (§4.2); H3 seed-to-voxel maps (descriptive).
+- **Sensitivity analyses** — N=67 (FD 0.5), N=62 (decision 009 cohort),
+  FD 0.2 (QC only); see `docs/decisions/011`.
+- **Exploratory analyses E1–E6** — not yet implemented (docstring stubs).
 
-See `docs/analysis_log.md` for dated result entries and
-`docs/decisions/` for non-trivial analysis choices made along the way.
+Results: `docs/analysis_log.md` (dated entries, newest first). Analysis
+choices: `docs/decisions/`.
 
-## Getting started
-
-See `CONTRIBUTING.md` for environment setup, the full pipeline run order,
-and repo conventions. In short:
+## Running the analysis
 
 ```bash
 conda env create -f environment.yml
 conda activate psychedelics-rs-fc
-pip install -e .
+pip install -e ".[dev]"
 cp config/config.template.yaml config/config.yaml   # fill in your local paths
-pytest tests/
+make test                                            # unit tests and lint
+make all                                             # full preregistered pipeline
 ```
+
+Scripts in `scripts/` are numbered in run order and grouped by stage
+(`00_setup`, `10_preprocessing`, `20_fc`, `30_qc`, `40_confirmatory`,
+`50_exploratory`); `make robustness`, `make wholebrain` and `make qc-plots`
+run the remaining steps. `environment.lock.yml` records the exact package
+versions used for the reported results. Setup details and conventions:
+`CONTRIBUTING.md`.
+
+## Licence and citation
+
+MIT (`LICENSE`). To cite the code, see `CITATION.cff`.
 
 ## Contact
 

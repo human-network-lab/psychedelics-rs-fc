@@ -81,9 +81,16 @@ Example: `sub-007_task-rest_atlas-schaefer200-17networks_metric-pearson_fc.tsv`
 
 ### Seed timeseries
 
+One file per subject and atlas, one column per seed (`desc-seeds`) or per
+H3 target region (`desc-h3targets`):
+
 ```
-sub-[NNN]_task-rest_seed-[label]_timeseries.tsv
+sub-[NNN]_task-rest_atlas-[name]_desc-seeds_timeseries.tsv
+sub-[NNN]_task-rest_atlas-[name]_desc-h3targets_timeseries.tsv
 ```
+
+The voxel overlap between H3 seeds and targets (decision 010) is written
+once per atlas: `group_atlas-[name]_desc-h3overlap_voxels.tsv`.
 
 ### Seed-to-parcel FC
 
@@ -100,6 +107,10 @@ group_desc-[hypothesis-label]_stats.tsv
 Examples:
 - `group_desc-h1a_stats.tsv`
 - `group_seed-caudate_desc-smnb_stats.tsv`
+
+Robustness atlases (§4.2) write the same filenames into
+`outputs/confirmatory/h{3,4}_*/robustness/[atlas]/`, so primary results are
+never overwritten.
 
 ### Figures
 

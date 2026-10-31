@@ -74,7 +74,8 @@ time slot, not a clean participant table, so don't hand-edit the sheet or the
 resulting `.tsv`; re-run the script instead if the source data changes. See
 `docs/data_dictionary.md` for the cleaning rules and
 `docs/decisions/007_participant_exclusions.md` for why 2 of the 69 scheduled
-subjects (`sub-54`, `sub-64`) are dropped, leaving the N=67 analysis sample.
+subjects (`sub-54`, `sub-64`) are dropped, leaving N=67 (the motion rule then
+gives the primary N=64, `docs/decisions/011`).
 This step has to run before `32_motion_match_groups.py`, which needs group
 labels for the between-group motion comparison.
 

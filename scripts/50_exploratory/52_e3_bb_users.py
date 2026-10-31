@@ -1,5 +1,5 @@
 """
-E3 — Brain-behaviour associations within users (N=33, EXPLORATORY).
+E3 — Brain-behaviour associations within users (EXPLORATORY).
 
 Pre-specified FC inputs:
     within-DN_A FC (H1a), DMN-CON FC (H2a), DMN-SN FC (H2b),
