@@ -119,7 +119,9 @@ Outputs: `outputs/exploratory/{e1_graph,e2_participation,e3_bb_users,e4_bb_full,
 non-significant"; at FD 0.3 the criterion is still significant (entry
 below). Local `config/config_fd02.yaml` (FD 0.2, `subjects.exclude: []`,
 `paths.outputs: outputs_fd02/`); scripts 10, 11, 30, 31, 20, 21, 22. No
-confirmatory test run. Log `outputs_fd02/run_2026-10-30_fd02.log`.
+confirmatory test run. Log `outputs_fd02/run_2026-10-31_fd02_env.log` (re-run in
+the project environment on 2026-10-31, identical numbers; the first run used
+another Python environment and was deleted).
 
 **Cohort.** The > 30 % rule removes 10 subjects: `sub-06`, `sub-27`,
 `sub-45` (as at FD 0.3), `sub-21`, `sub-57` (decision 009 list) and
