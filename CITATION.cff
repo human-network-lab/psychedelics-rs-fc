@@ -1,0 +1,21 @@
+cff-version: 1.2.0
+message: "If you use this code, please cite it as below."
+title: "psychedelics-rs-fc: resting-state functional connectivity in naturalistic psychedelic users"
+authors:
+  - family-names: Finc
+    given-names: Karolina
+    affiliation: Nicolaus Copernicus University in Toruń
+  - family-names: Adamska-Stolarczyk
+    given-names: Iga
+    affiliation: Nicolaus Copernicus University in Toruń
+license: MIT
+repository-code: "https://github.com/kfinc/psychedelics-rs-fc"
+keywords:
+  - resting-state fMRI
+  - functional connectivity
+  - psychedelics
+  - preregistration
+references:
+  - type: generic
+    title: "Resting-state functional connectivity in naturalistic psychedelic users (preregistration amendment)"
+    url: "https://osf.io/28mjc"
