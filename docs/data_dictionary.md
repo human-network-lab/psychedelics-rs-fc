@@ -28,3 +28,22 @@ Two participants (`sub-54`, `sub-64`) are dropped during cleaning; see
 preregistration §2.2 almost exactly (users 15M/18F, age 29.0±5.2 — exact;
 non-users 16M/18F, age 29.5±7.5 vs. reported 7.6, likely a rounding
 difference).
+
+## Behavioural variables (E3–E4)
+
+Source: `subjects.behaviour_csv` (`participants_data_final.csv`, Orłowski et
+al., 2025, public OSF project 46gmu, `Data_and_scripts/ROI_analysis/`; not
+committed). One row per participant (67), numeric `Sub_id` = fMRIPrep subject
+number. Read by `participants.load_behaviour`, which keeps:
+
+| Column in the file | Name in the code | Meaning | Available for |
+|---|---|---|---|
+| `lt_psychedelics` | `lifetime_psychedelics` | lifetime number of psychedelic experiences | all (0 for non-users) |
+| `ly_psychedelics` | `lastyear_psychedelics` | number in the last year | all (0 for non-users) |
+| `Meditation_index` | `meditation_index` | meditation experience index (definition in Orłowski et al., 2025) | all |
+| `PIQ_AMP` | `piq_amp` | Psychological Insight Questionnaire, avoidance and maladaptive patterns | users |
+| `PIQ_GAP` | `piq_gap` | Psychological Insight Questionnaire, goals and adaptive patterns | users |
+
+Group labels agree with `participants.tsv` for all 67; age differs by one
+year for `sub-02` (26 in `participants.tsv`, 25 in the OSF file); covariates come from
+`participants.tsv`. See `docs/decisions/014`.

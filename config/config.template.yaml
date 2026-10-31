@@ -24,6 +24,7 @@ paths:
 subjects:
   file:         config/participants.tsv
   source_xlsx:  /path/to/Participants_info.xlsx  # raw scheduling sheet; see scripts/00_setup/01_make_participants_tsv.py
+  behaviour_csv: /path/to/participants_data_final.csv  # questionnaires, Orłowski et al. (2025), OSF 46gmu (E3-E4)
   exclude: []   # primary: none beyond the >30% rule (docs/decisions/011)
                 # sensitivity (docs/decisions/009): [sub-06, sub-21, sub-27, sub-45, sub-57]
 

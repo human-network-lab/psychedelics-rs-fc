@@ -10,6 +10,7 @@ from psychedelics_rs_fc.stats import (
     cohens_d_ci,
     compare_family,
     compare_groups,
+    correlate_family,
     fdr_correct,
     fit_ancova,
     jzs_bayes_factors,
@@ -297,3 +298,26 @@ def test_directional_bfs_of_both_signs_sum_to_twice_two_sided():
     negative = jzs_bayes_factors(nonusers, users, [0.5], "greater")["bf10_r0.5"]
 
     assert positive + negative == pytest.approx(2 * two_sided, rel=1e-6)
+
+
+def test_correlate_family_spearman_partial_and_fdr():
+    rng = np.random.default_rng(3)
+    n = 40
+    behaviour = rng.normal(size=n)
+    data = pd.DataFrame(
+        {
+            "fc1": behaviour + rng.normal(scale=0.5, size=n),
+            "fc2": rng.normal(size=n),
+            "dose": behaviour,
+            "age": rng.integers(20, 50, size=n),
+            "sex": rng.choice(["F", "M"], size=n),
+        }
+    )
+    data.loc[0, "dose"] = np.nan
+    family = correlate_family(data, ["fc1", "fc2"], ["dose"], ["age", "sex"])
+    assert list(family["fc"]) == ["fc1", "fc2"]
+    assert (family["n"] == n - 1).all()
+    expected_rho = stats.spearmanr(data["fc1"][1:], data["dose"][1:])[0]
+    assert family.loc[0, "rho"] == pytest.approx(expected_rho)
+    assert family.loc[0, "p_fdr"] < 0.05 < family.loc[1, "p_fdr"]
+    assert (family["p_fdr"] >= family["p"]).all()

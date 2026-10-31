@@ -462,3 +462,61 @@ def _group_t(y: np.ndarray, x: np.ndarray, group_idx: int) -> float:
     residuals = y - x @ beta
     sigma2 = residuals @ residuals / (len(y) - x.shape[1])
     return float(beta[group_idx] / np.sqrt(sigma2 * xtx_inv[group_idx, group_idx]))
+
+
+def correlate_family(
+    data: pd.DataFrame,
+    fc_columns: list[str],
+    behaviour_columns: list[str],
+    covariates: list[str],
+) -> pd.DataFrame:
+    """Spearman correlations between FC and behaviour, with FDR across the family.
+
+    Brain-behaviour associations (E3-E4; preregistration §4.5): every pair of
+    one FC column and one behavioural column, Spearman's rho (primary, as
+    registered) and partial Spearman's rho controlling for ``covariates``.
+    Subjects missing either variable are dropped pairwise.
+
+    Parameters
+    ----------
+    data : pd.DataFrame
+        One row per subject with every listed column; ``sex`` is coded
+        numerically for the partial correlation.
+    fc_columns, behaviour_columns : list of str
+        Columns crossed into the family.
+    covariates : list of str
+        Covariates of the partial correlation (e.g. ``["age", "sex", "mean_fd"]``).
+
+    Returns
+    -------
+    pd.DataFrame
+        One row per pair: ``fc``, ``behaviour``, ``n``, ``rho``, ``p``,
+        ``partial_rho``, ``partial_p``, ``p_fdr`` and ``partial_p_fdr``
+        (Benjamini-Hochberg over all pairs).
+    """
+    numeric = data.copy()
+    if "sex" in covariates:
+        numeric["sex"] = pd.Categorical(numeric["sex"]).codes
+    rows = []
+    for fc_col in fc_columns:
+        for beh_col in behaviour_columns:
+            pair = numeric[[fc_col, beh_col, *covariates]].dropna()
+            rho, p = stats.spearmanr(pair[fc_col], pair[beh_col])
+            partial = pg.partial_corr(
+                pair, x=fc_col, y=beh_col, covar=covariates, method="spearman"
+            )
+            rows.append(
+                {
+                    "fc": fc_col,
+                    "behaviour": beh_col,
+                    "n": len(pair),
+                    "rho": float(rho),
+                    "p": float(p),
+                    "partial_rho": float(partial["r"].iloc[0]),
+                    "partial_p": float(partial["p_val"].iloc[0]),
+                }
+            )
+    family = pd.DataFrame(rows)
+    family["p_fdr"] = fdr_correct(family["p"])
+    family["partial_p_fdr"] = fdr_correct(family["partial_p"])
+    return family
