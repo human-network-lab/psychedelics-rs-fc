@@ -6,18 +6,22 @@ from nilearn.maskers import NiftiLabelsMasker
 
 from psychedelics_rs_fc.parcellation import Atlas
 from psychedelics_rs_fc.seeds import (
+    SARANATHAN_FILE,
     bilateral,
     cortical_seed_parcels,
     exclude_seed_voxels,
+    masks_on_grid,
     mean_parcel_signal,
     mean_seed_fc,
     merge_atlas_labels,
     points_to_parcels,
     region_mean_timeseries,
     resample_labels_to_grid,
+    saranathan_group_masks,
     seed_to_targets_fc,
     seed_to_voxel_fc,
     sphere_labels_on_grid,
+    tian_group_masks,
 )
 
 LABELS = [
@@ -267,3 +271,43 @@ def test_seed_to_voxel_fc_rejects_wrong_seed_length():
         seed_to_voxel_fc(
             np.zeros((2, 2, 2, 10)), np.ones((2, 2, 2), dtype=bool), np.zeros(9)
         )
+
+
+def _hemi_image(values):
+    data = np.zeros((6, 6, 6), dtype=np.int16)
+    for (x, y, z), value in values.items():
+        data[x, y, z] = value
+    return nib.Nifti1Image(data, np.eye(4))
+
+
+def test_saranathan_group_masks_merge_hemispheres_and_nuclei(tmp_path):
+    left = _hemi_image({(0, 0, 0): 4, (0, 0, 1): 12, (0, 0, 2): 9})  # VA, MD, LGN
+    right = _hemi_image({(5, 5, 5): 7, (5, 5, 4): 8})  # VPL, Pul
+    nib.save(left, tmp_path / SARANATHAN_FILE.format(hemi="left"))
+    nib.save(right, tmp_path / SARANATHAN_FILE.format(hemi="right"))
+    masks = saranathan_group_masks(tmp_path)
+    ventral = np.asarray(masks["vTHA"].dataobj)
+    dorsal = np.asarray(masks["dTHA"].dataobj)
+    assert ventral[0, 0, 0] == 1 and ventral[5, 5, 5] == 1 and ventral.sum() == 2
+    assert dorsal[0, 0, 1] == 1 and dorsal[5, 5, 4] == 1 and dorsal.sum() == 2
+
+
+def test_tian_group_masks_by_parcel_prefix(tmp_path):
+    labels = ["HIP-rh", "THA-VPm-rh", "THA-DAm-rh", "THA-VAi-lh"]
+    (tmp_path / "labels.txt").write_text("\n".join(labels))
+    img = _hemi_image({(0, 0, 0): 1, (1, 0, 0): 2, (2, 0, 0): 3, (3, 0, 0): 4})
+    nib.save(img, tmp_path / "tian.nii.gz")
+    masks = tian_group_masks(tmp_path / "tian.nii.gz", tmp_path / "labels.txt")
+    assert np.asarray(masks["vTHA"].dataobj).sum() == 2
+    assert np.asarray(masks["dTHA"].dataobj).sum() == 1
+
+
+def test_masks_on_grid_assigns_majority_mask():
+    fine = np.zeros((4, 4, 4), dtype=np.int8)
+    fine[:2] = 1  # first half of the volume
+    a = nib.Nifti1Image(fine, np.eye(4))
+    b = nib.Nifti1Image((1 - fine).astype(np.int8), np.eye(4))
+    reference = nib.Nifti1Image(np.zeros((2, 2, 2)), np.diag([2.0, 2.0, 2.0, 1.0]))
+    labels = masks_on_grid({"a": a, "b": b}, reference)
+    assert set(np.unique(labels)) <= {1, 2}
+    assert labels.shape == (2, 2, 2)

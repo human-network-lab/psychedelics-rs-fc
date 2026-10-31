@@ -22,6 +22,7 @@ manuscript.
 | E3–E4 behaviour ("full list in the analysis plan") | Lifetime psychedelic use, PIQ AMP and GAP (users), lifetime meditation hours; partial correlations add age, sex, mean FD | 014 |
 | E5 | Mean of the three Girn pairs, the pairs, a broad transmodal × unimodal set with and without DAN | 014 |
 | Meditation covariate | `Meditation_index` of Orłowski et al. (2025) = lifetime meditation hours, untransformed | 014 |
+| E6 ventral / dorsal thalamus (Saranathan atlas) | vTHA = VA, VLa, VLP, VPL; dTHA = AV, MD, Pul | 014 |
 
 ## Additional analyses (not registered, labelled as such)
 
@@ -32,10 +33,10 @@ manuscript.
 | H4a/b two-tailed alongside the one-tailed tests | 005 |
 | H3 with overlapping target voxels included | 010 |
 | H3 per-target effect sizes (descriptive, notebook 05) | — |
+| E6 with the Tian S3 thalamic parcellation, as in Girn et al. (2026) | 014 |
 
 ## Registered, not yet run
 
 | Analysis | Waiting for |
 |---|---|
-| E6 thalamic nuclei (Saranathan et al., 2021 atlas) | Access to the atlas on Zenodo (requested 2026-10-31) |
 | Stratification of users by primary substance (if subgroup N ≥ 10) | Primary substance per participant: not in the available data (Orłowski et al., OSF 46gmu) |

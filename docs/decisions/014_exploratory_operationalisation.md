@@ -83,12 +83,26 @@ SomMotA/B, DAN_A/B = DorsAttnA/B. Outcomes, following the plan:
   since Girn et al. group DAN with the sensorimotor circuits (the plan's
   contingency); one FDR family.
 
-## E6 — thalamic nuclei (script 55): not run yet
+## E6 — thalamic nuclei (script 55)
 
-The registered atlas (Saranathan et al., 2021, Zenodo 10.5281/zenodo.5499504)
-is restricted on Zenodo: every version requires an access request from a
-Zenodo account. Girn et al. (2026) defined vTHA/dTHA with the Tian et al.
-subcortical atlas, not with Saranathan nuclei. Open (PI decision): request
-access and define ventral (e.g. VA, VLa, VLP, VPL) and dorsal (e.g. MD-Pf)
-groups, or use the Tian atlas as Girn did (a deviation from the registered
-atlas).
+Ventral (vTHA) and dorsal (dTHA) thalamus to SMN_B, computed as H4c: the
+mean signal of each nucleus group is correlated with every SomMotB parcel and
+the Fisher-z values are averaged. Nucleus masks are resampled to the 3 mm
+BOLD grid by coverage (a voxel belongs to the group covering at least half of
+it; `seeds.masks_on_grid`), so small nuclei keep their voxels. FDR over
+{vTHA, dTHA} within each atlas; two-tailed.
+
+- **Primary, as registered: Saranathan et al. (2021)**, MNI MaxProb maps
+  (MNI152 2009b, 0.5 mm; Zenodo 10.5281/zenodo.5499504, access granted
+  2026-10-31). vTHA = VA, VLa, VLP, VPL (the ventral motor and
+  somatosensory relay nuclei); dTHA = AV, MD, Pul (anterior, mediodorsal,
+  pulvinar). Not used: LGN, MGN (sensory relays), CM (intralaminar), Hb, MTT;
+  VPM, CL and LD are not in the MNI maps. On the BOLD grid: vTHA 155,
+  dTHA 263 voxels.
+- **Sensitivity: Tian et al. (2020) subcortex S3**, MNI152 2009cAsym, 2 mm
+  (github.com/yetianmed/subcortex, downloaded 2026-10-31), the thalamic
+  parcellation Girn et al. (2026) used for vTHA/dTHA (their Methods: S3 for
+  the thalamus). vTHA = THA-VPm, THA-VPl, THA-VAi, THA-VAs; dTHA = THA-DAm,
+  THA-DAl, THA-DP (both hemispheres). The grouping is given by the parcel
+  names. On the BOLD grid: vTHA 486, dTHA 322 voxels. Not registered; a
+  deviation in the sense of an added analysis (docs/deviations.md).

@@ -4,7 +4,7 @@
 #   make all          preregistered pipeline: participants -> denoising -> FC -> QC -> H1-H4
 #   make robustness   H3-H4 with Schaefer 400 and Power 264 (§4.2)
 #   make wholebrain   H3 seed-to-voxel maps (descriptive, §3 H3)
-#   make exploratory  E1-E5 (exploratory, §4.5)
+#   make exploratory  E1-E6 (exploratory, §4.5)
 #   make qc-plots     optional visual QC (carpet plots, QC-FC, motion matching)
 #   make notebooks    results notebooks 01-10 -> reports/figures, reports/tables
 #   make kernel       register the Jupyter kernel the notebooks use (once)
@@ -60,6 +60,7 @@ exploratory:
 	$(PYTHON) $(S)/50_exploratory/52_e3_bb_users.py
 	$(PYTHON) $(S)/50_exploratory/53_e4_bb_full.py
 	$(PYTHON) $(S)/50_exploratory/54_e5_transmodal_unimodal.py
+	$(PYTHON) $(S)/50_exploratory/55_e6_thalamic_nuclei.py
 
 qc-plots:
 	$(PYTHON) $(S)/30_qc/35_plot_denoising_diagnostics.py
