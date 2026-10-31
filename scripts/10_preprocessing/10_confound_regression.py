@@ -22,15 +22,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "src"))
 
 from psychedelics_rs_fc.config import load_config
 from psychedelics_rs_fc.confounds import build_confound_regressors
-from psychedelics_rs_fc.io import make_filename
+from psychedelics_rs_fc.io import BOLD_SUFFIX, find_subjects, make_filename
 
-BOLD_SUFFIX = "task-rest_space-MNI152NLin2009cAsym_desc-preproc_bold.nii.gz"
-
-
-def find_subjects(fmriprep_dir: Path, subject: str | None) -> list[Path]:
-    if subject:
-        return [fmriprep_dir / subject]
-    return sorted(p for p in fmriprep_dir.iterdir() if p.is_dir() and p.name.startswith("sub-"))
 
 
 def run(config: dict, subject: str | None) -> None:

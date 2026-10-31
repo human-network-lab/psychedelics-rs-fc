@@ -46,7 +46,7 @@ from nilearn.glm.second_level import non_parametric_inference
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "src"))
 
 from psychedelics_rs_fc.config import load_config
-from psychedelics_rs_fc.io import make_filename
+from psychedelics_rs_fc.io import MASK_SUFFIX, make_filename
 from psychedelics_rs_fc.participants import build_analysis_cohort
 from psychedelics_rs_fc.seeds import seed_to_voxel_fc
 from psychedelics_rs_fc.stats import build_design_matrix
@@ -57,12 +57,11 @@ SEED_ATLAS = "schaefer200-17networks"
 SMOOTHING_FWHM_MM = 6.0
 N_PERM_PREREGISTERED = 5000
 FWE_ALPHA = 0.05
-FMRIPREP_MASK_SUFFIX = "task-rest_space-MNI152NLin2009cAsym_desc-brain_mask.nii.gz"
 
 
 def group_brain_mask(fmriprep_dir: Path, subjects: list[str]) -> nib.Nifti1Image:
     masks = [
-        nib.load(fmriprep_dir / sub_id / "func" / f"{sub_id}_{FMRIPREP_MASK_SUFFIX}")
+        nib.load(fmriprep_dir / sub_id / "func" / f"{sub_id}_{MASK_SUFFIX}")
         for sub_id in subjects
     ]
     data = np.logical_and.reduce([np.asarray(m.dataobj) > 0 for m in masks])

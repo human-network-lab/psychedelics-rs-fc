@@ -55,7 +55,7 @@ from nilearn.datasets import fetch_coords_power_2011
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "src"))
 
 from psychedelics_rs_fc.config import load_config
-from psychedelics_rs_fc.io import make_filename
+from psychedelics_rs_fc.io import find_subjects, make_filename
 from psychedelics_rs_fc.parcellation import load_schaefer_atlas
 from psychedelics_rs_fc.seeds import (
     CORTICAL_SEEDS,
@@ -80,12 +80,6 @@ TARGET_SET_EXCLUSIVE = "harvardoxford-exclusive"
 TARGET_SET_OVERLAP = "harvardoxford"
 POWER_ATLAS = "power264"
 POWER_RADIUS_MM = 5.0
-
-
-def find_subjects(fmriprep_dir: Path, subject: str | None) -> list[Path]:
-    if subject:
-        return [fmriprep_dir / subject]
-    return sorted(p for p in fmriprep_dir.iterdir() if p.is_dir() and p.name.startswith("sub-"))
 
 
 def build_grid_regions(reference_img: nib.Nifti1Image, n_parcels: int) -> dict:

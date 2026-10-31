@@ -21,14 +21,8 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "src"))
 
 from psychedelics_rs_fc.config import load_config
-from psychedelics_rs_fc.io import make_filename
+from psychedelics_rs_fc.io import find_subjects, make_filename
 from psychedelics_rs_fc.parcellation import extract_parcel_timeseries, load_schaefer_atlas
-
-
-def find_subjects(fmriprep_dir: Path, subject: str | None) -> list[Path]:
-    if subject:
-        return [fmriprep_dir / subject]
-    return sorted(p for p in fmriprep_dir.iterdir() if p.is_dir() and p.name.startswith("sub-"))
 
 
 def run(config: dict, subject: str | None, n_parcels: int | None = None) -> None:
