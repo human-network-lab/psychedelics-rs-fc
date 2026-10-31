@@ -491,3 +491,138 @@ def plot_overview(stats: pd.DataFrame) -> Figure:
     ax.set_facecolor("none")
     fig.subplots_adjust(left=0.02, right=0.98, top=0.97, bottom=0.12)
     return fig
+
+
+H3_SEEDS = ["amygdala", "dACC", "DLPFC", "mPFC", "PCC"]
+H3_TARGET_LABELS = {
+    "ACC": "ACC",
+    "FMC": "Frontal\nmedial",
+    "frontalpole": "Frontal\npole",
+    "MFG": "MFG",
+    "amygdala": "Amygdala",
+    "parahippocampal": "Parahippo-\ncampal",
+    "fusiform": "Fusiform",
+}
+
+
+def cohens_d(users: pd.Series, nonusers: pd.Series) -> float:
+    """Unadjusted Cohen's d (users − non-users), pooled standard deviation."""
+    n_u, n_n = len(users), len(nonusers)
+    pooled = np.sqrt(
+        ((n_u - 1) * users.var() + (n_n - 1) * nonusers.var()) / (n_u + n_n - 2)
+    )
+    return float((users.mean() - nonusers.mean()) / pooled)
+
+
+def h3_target_effects(outputs: Path, cohort: pd.DataFrame) -> pd.DataFrame:
+    """Descriptive Cohen's d per H3 seed (rows) and target (columns).
+
+    Reads each subject's seed FC to the Harvard-Oxford targets with seed voxels
+    removed (``target_set == "harvardoxford-exclusive"``, decision 010); the
+    amygdala seed has no amygdala target, so that cell is NaN.
+    """
+    from psychedelics_rs_fc.io import make_filename
+
+    frames = []
+    for seed in H3_SEEDS:
+        for sub in cohort["sub"]:
+            table = pd.read_csv(
+                outputs
+                / "seed_fc"
+                / make_filename(
+                    sub=sub,
+                    seed=seed,
+                    atlas="schaefer200-17networks",
+                    metric="pearson",
+                    suffix="seedfc",
+                ),
+                sep="\t",
+            )
+            table = table[table["target_set"] == "harvardoxford-exclusive"]
+            frames.append(table.assign(sub=sub, seed=seed))
+    long = pd.concat(frames).merge(cohort[["sub", "group"]], on="sub")
+    effects = (
+        long.groupby(["seed", "target"])
+        .apply(
+            lambda g: cohens_d(
+                g.loc[g["group"] == "users", "z"], g.loc[g["group"] == "nonusers", "z"]
+            ),
+            include_groups=False,
+        )
+        .unstack()
+    )
+    return effects.reindex(index=H3_SEEDS, columns=list(H3_TARGET_LABELS))
+
+
+def plot_h3_figure(
+    values: pd.DataFrame, stats: pd.DataFrame, effects: pd.DataFrame
+) -> Figure:
+    """Figure 3: H3 seed connectivity by group and effect sizes per target.
+
+    (a) For each seed, individual mean seed-to-target FC per group with group
+    mean and 95% CI; titles give Cohen's d and FDR-corrected p (bold when
+    p FDR < .05). (b) Descriptive Cohen's d for every seed-target pair.
+    """
+    fig = plt.figure(figsize=(7.2, 5.4))
+    top = fig.add_gridspec(
+        1, len(H3_SEEDS), left=0.07, right=0.99, top=0.84, bottom=0.56, wspace=0.42
+    )
+    rng = np.random.default_rng(0)
+    for k, seed in enumerate(H3_SEEDS):
+        ax = fig.add_subplot(top[0, k])
+        for x, group in enumerate(GROUP_ORDER):
+            v = values.loc[values["group"] == group, seed].dropna().to_numpy()
+            ax.scatter(
+                x + rng.uniform(-0.13, 0.13, len(v)),
+                v,
+                s=10,
+                color=GROUP_COLORS[group],
+                alpha=0.6,
+                linewidths=0,
+            )
+            ci = 1.96 * v.std(ddof=1) / np.sqrt(len(v))
+            ax.errorbar(x + 0.32, v.mean(), yerr=ci, fmt="o", color=INK, ms=3.5, lw=1.4)
+        ax.set_xticks([0, 1], ["Non-\nusers", "Users"])
+        ax.set_xlim(-0.45, 1.6)
+        row = stats.loc[seed]
+        significant = row["ancova_p_fdr"] < 0.05
+        ax.set_title(
+            f"{seed}\nd = {row['cohens_d']:.2f}\np FDR = {row['ancova_p_fdr']:.3f}",
+            fontsize=8,
+            fontweight="bold" if significant else "normal",
+        )
+        ax.tick_params(labelsize=7)
+        if k == 0:
+            ax.set_ylabel("Seed–target FC (Fisher z)", fontsize=8)
+    bottom = fig.add_gridspec(1, 1, left=0.13, right=0.86, top=0.37, bottom=0.1)
+    ax = fig.add_subplot(bottom[0, 0])
+    grid = effects.to_numpy(dtype=float)
+    image = ax.imshow(
+        np.ma.masked_invalid(grid), cmap=DIVERGING, vmin=-0.8, vmax=0.8, aspect="auto"
+    )
+    ax.set_facecolor("#ecebe7")
+    for i in range(grid.shape[0]):
+        for j in range(grid.shape[1]):
+            text = "—" if np.isnan(grid[i, j]) else f"{grid[i, j]:.2f}"
+            ax.text(j, i, text, ha="center", va="center", fontsize=7.5, color=INK)
+    ax.set_xticks(
+        range(grid.shape[1]), [H3_TARGET_LABELS[t] for t in effects.columns], fontsize=8
+    )
+    ax.set_yticks(range(grid.shape[0]), effects.index, fontsize=8)
+    ax.tick_params(length=0)
+    ax.spines[:].set_visible(False)
+    colorbar = fig.colorbar(image, ax=ax, fraction=0.035, pad=0.02)
+    colorbar.set_label("Cohen's d", fontsize=8)
+    colorbar.set_ticks([-0.8, -0.4, 0, 0.4, 0.8])
+    colorbar.ax.tick_params(labelsize=7)
+    fig.text(0.01, 0.97, "a", fontsize=10, fontweight="bold", va="top")
+    fig.text(0.04, 0.97, "Seed-to-target connectivity by group", fontsize=9, va="top")
+    fig.text(0.01, 0.44, "b", fontsize=10, fontweight="bold", va="top")
+    fig.text(
+        0.04,
+        0.44,
+        "Group difference per target region (descriptive)",
+        fontsize=9,
+        va="top",
+    )
+    return fig

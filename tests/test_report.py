@@ -76,3 +76,28 @@ def test_plots_return_figures():
 def test_plot_overview_returns_figure():
     stats = stats_frame().rename(index={"h4b": "h4a"})
     assert isinstance(report.plot_overview(stats), Figure)
+
+
+def test_cohens_d_pooled():
+    users = pd.Series([2.0, 3.0, 4.0])
+    nonusers = pd.Series([1.0, 2.0, 3.0])
+    assert report.cohens_d(users, nonusers) == pytest.approx(1.0)
+
+
+def test_plot_h3_figure_returns_figure():
+    rng = np.random.default_rng(1)
+    values = pd.DataFrame(
+        {"group": ["users"] * 8 + ["nonusers"] * 8}
+        | {seed: rng.normal(size=16) for seed in report.H3_SEEDS}
+    )
+    stats = pd.DataFrame(
+        {"cohens_d": 0.5, "ancova_p_fdr": [0.04, 0.5, 0.5, 0.04, 0.04]},
+        index=report.H3_SEEDS,
+    )
+    effects = pd.DataFrame(
+        rng.normal(size=(5, 7)),
+        index=report.H3_SEEDS,
+        columns=list(report.H3_TARGET_LABELS),
+    )
+    effects.loc["amygdala", "amygdala"] = np.nan
+    assert isinstance(report.plot_h3_figure(values, stats, effects), Figure)
