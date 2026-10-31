@@ -2,6 +2,21 @@
 
 One entry per result that feeds into the paper (per CLAUDE.md). Newest first.
 
+**Script numbers.** On 2026-10-31 the scripts were renumbered so that numbers
+follow the run order and folders carry the stage number. Entries dated
+before then use the old numbers:
+
+| Old | New |
+|---|---|
+| `setup/01_make_participants_tsv` | `00_setup/01_make_participants_tsv` |
+| `preprocessing/trim_fmriprep_output` | `00_setup/00_trim_fmriprep_output` |
+| `preprocessing/10`, `11` | `10_preprocessing/10`, `11` (unchanged) |
+| `preprocessing/12_plot_denoising_diagnostics` | `30_qc/35_plot_denoising_diagnostics` |
+| `fc/30`, `31`, `32` (parcel timeseries, FC matrix, seed timeseries) | `20_fc/20`, `21`, `22` |
+| `qc/20`, `21`, `22` (motion summary, QC-FC, motion matching) | `30_qc/30`, `31`, `32` |
+| `qc/23`, `24`, `25` (QC-FC plots, motion-match plots, carpet viewer) | `30_qc/36`, `37`, `38` |
+| `confirmatory/40–44`, `exploratory/50–55` | `40_confirmatory/40–44`, `50_exploratory/50–55` (unchanged) |
+
 ---
 
 ## 2026-10-30 — Registered QC-FC rule continued: FD 0.2 mm (sensitivity, QC only)

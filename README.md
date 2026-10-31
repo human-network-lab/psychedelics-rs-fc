@@ -15,7 +15,7 @@ amending the original preregistration https://doi.org/10.17605/OSF.IO/CQUJR
   between-group motion check / matching. Groups are already motion-matched
   (N=67, no exclusions needed).
 - **FC computation (§4.2-4.3)** — parcellation and FC matrices done; seed
-  timeseries (`scripts/fc/32_seed_timeseries.py`, needed for H3/H4) not yet
+  timeseries (`scripts/20_fc/22_seed_timeseries.py`, needed for H3/H4) not yet
   built.
 - **Confirmatory (H1-H4) and exploratory (E1-E6) analyses** — not yet
   implemented (docstring stubs only).

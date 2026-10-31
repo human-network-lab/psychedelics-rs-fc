@@ -9,9 +9,9 @@ robustness parcellation (§4.2) instead.
 
 Usage
 -----
-    python 30_parcel_timeseries.py                  # all subjects
-    python 30_parcel_timeseries.py --subject sub-01  # single subject
-    python 30_parcel_timeseries.py --n-parcels 400   # robustness atlas
+    python 20_parcel_timeseries.py                  # all subjects
+    python 20_parcel_timeseries.py --subject sub-01  # single subject
+    python 20_parcel_timeseries.py --n-parcels 400   # robustness atlas
 """
 
 import argparse

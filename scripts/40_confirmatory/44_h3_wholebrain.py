@@ -7,7 +7,7 @@ preregistration names FSL randomise; this uses nilearn's
 `non_parametric_inference` (permuted OLS with TFCE), the same model in Python.
 
 Per subject and seed: Fisher-z correlation of the seed timeseries (from
-32_seed_timeseries.py, Schaefer 200 seeds) with every voxel in the group mask
+22_seed_timeseries.py, Schaefer 200 seeds) with every voxel in the group mask
 (intersection of the cohort's fMRIPrep brain masks). Group model: users vs
 non-users with age, sex and mean FD as covariates (same as the ROI-level ANCOVA),
 two-sided; maps smoothed with 6 mm FWHM before the group model.

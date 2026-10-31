@@ -8,7 +8,7 @@ group until the groups are matched (no longer significantly different in
 mean FD). The motion-matched sample is the primary analysis sample; the full
 sample is reported alongside it as a sensitivity check.
 
-Depends on 20_motion_summary.py (mean FD) and config/participants.tsv (group
+Depends on 30_motion_summary.py (mean FD) and config/participants.tsv (group
 labels) having already been produced. Subjects in config.yaml's
 subjects.exclude are dropped before computing anything (see
 docs/decisions/009) — this runs on top of, not instead of, the motion
@@ -16,7 +16,7 @@ matching below.
 
 Usage
 -----
-    python 22_motion_match_groups.py
+    python 32_motion_match_groups.py
 """
 
 import sys
@@ -40,7 +40,7 @@ def run(config: dict) -> None:
     if not participants_path.exists():
         sys.exit(f"{participants_path} not found — run 01_make_participants_tsv.py first")
     if not motion_summary_path.exists():
-        sys.exit(f"{motion_summary_path} not found — run 20_motion_summary.py first")
+        sys.exit(f"{motion_summary_path} not found — run 30_motion_summary.py first")
 
     participants = pd.read_csv(participants_path, sep="\t", index_col="sub")
     motion_summary = pd.read_csv(motion_summary_path, sep="\t", index_col="sub")

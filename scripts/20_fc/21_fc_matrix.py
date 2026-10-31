@@ -2,13 +2,13 @@
 Compute per-subject FC matrices (preregistration §4.3).
 
 Pearson correlation matrix over the primary parcellation's (Schaefer 200,
-17-network) parcel timeseries from 30_parcel_timeseries.py, Fisher-z
+17-network) parcel timeseries from 20_parcel_timeseries.py, Fisher-z
 transformed. Diagonal is NaN (self-connections excluded).
 
 Usage
 -----
-    python 31_fc_matrix.py                  # all subjects
-    python 31_fc_matrix.py --subject sub-01  # single subject
+    python 21_fc_matrix.py                  # all subjects
+    python 21_fc_matrix.py --subject sub-01  # single subject
 """
 
 import argparse
@@ -51,7 +51,7 @@ def run(config: dict, subject: str | None) -> None:
         if not timeseries_path.exists():
             print(
                 f"[WARN] {timeseries_path} not found — skipping {sub_id} "
-                "(run 30 first, or subject was excluded)"
+                "(run 20 first, or subject was excluded)"
             )
             continue
 

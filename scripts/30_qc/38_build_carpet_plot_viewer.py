@@ -2,7 +2,7 @@
 Build a local HTML viewer for all subjects' denoising carpet plots.
 
 Sidebar lists every subject with a carpet plot from
-12_plot_denoising_diagnostics.py; clicking one displays its plot. Subjects
+35_plot_denoising_diagnostics.py; clicking one displays its plot. Subjects
 flagged for high peak motion (docs/decisions/008) are badged.
 
 By default, images are referenced by relative path (fast, lightweight, for
@@ -10,13 +10,13 @@ local use). With --embed, images are base64-embedded into a single
 standalone HTML file (larger, but one file — no accompanying folder of PNGs
 needed — for sending to a collaborator).
 
-Depends on 12_plot_denoising_diagnostics.py and 20_motion_summary.py having
+Depends on 35_plot_denoising_diagnostics.py and 30_motion_summary.py having
 already run.
 
 Usage
 -----
-    python 25_build_carpet_plot_viewer.py           # local, referenced images
-    python 25_build_carpet_plot_viewer.py --embed    # standalone, for sharing
+    python 38_build_carpet_plot_viewer.py           # local, referenced images
+    python 38_build_carpet_plot_viewer.py --embed    # standalone, for sharing
 """
 
 import argparse
@@ -41,7 +41,7 @@ def run(config: dict, embed: bool) -> None:
 
     plot_paths = sorted(qc_plots_dir.glob(f"sub-*{PLOT_SUFFIX}"))
     if not plot_paths:
-        sys.exit(f"no carpet plots found in {qc_plots_dir} — run 12_plot_denoising_diagnostics.py first")
+        sys.exit(f"no carpet plots found in {qc_plots_dir} — run 35_plot_denoising_diagnostics.py first")
 
     motion = (
         pd.read_csv(motion_summary_path, sep="\t", index_col="sub")

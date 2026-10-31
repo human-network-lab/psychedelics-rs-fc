@@ -42,7 +42,7 @@ point estimate is in the opposite direction (d = −0.32): one-sided BF₀₁ 8.
 
 ## Implementation
 
-`scripts/confirmatory/43_h4_subcortical.py` runs H4a/b with
+`scripts/40_confirmatory/43_h4_subcortical.py` runs H4a/b with
 `alternative="greater"` and writes the same family two-tailed to
 `group_desc-h4twotailed_stats.tsv`, reported as a sensitivity result.
 The file name of this note was `005_two_tailed_h4ab_directional_prior.md`

@@ -1,0 +1,61 @@
+# Run the analysis in order. Script numbers are the run order; folders are stages.
+# Select a config with PSYCHEDELICS_RS_FC_CONFIG (default: config/config.yaml).
+#
+#   make all          preregistered pipeline: participants -> denoising -> FC -> QC -> H1-H4
+#   make robustness   H3-H4 with Schaefer 400 and Power 264 (§4.2)
+#   make wholebrain   H3 seed-to-voxel maps (descriptive, §3 H3)
+#   make qc-plots     optional visual QC (carpet plots, QC-FC, motion matching)
+#   make test         unit tests and lint
+
+PYTHON ?= python
+S := scripts
+
+.PHONY: all setup preprocessing fc qc confirmatory robustness wholebrain qc-plots test
+
+all: setup preprocessing fc qc confirmatory
+
+setup:
+	$(PYTHON) $(S)/00_setup/01_make_participants_tsv.py
+
+preprocessing:
+	$(PYTHON) $(S)/10_preprocessing/10_confound_regression.py
+	$(PYTHON) $(S)/10_preprocessing/11_scrub_and_bandpass.py
+
+fc:
+	$(PYTHON) $(S)/20_fc/20_parcel_timeseries.py
+	$(PYTHON) $(S)/20_fc/21_fc_matrix.py
+	$(PYTHON) $(S)/20_fc/22_seed_timeseries.py
+
+qc:
+	$(PYTHON) $(S)/30_qc/30_motion_summary.py
+	$(PYTHON) $(S)/30_qc/31_qcfc_correlation.py
+	$(PYTHON) $(S)/30_qc/32_motion_match_groups.py
+
+confirmatory:
+	$(PYTHON) $(S)/40_confirmatory/40_h1_within_dmn.py
+	$(PYTHON) $(S)/40_confirmatory/41_h2_dmn_between_network.py
+	$(PYTHON) $(S)/40_confirmatory/42_h3_seed_emotional.py
+	$(PYTHON) $(S)/40_confirmatory/43_h4_subcortical.py
+
+robustness:
+	$(PYTHON) $(S)/20_fc/20_parcel_timeseries.py --n-parcels 400
+	$(PYTHON) $(S)/20_fc/22_seed_timeseries.py --n-parcels 400
+	$(PYTHON) $(S)/20_fc/22_seed_timeseries.py --power264
+	$(PYTHON) $(S)/40_confirmatory/42_h3_seed_emotional.py --n-parcels 400
+	$(PYTHON) $(S)/40_confirmatory/43_h4_subcortical.py --n-parcels 400
+	$(PYTHON) $(S)/40_confirmatory/42_h3_seed_emotional.py --power264
+	$(PYTHON) $(S)/40_confirmatory/43_h4_subcortical.py --power264
+
+wholebrain:
+	$(PYTHON) $(S)/40_confirmatory/44_h3_wholebrain.py
+
+qc-plots:
+	$(PYTHON) $(S)/30_qc/35_plot_denoising_diagnostics.py
+	$(PYTHON) $(S)/30_qc/36_plot_qcfc_diagnostics.py
+	$(PYTHON) $(S)/30_qc/37_plot_motion_match_diagnostics.py
+	$(PYTHON) $(S)/30_qc/38_build_carpet_plot_viewer.py
+
+test:
+	ruff check src/ scripts/ tests/
+	ruff format --check src/ scripts/ tests/
+	pytest tests/

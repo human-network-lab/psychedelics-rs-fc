@@ -29,5 +29,5 @@ Reported in Methods as a change of software.
   there. A grey-matter mask is the natural refinement if the maps go into
   a figure.
 
-`scripts/confirmatory/44_h3_wholebrain.py`, `seeds.seed_to_voxel_fc`;
+`scripts/40_confirmatory/44_h3_wholebrain.py`, `seeds.seed_to_voxel_fc`;
 results in `docs/analysis_log.md` 2026-10-29.

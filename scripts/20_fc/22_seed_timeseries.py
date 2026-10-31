@@ -3,7 +3,7 @@ Extract seed and H3-target timeseries and seed-based FC per subject (§4.2-4.3, 
 
 Seeds (definitions in src/psychedelics_rs_fc/seeds.py):
     cortical    — mPFC, PCC, dACC, DLPFC: mean of Schaefer 200 (17-network) parcel
-                  timeseries from 30_parcel_timeseries.py
+                  timeseries from 20_parcel_timeseries.py
     subcortical — amygdala, caudate, putamen, thalamus: Harvard-Oxford subcortical,
                   50% threshold, left+right merged, extracted from the cleaned BOLD
 H3 targets: ACC, FMC, frontal pole, MFG, fusiform, parahippocampal (Harvard-Oxford
@@ -37,10 +37,10 @@ Outputs:
 
 Usage
 -----
-    python 32_seed_timeseries.py                  # all subjects
-    python 32_seed_timeseries.py --subject sub-01  # single subject
-    python 32_seed_timeseries.py --n-parcels 400   # Schaefer 400 robustness (§4.2); run 30 first
-    python 32_seed_timeseries.py --power264        # Power 264 robustness (§4.2)
+    python 22_seed_timeseries.py                  # all subjects
+    python 22_seed_timeseries.py --subject sub-01  # single subject
+    python 22_seed_timeseries.py --n-parcels 400   # Schaefer 400 robustness (§4.2); run 20 first
+    python 22_seed_timeseries.py --power264        # Power 264 robustness (§4.2)
 """
 
 import argparse

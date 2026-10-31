@@ -4,7 +4,7 @@ Builds 24 head motion parameters + top-N WM/CSF anatomical CompCor components +
 cosine high-pass drift regressors, read directly from fMRIPrep's confounds
 output via nilearn. No global signal regression (docs/decisions/001) and no
 DVARS-based scrubbing here — FD-based spike regressors and the low-pass filter
-are added downstream in scripts/preprocessing/11_scrub_and_bandpass.py, applied
+are added downstream in scripts/10_preprocessing/11_scrub_and_bandpass.py, applied
 together with these regressors in a single nilearn call so that bandpass
 filtering and confound regression happen simultaneously (§4.1).
 """

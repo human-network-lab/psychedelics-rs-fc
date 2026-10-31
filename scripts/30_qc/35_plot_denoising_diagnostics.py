@@ -11,8 +11,8 @@ are skipped here).
 
 Usage
 -----
-    python 12_plot_denoising_diagnostics.py                  # all subjects
-    python 12_plot_denoising_diagnostics.py --subject sub-01  # single subject
+    python 35_plot_denoising_diagnostics.py                  # all subjects
+    python 35_plot_denoising_diagnostics.py --subject sub-01  # single subject
 """
 
 import argparse

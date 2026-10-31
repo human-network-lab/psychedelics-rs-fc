@@ -4,22 +4,23 @@
 
 Resting-state fMRI functional connectivity analysis comparing naturalistic psychedelic
 users (N=33) vs non-users (N=34) from Orłowski et al. (2025, Human Brain Mapping).
-Preregistration amendment: https://doi.org/10.17605/OSF.IO/CQUJR (amendment timestamped on OSF — link to be updated after submission)
+Preregistration amendment: https://osf.io/28mjc (amends https://doi.org/10.17605/OSF.IO/CQUJR)
 
 ## Repo structure
 
 ```
-scripts/confirmatory/   H1–H4 (preregistered — locked)
-scripts/exploratory/    E1–E6 (exploratory)
-scripts/fc/             FC computation pipeline
-scripts/qc/             motion QC and group matching
-scripts/preprocessing/  confound regression and scrubbing
+scripts/                numbered in run order; folders are stages (see Makefile)
+  00_setup/             participant table, optional fMRIPrep trimming
+  10_preprocessing/     confound regression, scrubbing, band-pass
+  20_fc/                parcel and seed timeseries, FC matrices
+  30_qc/                motion QC, QC-FC, group matching (+ optional plots 35–38)
+  40_confirmatory/      H1–H4 (preregistered — locked)
+  50_exploratory/       E1–E6 (exploratory)
 src/                    reusable library (fc, qc, stats, seeds, parcellation, io)
-notebooks/              narrative and QC exploration
+notebooks/              QC review (01)
 tests/                  pytest unit tests
 docs/decisions/         analysis decision log
-config/                 all parameters (config.yaml) and paths
-data/                   symlinks to fMRIPrep derivatives — never committed
+config/                 all parameters (config.yaml), participants.tsv
 outputs/                pipeline outputs — never committed
 ```
 
@@ -33,8 +34,8 @@ Never commit data files. Never hardcode absolute paths.
 
 - Language: Python 3.11
 - Environment: `conda env create -f environment.yml` → activate `psychedelics-rs-fc`
-- Tests: `pytest tests/`
-- Linting: `ruff check src/`
+- Run: `make all` (order and stages in `Makefile`)
+- Tests and lint: `make test` (`ruff check`, `ruff format --check`, `pytest`)
 
 ## Code style
 
@@ -66,7 +67,7 @@ Defined in `docs/naming.md`. Summary:
 
 ## Confirmatory hypothesis lock
 
-Scripts in `scripts/confirmatory/` (40–43) implement H1–H4 exactly as preregistered.
+Scripts in `scripts/40_confirmatory/` (40–43) implement H1–H4 exactly as preregistered.
 Do NOT modify their statistical logic without a PI decision documented in `docs/decisions/`.
 
 ## For Claude

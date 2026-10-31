@@ -2,15 +2,15 @@
 Visual QC-FC diagnostics (preregistration §4.1, "Motion QC" items 1 and 3).
 
 Plots the QC-FC correlation distribution and QC-FC-vs-distance relationship
-from 21_qcfc_correlation.py's outputs, so the motion QC criteria can be
+from 31_qcfc_correlation.py's outputs, so the motion QC criteria can be
 checked visually rather than just from the summary numbers.
 
-Depends on 21_qcfc_correlation.py having already produced
+Depends on 31_qcfc_correlation.py having already produced
 outputs/qc/group_desc-qcfc_matrix.tsv and outputs/qc/qcfc_summary.tsv.
 
 Usage
 -----
-    python 23_plot_qcfc_diagnostics.py
+    python 36_plot_qcfc_diagnostics.py
 """
 
 import sys
@@ -40,7 +40,7 @@ def run(config: dict) -> None:
     qcfc_matrix_path = qc_dir / "group_desc-qcfc_matrix.tsv"
     summary_path = qc_dir / "qcfc_summary.tsv"
     if not qcfc_matrix_path.exists() or not summary_path.exists():
-        sys.exit(f"{qcfc_matrix_path} / {summary_path} not found — run 21_qcfc_correlation.py first")
+        sys.exit(f"{qcfc_matrix_path} / {summary_path} not found — run 31_qcfc_correlation.py first")
 
     qcfc = pd.read_csv(qcfc_matrix_path, sep="\t", index_col=0)
     summary = pd.read_csv(summary_path, sep="\t").iloc[0]

@@ -16,7 +16,7 @@ recorded 2026-10-30 after the repository audit (`docs/audit_2026-10-29.md`).
   (Power et al., 2014; Parkes et al., 2018): Spearman correlation between
   each edge's FC and mean FD across subjects, reported as the fraction of
   edges significant at α = 0.05 (uncorrected), together with the
-  QC-FC–distance correlation of item 3 (`scripts/qc/21`, `23`).
+  QC-FC–distance correlation of item 3 (`scripts/30_qc/31`, `36`).
 - The literal §4.1 wording (Spearman correlation between each
   participant's mean FC and mean FD) is reported alongside, in
   `outputs/qc/qcfc_summary.tsv` (`mean_fc_fd_rho`, `mean_fc_fd_p`):
@@ -53,8 +53,8 @@ results next to the primary ones.
 ## Implementation
 
 - `preprocessing.fd_threshold: 0.5` → `confounds.build_spike_regressors`
-  (via `scripts/preprocessing/11_scrub_and_bandpass.py`).
-- `scripts/qc/21_qcfc_correlation.py` → literal criterion
+  (via `scripts/10_preprocessing/11_scrub_and_bandpass.py`).
+- `scripts/30_qc/31_qcfc_correlation.py` → literal criterion
   (`qc.mean_fc_per_subject`, `qc.mean_fc_fd_correlation`) written to
   `qcfc_summary.tsv` next to the edge-wise metrics.
 - Sensitivity run: `config/config_fd03.yaml` is `config.yaml` with
@@ -65,15 +65,15 @@ results next to the primary ones.
 
   ```bash
   export PSYCHEDELICS_RS_FC_CONFIG=config/config_fd03.yaml
-  python scripts/preprocessing/10_confound_regression.py   # regressors live under paths.outputs
-  python scripts/preprocessing/11_scrub_and_bandpass.py
-  python scripts/fc/30_parcel_timeseries.py
-  python scripts/fc/31_fc_matrix.py
-  python scripts/fc/32_seed_timeseries.py
-  python scripts/qc/20_motion_summary.py
-  python scripts/qc/21_qcfc_correlation.py
-  python scripts/qc/22_motion_match_groups.py
-  python scripts/confirmatory/40_h1_within_dmn.py   # then 41, 42, 43
+  python scripts/10_preprocessing/10_confound_regression.py   # regressors live under paths.outputs
+  python scripts/10_preprocessing/11_scrub_and_bandpass.py
+  python scripts/20_fc/20_parcel_timeseries.py
+  python scripts/20_fc/21_fc_matrix.py
+  python scripts/20_fc/22_seed_timeseries.py
+  python scripts/30_qc/30_motion_summary.py
+  python scripts/30_qc/31_qcfc_correlation.py
+  python scripts/30_qc/32_motion_match_groups.py
+  python scripts/40_confirmatory/40_h1_within_dmn.py   # then 41, 42, 43
   ```
 
   `subjects.exclude` (decision 009) stays in force; a subject crossing

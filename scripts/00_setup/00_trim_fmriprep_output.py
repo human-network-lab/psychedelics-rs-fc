@@ -13,13 +13,13 @@ Removes per subject:
 Usage
 -----
     # Preview what would be removed (no files touched):
-    python trim_fmriprep_output.py /path/to/fmriprep_output
+    python 00_trim_fmriprep_output.py /path/to/fmriprep_output
 
     # Actually remove:
-    python trim_fmriprep_output.py /path/to/fmriprep_output --execute
+    python 00_trim_fmriprep_output.py /path/to/fmriprep_output --execute
 
     # Single subject only:
-    python trim_fmriprep_output.py /path/to/fmriprep_output --subject sub-01 --execute
+    python 00_trim_fmriprep_output.py /path/to/fmriprep_output --subject sub-01 --execute
 """
 
 import argparse

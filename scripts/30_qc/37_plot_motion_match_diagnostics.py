@@ -3,18 +3,18 @@ Visual diagnostics for the between-group motion check (preregistration §4.1,
 "Motion QC" item 2).
 
 Plots each subject's mean FD by group alongside the motion-matching
-iteration trajectory from 22_motion_match_groups.py's outputs, so the
+iteration trajectory from 32_motion_match_groups.py's outputs, so the
 between-group motion comparison can be checked visually rather than just
 from the printed t/p values.
 
-Depends on 20_motion_summary.py and 22_motion_match_groups.py having already
+Depends on 30_motion_summary.py and 32_motion_match_groups.py having already
 produced their outputs. Subjects in config.yaml's subjects.exclude are
 dropped before plotting, matching what 22 actually computed (see
 docs/decisions/009).
 
 Usage
 -----
-    python 24_plot_motion_match_diagnostics.py
+    python 37_plot_motion_match_diagnostics.py
 """
 
 import sys

@@ -4,7 +4,7 @@ Per-subject motion summary (preregistration §4.1, "Motion QC" section).
 Combines mean and peak framewise displacement (computed here from
 fMRIPrep's raw confounds) with the flagged-volume counts already produced by
 11_scrub_and_bandpass.py, into a single motion summary table. This feeds
-22_motion_match_groups.py's between-group Welch's t-test on mean FD, and is
+32_motion_match_groups.py's between-group Welch's t-test on mean FD, and is
 the source for the "mean number of flagged volumes per group" tDOF-loss
 report (§4.1 item 3) once group labels exist.
 
@@ -12,7 +12,7 @@ Also flags subjects with peak FD >= fd_threshold_peak or mean FD >=
 fd_threshold_mean_max (post-hoc criteria, not in the preregistration — see
 docs/decisions/008-009). This table always keeps every subject and every
 flag column, for transparency and plotting — the actual analysis-cohort
-exclusion is applied downstream (21, 22, ...) via config.yaml's
+exclusion is applied downstream (31, 32, ...) via config.yaml's
 subjects.exclude list, not by dropping rows here.
 
 Depends on 11_scrub_and_bandpass.py having already produced
@@ -20,7 +20,7 @@ outputs/confounds/scrub_summary.tsv.
 
 Usage
 -----
-    python 20_motion_summary.py
+    python 30_motion_summary.py
 """
 
 import sys

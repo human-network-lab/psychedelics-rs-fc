@@ -20,7 +20,7 @@ paths:
 
 subjects:
   file:         config/participants.tsv
-  source_xlsx:  /path/to/Participants_info.xlsx  # raw scheduling sheet; see scripts/setup/01_make_participants_tsv.py
+  source_xlsx:  /path/to/Participants_info.xlsx  # raw scheduling sheet; see scripts/00_setup/01_make_participants_tsv.py
   exclude: []   # primary: none beyond the >30% rule (docs/decisions/011)
                 # sensitivity (docs/decisions/009): [sub-06, sub-21, sub-27, sub-45, sub-57]
 

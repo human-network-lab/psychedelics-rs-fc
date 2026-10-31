@@ -7,10 +7,9 @@ git clone https://github.com/kfinc/psychedelics-rs-fc.git
 cd psychedelics-rs-fc
 conda env create -f environment.yml
 conda activate psychedelics-rs-fc
-pip install -e .
-cp config/config.template.yaml config/config.yaml   # fill in your local data path
-./setup_symlinks.sh local                            # creates data/ symlinks
-pytest tests/                                        # should pass before you touch anything
+pip install -e ".[dev]"
+cp config/config.template.yaml config/config.yaml   # fill in your local data paths
+make test                                            # should pass before you touch anything
 ```
 
 ## 2. Finding work
@@ -29,23 +28,21 @@ git push -u origin feat/issue-[N]-short-description
 ```
 
 PRs require:
-- `pytest tests/` passing
-- `ruff check src/` passing
+- `make test` passing (`ruff check`, `ruff format --check`, `pytest`; CI runs the same)
 - one approval from a collaborator (or PI for analysis decisions)
 
 ## 4. Repo structure
 
 ```
 scripts/
-  setup/          00–09  data validation, subject lists
-  preprocessing/  10–19  confound regression, scrubbing
-  qc/             20–29  motion QC, QC-FC, group matching
-  fc/             30–39  parcellation, FC matrices, seed timeseries
-  confirmatory/   40–49  H1–H4 (preregistered — do not modify without PI approval)
-  exploratory/    50–59  E1–E6 (hypothesis-generating)
-  figures/        60–69  publication figures
-src/psychedelics_rs_fc/   reusable library functions (fc, qc, stats, seeds, …)
-notebooks/                narrative and QC exploration
+  00_setup/          00–09  participant table, optional fMRIPrep trimming
+  10_preprocessing/  10–19  confound regression, scrubbing, band-pass
+  20_fc/             20–29  parcel and seed timeseries, FC matrices
+  30_qc/             30–39  motion QC, QC-FC, group matching; 35–38 optional plots
+  40_confirmatory/   40–49  H1–H4 (preregistered — do not modify without PI approval)
+  50_exploratory/    50–59  E1–E6 (hypothesis-generating)
+src/psychedelics_rs_fc/      reusable library functions (fc, qc, stats, seeds, …)
+notebooks/                   QC review (01)
 tests/                    pytest unit tests for all src/ functions
 docs/decisions/           one file per non-trivial analysis choice
 ```
@@ -55,26 +52,20 @@ Any change to their logic requires a PI decision and a new entry in `docs/decisi
 
 ## 5. Pipeline execution order
 
-The folder number ranges above (00–09, 10–19, 20–29, ...) group scripts by
-*stage*, not by run order — some scripts in a later-numbered folder are
-inputs to scripts in an earlier-numbered one (e.g. `qc/21_qcfc_correlation.py`
-needs FC matrices from `fc/31_fc_matrix.py`). Running scripts in plain
-numeric/folder order will fail partway through. The actual dependency order,
-for a full run from a fresh fMRIPrep derivatives folder:
+Script numbers are the run order and the folders are stages, so a full run
+is the scripts in numeric order. The `Makefile` encodes it:
 
+```bash
+make all          # 01 -> 10-11 -> 20-22 -> 30-32 -> 40-43
+make robustness   # H3-H4 with Schaefer 400 and Power 264 (§4.2)
+make wholebrain   # 44, H3 seed-to-voxel maps (descriptive)
+make qc-plots     # 35-38, optional visual QC
 ```
-scripts/setup/01_make_participants_tsv.py
-scripts/preprocessing/trim_fmriprep_output.py       # optional — saves disk
-scripts/preprocessing/10_confound_regression.py
-scripts/preprocessing/11_scrub_and_bandpass.py
-scripts/preprocessing/12_plot_denoising_diagnostics.py   # optional — visual QC
-scripts/fc/30_parcel_timeseries.py
-scripts/fc/31_fc_matrix.py
-scripts/qc/20_motion_summary.py
-scripts/qc/21_qcfc_correlation.py
-scripts/qc/23_plot_qcfc_diagnostics.py               # optional — visual QC
-scripts/qc/22_motion_match_groups.py
-```
+
+Each target uses the config in `config/config.yaml`, or the one named in
+`PSYCHEDELICS_RS_FC_CONFIG` (sensitivity variants, `docs/decisions/011`).
+`00_trim_fmriprep_output.py` is not part of `make all`: it deletes files from
+a fresh fMRIPrep download and needs the folder and `--execute` explicitly.
 
 **`01_make_participants_tsv.py`** builds `config/participants.tsv` (group,
 age, sex per subject) from the raw scheduling spreadsheet at
@@ -84,12 +75,8 @@ resulting `.tsv`; re-run the script instead if the source data changes. See
 `docs/data_dictionary.md` for the cleaning rules and
 `docs/decisions/007_participant_exclusions.md` for why 2 of the 69 scheduled
 subjects (`sub-54`, `sub-64`) are dropped, leaving the N=67 analysis sample.
-This step has to run before `22_motion_match_groups.py`, which needs group
+This step has to run before `32_motion_match_groups.py`, which needs group
 labels for the between-group motion comparison.
-
-Confirmatory (`40–49`) and exploratory (`50–59`) scripts run after this,
-once `scripts/fc/32_seed_timeseries.py` (seed-based FC, not yet built) also
-exists for the scripts that need seed FC rather than the full FC matrix.
 
 ## 6. Coding standards
 

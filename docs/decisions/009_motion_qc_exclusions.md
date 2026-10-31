@@ -20,7 +20,7 @@ and mean-FD review criteria introduced in
 Union of both criteria = 5 subjects (`sub-57` triggers both). Recorded in
 `config.yaml`'s `subjects.exclude` list (and, since 2026-10-30, in the
 committed `config/config.template.yaml`), which downstream group-level
-scripts (`21_qcfc_correlation.py`, `22_motion_match_groups.py`, and future
+scripts (`31_qcfc_correlation.py`, `32_motion_match_groups.py`, and future
 FC/confirmatory scripts) filter out before computing anything.
 
 ## Status: further deviation from the registered preregistration

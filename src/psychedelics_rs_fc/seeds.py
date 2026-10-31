@@ -253,7 +253,7 @@ def mean_seed_fc(seed_fc: pd.DataFrame, targets: list[str], target_set: str) -> 
     Parameters
     ----------
     seed_fc : pd.DataFrame
-        A seedfc table from 32_seed_timeseries.py (index = target, columns
+        A seedfc table from 22_seed_timeseries.py (index = target, columns
         ``target_set`` and ``z``).
     targets : list of str
         Targets to average over (e.g. SMN_B parcel labels, or H3 target names).

@@ -12,13 +12,13 @@ distance-dependent motion contamination after cleaning. The literal §4.1
 wording of item 1 (Spearman correlation between each participant's mean FC
 and mean FD) is reported alongside (docs/decisions/003).
 
-Depends on 20_motion_summary.py (mean FD) and 31_fc_matrix.py (FC matrices)
+Depends on 30_motion_summary.py (mean FD) and 21_fc_matrix.py (FC matrices)
 having already run. Subjects in config.yaml's subjects.exclude are dropped
 before computing anything (see docs/decisions/009).
 
 Usage
 -----
-    python 21_qcfc_correlation.py
+    python 31_qcfc_correlation.py
 """
 
 import sys
@@ -54,7 +54,7 @@ def run(config: dict) -> None:
 
     motion_summary_path = qc_dir / "motion_summary.tsv"
     if not motion_summary_path.exists():
-        sys.exit(f"{motion_summary_path} not found — run 20_motion_summary.py first")
+        sys.exit(f"{motion_summary_path} not found — run 30_motion_summary.py first")
 
     motion_summary = pd.read_csv(motion_summary_path, sep="\t", index_col="sub")
     excluded_subs = set(config["subjects"]["exclude"])
@@ -74,7 +74,7 @@ def run(config: dict) -> None:
     for sub_id in mean_fd.index:
         fc_path = fc_dir / make_filename(sub=sub_id, atlas=atlas_name, metric="pearson", suffix="fc")
         if not fc_path.exists():
-            print(f"[WARN] {fc_path} not found — skipping {sub_id} (run 30/31 first, or excluded)")
+            print(f"[WARN] {fc_path} not found — skipping {sub_id} (run 20/21 first, or excluded)")
             continue
         fc_matrices[sub_id] = pd.read_csv(fc_path, sep="\t", index_col=0)
 

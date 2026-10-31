@@ -164,7 +164,7 @@ def main() -> None:
         "--power264",
         action="store_true",
         help="Power 264 spheres instead of Schaefer parcels (robustness, §4.2); "
-        "run 32_seed_timeseries.py --power264 first",
+        "run 22_seed_timeseries.py --power264 first",
     )
     args = parser.parse_args()
 

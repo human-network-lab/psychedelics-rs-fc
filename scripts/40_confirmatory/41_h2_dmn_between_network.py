@@ -16,7 +16,7 @@ see src/psychedelics_rs_fc/network.py):
                    (H2 wording: "Yeo 7-network Schaefer labels")
     sensitivity  — 17-network names collapsed to 7 (§4.2 wording: "derived by
                    collapsing"); its own FDR family
-Edges are the 17-network FC matrices from 31_fc_matrix.py (same parcels).
+Edges are the 17-network FC matrices from 21_fc_matrix.py (same parcels).
 
 Inputs:
     config/participants.tsv, outputs/qc/motion_summary.tsv

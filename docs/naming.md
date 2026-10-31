@@ -114,17 +114,18 @@ Example: `fig-01_within-dmn-fc-comparison.svg`
 
 ## Script naming
 
-Scripts in `scripts/` are numbered in execution order by subfolder:
+Scripts in `scripts/` are numbered in execution order; each stage folder
+carries the first number of its range:
 
-| Range | Subfolder | Stage |
+| Range | Folder | Stage |
 |---|---|---|
-| `00–09` | `setup/` | Data validation, subject lists |
-| `10–19` | `preprocessing/` | Confound regression, scrubbing |
-| `20–29` | `qc/` | Motion QC, QC-FC, group matching |
-| `30–39` | `fc/` | Parcellation, FC matrices, seed timeseries |
-| `40–49` | `confirmatory/` | H1–H4 (preregistered) |
-| `50–59` | `exploratory/` | E1–E6 |
-| `60–69` | `figures/` | Publication figures |
+| `00–09` | `00_setup/` | Participant table, optional fMRIPrep trimming |
+| `10–19` | `10_preprocessing/` | Confound regression, scrubbing, band-pass |
+| `20–29` | `20_fc/` | Parcel and seed timeseries, FC matrices |
+| `30–39` | `30_qc/` | Motion QC, QC-FC, group matching (30–34); optional plots (35–39) |
+| `40–49` | `40_confirmatory/` | H1–H4 (preregistered) |
+| `50–59` | `50_exploratory/` | E1–E6 |
+| `60–69` | `60_figures/` | Publication figures (when written) |
 
 Format: `##_verb_description.py`
 Examples: `10_confound_regression.py`, `40_h1_within_dmn.py`, `55_e6_thalamic_nuclei.py`
