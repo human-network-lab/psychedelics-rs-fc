@@ -1,0 +1,373 @@
+"""Tables and figures for the results notebooks (notebooks/01-10).
+
+Notebooks only read what the scripts wrote to ``outputs/`` and present it as
+in the manuscript; nothing here recomputes a statistic. Figures go to
+``reports/figures`` (SVG and PNG), tables to ``reports/tables`` (TSV).
+
+Colours: two groups from a colour-vision-deficiency-validated categorical
+palette (blue/orange: CVD ΔE 24.7, normal-vision ΔE 33.6), a blue-red
+diverging map with a grey midpoint for correlations.
+"""
+
+from __future__ import annotations
+
+from pathlib import Path
+
+import matplotlib.pyplot as plt
+import numpy as np
+import pandas as pd
+from matplotlib.colors import LinearSegmentedColormap
+from matplotlib.figure import Figure
+
+from psychedelics_rs_fc.config import load_config
+
+GROUP_ORDER = ["nonusers", "users"]
+GROUP_LABELS = {"nonusers": "Non-users", "users": "Users"}
+GROUP_COLORS = {"nonusers": "#2a78d6", "users": "#eb6834"}
+INK = "#0b0b0b"
+INK_SECONDARY = "#52514e"
+GRID = "#e4e3df"
+DIVERGING = LinearSegmentedColormap.from_list(
+    "blue_grey_red", ["#184f95", "#6da7ec", "#f0efec", "#ef8a7a", "#b3261e"]
+)
+
+OUTCOME_LABELS = {
+    "h1a": "H1a within-DN_A",
+    "h1b": "H1b mPFC–PCC",
+    "h2a": "H2a DMN–CON",
+    "h2b": "H2b DMN–SN",
+    "amygdala": "H3 amygdala",
+    "dACC": "H3 dACC",
+    "DLPFC": "H3 DLPFC",
+    "mPFC": "H3 mPFC",
+    "PCC": "H3 PCC",
+    "h4a": "H4a caudate–SMN_B",
+    "h4b": "H4b putamen–SMN_B",
+    "h4c": "H4c thalamus–SMN_B",
+}
+CONFIRMATORY_FOLDERS = {
+    "h1": "h1_within_dmn",
+    "h2": "h2_dmn_between",
+    "h3": "h3_seed_emotional",
+    "h4": "h4_subcortical",
+}
+SENSITIVITY_FILES = ("overlap", "twotailed", "collapse")
+BEHAVIOUR_LABELS = {
+    "lifetime_psychedelics": "Lifetime psychedelic use",
+    "lastyear_psychedelics": "Psychedelic use, last year",
+    "piq_amp": "PIQ AMP",
+    "piq_gap": "PIQ GAP",
+    "meditation_hours": "Meditation hours",
+}
+
+
+def repo_root() -> Path:
+    """Repository root (the folder holding ``config/``)."""
+    path = Path(__file__).resolve()
+    for parent in path.parents:
+        if (parent / "config").is_dir() and (parent / "src").is_dir():
+            return parent
+    raise FileNotFoundError("repository root not found above " + str(path))
+
+
+def output_dir(config: dict | None = None) -> Path:
+    """Absolute ``paths.outputs`` of the active config."""
+    config = config or load_config()
+    path = Path(config["paths"]["outputs"])
+    return path if path.is_absolute() else repo_root() / path
+
+
+def set_style() -> None:
+    """Matplotlib defaults shared by every figure: small type, recessive axes."""
+    plt.rcParams.update(
+        {
+            "figure.dpi": 110,
+            "savefig.dpi": 300,
+            "font.size": 9,
+            "axes.titlesize": 9,
+            "axes.labelsize": 9,
+            "axes.edgecolor": INK_SECONDARY,
+            "axes.labelcolor": INK,
+            "axes.spines.top": False,
+            "axes.spines.right": False,
+            "axes.grid": False,
+            "xtick.color": INK_SECONDARY,
+            "ytick.color": INK_SECONDARY,
+            "legend.frameon": False,
+            "svg.fonttype": "none",
+        }
+    )
+
+
+def save_figure(fig: Figure, name: str) -> list[Path]:
+    """Write ``reports/figures/<name>.svg`` and ``.png``; return both paths."""
+    out_dir = repo_root() / "reports" / "figures"
+    out_dir.mkdir(parents=True, exist_ok=True)
+    paths = [out_dir / f"{name}.{ext}" for ext in ("svg", "png")]
+    for path in paths:
+        fig.savefig(path, bbox_inches="tight")
+    return paths
+
+
+def save_table(table: pd.DataFrame, name: str) -> Path:
+    """Write ``reports/tables/<name>.tsv``; return its path."""
+    out_dir = repo_root() / "reports" / "tables"
+    out_dir.mkdir(parents=True, exist_ok=True)
+    path = out_dir / f"{name}.tsv"
+    table.to_csv(path, sep="\t", index=False)
+    return path
+
+
+def read_family_stats(
+    folder: Path, exclude: tuple[str, ...] = SENSITIVITY_FILES
+) -> pd.DataFrame:
+    """All ``group_*_stats.tsv`` of one results folder, one row per outcome.
+
+    Files whose name contains any of ``exclude`` (sensitivity families) are
+    skipped. Raises ``FileNotFoundError`` if nothing is found.
+    """
+    files = sorted(
+        f
+        for f in folder.glob("group_*_stats.tsv")
+        if not any(e in f.name for e in exclude)
+    )
+    if not files:
+        raise FileNotFoundError(f"no stats tables in {folder}")
+    return pd.concat([pd.read_csv(f, sep="\t", index_col=0) for f in files])
+
+
+def confirmatory_stats(outputs: Path, subfolder: str = "") -> pd.DataFrame:
+    """Primary-family stats of H1-H4 from one outputs folder, in hypothesis order.
+
+    Parameters
+    ----------
+    outputs : Path
+        An outputs folder (primary or a sensitivity variant).
+    subfolder : str, optional
+        E.g. ``"robustness/schaefer400-17networks"`` (H3-H4 only).
+    """
+    frames = []
+    for folder in CONFIRMATORY_FOLDERS.values():
+        path = outputs / "confirmatory" / folder / subfolder
+        if path.is_dir() and any(path.glob("group_*_stats.tsv")):
+            frames.append(read_family_stats(path))
+    stats = pd.concat(frames)
+    return stats.loc[[o for o in OUTCOME_LABELS if o in stats.index]]
+
+
+def results_table(
+    stats: pd.DataFrame, labels: dict[str, str] | None = None
+) -> pd.DataFrame:
+    """Manuscript-style table: means, d [95% CI], p, p FDR, permutation p, BF01, TOST.
+
+    BF01 is reported at the default prior width r = 0.7071.
+    """
+    labels = labels or OUTCOME_LABELS
+
+    def fmt_p(p: float) -> str:
+        return "< .001" if p < 0.001 else f"{p:.3f}"
+
+    rows = []
+    for outcome, row in stats.iterrows():
+        rows.append(
+            {
+                "Test": labels.get(outcome, outcome),
+                "Tail": "one" if row.get("alternative") == "greater" else "two",
+                "Users M": f"{row['mean_users']:.3f}",
+                "Non-users M": f"{row['mean_nonusers']:.3f}",
+                "d [95% CI]": f"{row['cohens_d']:.2f} [{row['d_ci_low']:.2f}, {row['d_ci_high']:.2f}]",
+                "ANCOVA p": fmt_p(row["ancova_p"]),
+                "p FDR": fmt_p(row["ancova_p_fdr"]),
+                "perm. p": fmt_p(row["perm_p"]),
+                "BF01": f"{1 / row['bf10_r0.7071']:.2f}",
+                "TOST p": fmt_p(row["tost_p"]),
+            }
+        )
+    return pd.DataFrame(rows)
+
+
+def plot_group_values(
+    data: pd.DataFrame,
+    outcomes: list[str],
+    labels: dict[str, str] | None = None,
+    stats: pd.DataFrame | None = None,
+    ylabel: str = "Mean Fisher-z FC",
+    ncols: int | None = None,
+) -> Figure:
+    """One panel per outcome: individual values per group with mean ± 95% CI.
+
+    Parameters
+    ----------
+    data : pd.DataFrame
+        One row per subject with ``group`` and every outcome column.
+    outcomes : list of str
+        Columns to plot, one panel each (scales differ, so axes are not shared).
+    stats : pd.DataFrame, optional
+        Stats indexed by outcome; adds ``d`` and FDR-corrected p to the title.
+    """
+    labels = labels or OUTCOME_LABELS
+    ncols = ncols or len(outcomes)
+    nrows = int(np.ceil(len(outcomes) / ncols))
+    fig, axes = plt.subplots(
+        nrows, ncols, figsize=(2.0 * ncols, 2.8 * nrows), squeeze=False
+    )
+    rng = np.random.default_rng(0)
+    for ax, outcome in zip(axes.flat, outcomes, strict=False):
+        for x, group in enumerate(GROUP_ORDER):
+            values = data.loc[data["group"] == group, outcome].dropna().to_numpy()
+            jitter = rng.uniform(-0.12, 0.12, size=len(values))
+            ax.scatter(
+                x + jitter,
+                values,
+                s=14,
+                color=GROUP_COLORS[group],
+                alpha=0.55,
+                linewidths=0,
+            )
+            mean = values.mean()
+            ci = 1.96 * values.std(ddof=1) / np.sqrt(len(values))
+            ax.errorbar(
+                x + 0.3,
+                mean,
+                yerr=ci,
+                fmt="o",
+                color=INK,
+                markersize=4,
+                capsize=0,
+                lw=1.5,
+            )
+        ax.set_xticks([0, 1], [GROUP_LABELS[g] for g in GROUP_ORDER])
+        ax.set_xlim(-0.5, 1.6)
+        title = labels.get(outcome, outcome)
+        if stats is not None and outcome in stats.index:
+            row = stats.loc[outcome]
+            title += f"\nd = {row['cohens_d']:.2f}\np FDR = {row['ancova_p_fdr']:.3f}"
+        ax.set_title(title, loc="left")
+        low, high = data[outcome].min(), data[outcome].max()
+        if low < 0 < high:
+            ax.axhline(0, color=GRID, lw=0.8, zorder=0)
+    for ax in axes.flat[len(outcomes) :]:
+        ax.set_visible(False)
+    for row_axes in axes:
+        row_axes[0].set_ylabel(ylabel)
+    fig.tight_layout()
+    return fig
+
+
+def plot_forest(
+    table: pd.DataFrame,
+    label: str = "label",
+    variant: str | None = None,
+    xlabel: str = "Cohen's d (users − non-users) with 95% CI",
+) -> Figure:
+    """Effect sizes with 95% CIs, one row per test (and per variant if given).
+
+    ``table`` needs columns ``label``, ``cohens_d``, ``d_ci_low``,
+    ``d_ci_high`` and ``ancova_p_fdr``; FDR-significant rows are filled,
+    others open. With ``variant``, rows of the same label are grouped and
+    variants are offset vertically, primary first; each variant has its own
+    marker shape as well as its own grey, so identity never rests on shade
+    alone. Dashed lines mark the SESOI (d = ±0.5).
+    """
+    labels = list(dict.fromkeys(table[label]))
+    variants = list(dict.fromkeys(table[variant])) if variant else [None]
+    height = 0.12 * len(labels) * len(variants) + 0.35 * len(labels) + 0.6
+    fig, ax = plt.subplots(figsize=(6.2, height))
+    shades = plt.cm.Greys(np.linspace(0.95, 0.5, len(variants)))
+    markers = ["o", "s", "D", "^", "v", "P", "X", "*"]
+    step = 0.8 / max(len(variants), 1)
+    for v_idx, v in enumerate(variants):
+        rows = table if v is None else table[table[variant] == v]
+        for _, row in rows.iterrows():
+            y = labels.index(row[label]) + (v_idx - (len(variants) - 1) / 2) * step
+            significant = row["ancova_p_fdr"] < 0.05
+            ax.plot(
+                [row["d_ci_low"], row["d_ci_high"]], [y, y], color=shades[v_idx], lw=1.5
+            )
+            ax.plot(
+                row["cohens_d"],
+                y,
+                markers[v_idx % len(markers)],
+                color=shades[v_idx],
+                markerfacecolor=shades[v_idx] if significant else "white",
+                markersize=4.5,
+            )
+    if variant:
+        for v_idx, v in enumerate(variants):
+            ax.plot([], [], markers[v_idx % len(markers)], color=shades[v_idx], label=v)
+        ax.plot([], [], "o", color=INK, label="filled: p FDR < .05")
+        ax.plot(
+            [], [], "o", color=INK, markerfacecolor="white", label="open: p FDR ≥ .05"
+        )
+        ax.legend(loc="upper left", bbox_to_anchor=(1.01, 1), fontsize=8)
+    ax.axvline(0, color=INK_SECONDARY, lw=0.8)
+    for bound in (-0.5, 0.5):
+        ax.axvline(bound, color=GRID, lw=0.8, ls="--", zorder=0)
+    ax.set_yticks(range(len(labels)), labels)
+    ax.set_ylim(len(labels) - 0.5, -0.5)
+    ax.set_xlabel(xlabel)
+    fig.tight_layout()
+    return fig
+
+
+def plot_correlation_grid(
+    family: pd.DataFrame, value: str = "rho", fdr: str = "p_fdr"
+) -> Figure:
+    """Heatmap of correlations (rows: FC inputs, columns: behaviour).
+
+    Cells are annotated with rho; an asterisk marks FDR-corrected p < .05.
+    """
+    grid = family.pivot(index="fc", columns="behaviour", values=value)
+    sig = family.pivot(index="fc", columns="behaviour", values=fdr)
+    grid = grid.loc[family["fc"].unique(), family["behaviour"].unique()]
+    sig = sig.loc[grid.index, grid.columns]
+    fig, ax = plt.subplots(
+        figsize=(1.2 * grid.shape[1] + 2.2, 0.45 * grid.shape[0] + 1.2)
+    )
+    image = ax.imshow(
+        grid.to_numpy(), cmap=DIVERGING, vmin=-0.6, vmax=0.6, aspect="auto"
+    )
+    for i in range(grid.shape[0]):
+        for j in range(grid.shape[1]):
+            mark = "*" if sig.iat[i, j] < 0.05 else ""
+            ax.text(
+                j,
+                i,
+                f"{grid.iat[i, j]:.2f}{mark}",
+                ha="center",
+                va="center",
+                fontsize=8,
+                color=INK,
+            )
+    ax.set_xticks(
+        range(grid.shape[1]),
+        [BEHAVIOUR_LABELS.get(c, c) for c in grid.columns],
+        rotation=30,
+        ha="right",
+    )
+    ax.set_yticks(range(grid.shape[0]), [OUTCOME_LABELS.get(r, r) for r in grid.index])
+    ax.spines[:].set_visible(False)
+    fig.colorbar(image, ax=ax, label=f"Spearman {value.replace('_', ' ')}", shrink=0.8)
+    fig.tight_layout()
+    return fig
+
+
+def load_cohort(config: dict | None = None, behaviour: bool = False) -> pd.DataFrame:
+    """Analysis cohort of the active config (participants, mean FD, exclusions).
+
+    With ``behaviour=True`` the questionnaire variables of
+    ``subjects.behaviour_csv`` are merged in (``participants.load_behaviour``).
+    """
+    from psychedelics_rs_fc.participants import build_analysis_cohort, load_behaviour
+
+    config = config or load_config()
+    root = repo_root()
+    cohort = build_analysis_cohort(
+        pd.read_csv(root / config["subjects"]["file"], sep="\t"),
+        pd.read_csv(output_dir(config) / "qc" / "motion_summary.tsv", sep="\t"),
+        config["subjects"]["exclude"],
+    )
+    if behaviour:
+        table = load_behaviour(pd.read_csv(config["subjects"]["behaviour_csv"]))
+        cohort = cohort.merge(table, on="sub", how="left")
+    return cohort
