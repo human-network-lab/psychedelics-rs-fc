@@ -303,48 +303,74 @@ def plot_design_figure(surface_name: str = "pial") -> plt.Figure:
             ({s: sub[s] for s in ("caudate", "putamen", "thalamus")}, "z", 6),
         ),
     ]
-    # layout in inches: every image in a row has the same gap, slices are
-    # drawn smaller than the surfaces, rows are stacked with titles above
+    # layout in inches: a fixed grid of columns (lateral, medial, slice,
+    # legend) shared by all rows, the same gap between columns; slices are
+    # centred in their column; titles above each row
     width, left, gap = 7.4, 0.05, 0.16
     surface_h, slice_h, title_h, row_gap = 1.2, 1.1, 0.28, 0.22
     row_h = title_h + surface_h
     height = len(rows) * row_h + (len(rows) - 1) * row_gap + 0.05
+
+    def scaled_width(img: np.ndarray, h: float) -> float:
+        return h * img.shape[1] / img.shape[0]
+
+    rendered = []
+    for _letter, _title, surf_regions, outlined, slice_spec in rows:
+        # SMN_B has no medial parcels, so H4 shows the lateral view only
+        views = ("lateral",) if _letter == "d" else ("lateral", "medial")
+        images = dict(
+            zip(
+                views,
+                surface_images(
+                    surf_regions,
+                    fsaverage,
+                    shading,
+                    surface_name,
+                    outlined=outlined,
+                    views=views,
+                ),
+                strict=True,
+            )
+        )
+        if slice_spec:
+            images["slice"] = slice_image(*slice_spec)
+        rendered.append(images)
+
+    heights = {"lateral": surface_h, "medial": surface_h, "slice": slice_h}
+    column_w = {
+        col: max(
+            scaled_width(images[col], heights[col])
+            for images in rendered
+            if col in images
+        )
+        for col in heights
+    }
+    column_x = {"lateral": left}
+    column_x["medial"] = column_x["lateral"] + column_w["lateral"] + gap
+    column_x["slice"] = column_x["medial"] + column_w["medial"] + gap
+    legend_x = column_x["slice"] + column_w["slice"] + gap
     fig = plt.figure(figsize=(width, height))
 
-    def place(img: np.ndarray, x: float, y_center: float, h: float) -> float:
-        w = h * img.shape[1] / img.shape[0]
-        ax = fig.add_axes(
-            [x / width, (y_center - h / 2) / height, w / width, h / height]
-        )
-        ax.imshow(img, interpolation="lanczos")
-        ax.axis("off")
-        return x + w
-
-    for row, (letter, title, surf_regions, outlined, slice_spec) in enumerate(rows):
+    for row, ((letter, title, surf_regions, outlined, slice_spec), images) in enumerate(
+        zip(rows, rendered, strict=True)
+    ):
         top = height - row * (row_h + row_gap)
         y_center = top - title_h - surface_h / 2
-        x = left
-        # SMN_B has no medial parcels, so H4 shows the lateral view only
-        views = ("lateral",) if letter == "d" else ("lateral", "medial")
-        for img in surface_images(
-            surf_regions,
-            fsaverage,
-            shading,
-            surface_name,
-            outlined=outlined,
-            views=views,
-        ):
-            x = place(img, x, y_center, surface_h) + gap
-        names = list(surf_regions)
-        if slice_spec:
-            slice_regions, mode, cut = slice_spec
-            x = place(slice_image(slice_regions, mode, cut), x, y_center, slice_h) + gap
-            names += list(slice_regions)
+        for col, img in images.items():
+            h = heights[col]
+            w = scaled_width(img, h)
+            x = column_x[col] + (column_w[col] - w) / 2
+            ax = fig.add_axes(
+                [x / width, (y_center - h / 2) / height, w / width, h / height]
+            )
+            ax.imshow(img, interpolation="lanczos")
+            ax.axis("off")
+        names = list(surf_regions) + (list(slice_spec[0]) if slice_spec else [])
         names += list(outlined or {})
         fig.legend(
             handles=legend_handles(names, outlined=tuple(outlined or {})),
             loc="center left",
-            bbox_to_anchor=(x / width, y_center / height),
+            bbox_to_anchor=(legend_x / width, y_center / height),
             fontsize=7.5,
             frameon=False,
             handlelength=1.2,
