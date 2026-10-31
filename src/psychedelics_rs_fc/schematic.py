@@ -338,7 +338,7 @@ def plot_design_figure(surface_name: str = "pial") -> plt.Figure:
     # centred with equal gaps, and the legend runs horizontally underneath
     width, gap, margin = 7.2, 0.14, 0.1
     slice_ratio, max_surface_h = 0.95, 1.0  # slices nearly as tall as the brains
-    title_h, legend_h, panel_gap = 0.28, 0.4, 0.2
+    title_h, legend_h, panel_gap, row_gap = 0.28, 0.4, 0.2, 0.08
     panel_w = (width - panel_gap) / 2
 
     panels = []
@@ -373,12 +373,12 @@ def plot_design_figure(surface_name: str = "pial") -> plt.Figure:
     most_gaps = max(gap * (len(images) - 1) for _, _, images, _, _ in panels)
     surface_h = min(max_surface_h, (panel_w - 2 * margin - most_gaps) / widest)
     panel_h = title_h + surface_h + legend_h
-    height = 2 * panel_h + panel_gap
+    height = 2 * panel_h + row_gap
     fig = plt.figure(figsize=(width, height))
 
     for index, (letter, title, images, names, outlined_names) in enumerate(panels):
         x0 = (index % 2) * (panel_w + panel_gap)
-        top = height - (index // 2) * (panel_h + panel_gap)
+        top = height - (index // 2) * (panel_h + row_gap)
         y_center = top - title_h - surface_h / 2
         x = x0 + (panel_w - row_width(images, surface_h)) / 2
         for img, ratio in images:
