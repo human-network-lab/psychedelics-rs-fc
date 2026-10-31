@@ -9,6 +9,7 @@ conda env create -f environment.yml
 conda activate psychedelics-rs-fc
 pip install -e ".[dev]"
 cp config/config.template.yaml config/config.yaml   # fill in your local data paths
+make kernel                                          # Jupyter kernel for the notebooks
 make test                                            # should pass before you touch anything
 ```
 
@@ -42,7 +43,7 @@ scripts/
   40_confirmatory/   40–49  H1–H4 (preregistered — do not modify without PI approval)
   50_exploratory/    50–59  E1–E6 (hypothesis-generating)
 src/psychedelics_rs_fc/      reusable library functions (fc, qc, stats, seeds, …)
-notebooks/                   QC review (01)
+notebooks/                   results notebooks 01-10 (read outputs/, write reports/)
 tests/                    pytest unit tests for all src/ functions
 docs/decisions/           one file per non-trivial analysis choice
 ```
@@ -87,7 +88,7 @@ labels for the between-group motion comparison.
 - No hardcoded paths — all paths via `config/config.yaml`
 - No f-string filenames — build them with `make_filename` (`src/psychedelics_rs_fc/io.py`)
 - No data files committed (`.gitignore` covers common formats)
-- `notebooks/` = exploration only; clean up into `src/` before a PR
+- `notebooks/01-10` present results only (they read `outputs/`); exploration goes in `notebooks/exploration/`, reusable code into `src/` before a PR
 - Follow naming conventions in `docs/naming.md` strictly
 
 Full code style guide (function anatomy, docstrings, line length): `docs/style.md`.

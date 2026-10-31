@@ -118,6 +118,40 @@ def fit_ancova(
     }
 
 
+def influential_subjects(
+    data: pd.DataFrame, outcome: str, covariates: list[str], threshold: float = 3.5
+) -> list[str]:
+    """Subjects whose standardised ANCOVA residual exceeds ``threshold`` in magnitude.
+
+    Registered rule (OSF 28mjc, data inclusion and exclusion): influential
+    observations are identified by standardised residuals from the ANCOVA,
+    |z| > 3.5. Residuals are internally studentised (each residual divided by
+    its estimated standard error, which accounts for leverage).
+
+    Parameters
+    ----------
+    data : pd.DataFrame
+        One row per subject with ``sub``, ``group``, covariates and ``outcome``.
+    outcome : str
+        Dependent variable.
+    covariates : list of str
+        As in the confirmatory model, e.g. ``["age", "sex", "mean_fd"]``.
+    threshold : float, optional
+        Absolute standardised residual above which a subject is flagged.
+
+    Returns
+    -------
+    list of str
+        Subject IDs, in data order.
+    """
+    design = build_design_matrix(data, covariates)
+    model = sm.OLS(
+        data[outcome].to_numpy(dtype=float), design.to_numpy(dtype=float)
+    ).fit()
+    residuals = model.get_influence().resid_studentized_internal
+    return data.loc[np.abs(residuals) > threshold, "sub"].tolist()
+
+
 def permutation_pvalue(
     outcome: pd.Series,
     design: pd.DataFrame,

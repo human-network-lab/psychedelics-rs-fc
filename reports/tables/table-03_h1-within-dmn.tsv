@@ -1,0 +1,3 @@
+Test	Tail	Users M	Non-users M	d [95% CI]	ANCOVA p	p FDR	perm. p	BF01	TOST p
+H1a within-DN_A	two	0.487	0.431	0.40 [-0.11, 0.90]	0.084	0.163	0.084	1.36	0.341
+H1b mPFC–PCC	two	0.826	0.750	0.30 [-0.20, 0.81]	0.163	0.163	0.167	2.10	0.218

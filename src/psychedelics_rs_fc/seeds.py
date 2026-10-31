@@ -13,6 +13,8 @@ parcels"); they are listed here so they can be reviewed in one place.
 
 from __future__ import annotations
 
+from pathlib import Path
+
 import nibabel as nib
 import numpy as np
 import pandas as pd
@@ -400,3 +402,100 @@ def seed_to_voxel_fc(
             / (np.linalg.norm(voxels, axis=1) * np.linalg.norm(seed_centered))
         )
     return np.arctanh(np.clip(r, -1 + 1e-7, 1 - 1e-7))
+
+
+# E6 (docs/decisions/014): ventral and dorsal thalamic nuclei, two atlases.
+# Saranathan et al. (2021), MNI MaxProb maps, one file per hemisphere; label
+# values from CustomAtlas.ctbl (VPM, CL, LD are not in the MNI maps).
+SARANATHAN_LABELS = {
+    "AV": 2, "VA": 4, "VLa": 5, "VLP": 6, "VPL": 7, "Pul": 8, "LGN": 9,
+    "MGN": 10, "CM": 11, "MD": 12, "Hb": 13, "MTT": 14,
+}  # fmt: skip
+SARANATHAN_GROUPS = {"vTHA": ["VA", "VLa", "VLP", "VPL"], "dTHA": ["AV", "MD", "Pul"]}
+SARANATHAN_FILE = (
+    "Atlas-Thalamus_space-MNI_hemi-{hemi}_label-AllNuclei_desc-MaxProb.nii.gz"
+)
+# Tian et al. (2020) subcortex S3, as used by Girn et al. (2026) for the
+# thalamus: ventral parcels are THA-V*, dorsal parcels THA-D*.
+TIAN_GROUP_PREFIXES = {"vTHA": "THA-V", "dTHA": "THA-D"}
+
+
+def saranathan_group_masks(atlas_dir: Path | str) -> dict[str, nib.Nifti1Image]:
+    """Bilateral ventral (vTHA) and dorsal (dTHA) thalamus masks, Saranathan atlas.
+
+    Parameters
+    ----------
+    atlas_dir : Path or str
+        Folder with the left and right MNI MaxProb files (``SARANATHAN_FILE``).
+
+    Returns
+    -------
+    dict
+        ``"vTHA"`` and ``"dTHA"`` -> binary image in the atlas space (0.5 mm).
+    """
+    atlas_dir = Path(atlas_dir)
+    hemis = [
+        nib.load(atlas_dir / SARANATHAN_FILE.format(hemi=h)) for h in ("left", "right")
+    ]
+    masks = {}
+    for group, nuclei in SARANATHAN_GROUPS.items():
+        values = [SARANATHAN_LABELS[n] for n in nuclei]
+        data = np.zeros(hemis[0].shape, dtype=np.int8)
+        for img in hemis:
+            data |= np.isin(np.asarray(img.dataobj), values).astype(np.int8)
+        masks[group] = nib.Nifti1Image(data, hemis[0].affine)
+    return masks
+
+
+def tian_group_masks(
+    atlas_path: Path | str, label_path: Path | str
+) -> dict[str, nib.Nifti1Image]:
+    """Bilateral ventral (vTHA) and dorsal (dTHA) thalamus masks, Tian S3 atlas.
+
+    ``label_path`` lists one parcel name per line; line k is label value k.
+    """
+    img = nib.load(atlas_path)
+    labels = Path(label_path).read_text().split()
+    data = np.asarray(img.dataobj)
+    masks = {}
+    for group, prefix in TIAN_GROUP_PREFIXES.items():
+        values = [
+            k for k, name in enumerate(labels, start=1) if name.startswith(prefix)
+        ]
+        if not values:
+            raise ValueError(f"no {prefix}* parcels in {label_path}")
+        masks[group] = nib.Nifti1Image(
+            np.isin(data, values).astype(np.int8), img.affine
+        )
+    return masks
+
+
+def masks_on_grid(
+    masks: dict[str, nib.Nifti1Image],
+    reference_img: nib.Nifti1Image,
+    min_fraction: float = 0.5,
+) -> np.ndarray:
+    """Integer labels of several masks on a coarser grid (value k + 1 = mask k).
+
+    Each mask is resampled linearly, so a voxel's value is the fraction of it
+    covered by the mask; a voxel goes to the mask covering it most, if that
+    fraction is at least ``min_fraction``. Small nuclei therefore keep their
+    voxels better than with nearest-neighbour resampling.
+    """
+    fractions = np.stack(
+        [
+            np.asarray(
+                image.resample_to_img(
+                    image.math_img("img.astype('float32')", img=mask),
+                    reference_img,
+                    interpolation="linear",
+                    force_resample=True,
+                    copy_header=True,
+                ).dataobj
+            )
+            for mask in masks.values()
+        ]
+    )
+    labels = np.argmax(fractions, axis=0) + 1
+    labels[fractions.max(axis=0) < min_fraction] = 0
+    return labels.astype(int)

@@ -19,6 +19,49 @@ before then use the old numbers:
 
 ---
 
+## 2026-10-31 — E6: ventral and dorsal thalamus to SMN_B (N=64, EXPLORATORY)
+
+Script 55; decision 014. Saranathan et al. (2021) atlas as registered
+(vTHA = VA, VLa, VLP, VPL; dTHA = AV, MD, Pul) and, as an added sensitivity
+analysis, the Tian S3 parcellation used by Girn et al. (2026). Computed as
+H4c (mean Fisher-z of the group signal with the SomMotB parcels); two-tailed;
+FDR over {vTHA, dTHA} within each atlas.
+
+| Outcome | d [95% CI] | ANCOVA p | p FDR | BF₀₁ | TOST p |
+|---|---|---|---|---|---|
+| vTHA–SMN_B, Saranathan | −0.18 [−0.68, 0.33] | 0.537 | 0.887 | 3.18 | 0.099 |
+| dTHA–SMN_B, Saranathan | 0.03 [−0.47, 0.53] | 0.887 | 0.887 | 3.89 | 0.033 |
+| vTHA–SMN_B, Tian S3 | −0.10 [−0.60, 0.40] | 0.747 | 0.969 | 3.66 | 0.057 |
+| dTHA–SMN_B, Tian S3 | 0.01 [−0.49, 0.51] | 0.969 | 0.969 | 3.91 | 0.027 |
+
+**Reading.** No group difference for either nucleus group in either atlas;
+moderate evidence against a difference throughout (BF₀₁ 3.2–3.9), with the
+dorsal groups equivalent within d = ±0.5 (TOST p < .05). The values agree
+closely across atlases (r = 0.93 ventral, 0.91 dorsal) and with the
+whole-thalamus H4c measure (r 0.87–0.97), so splitting the thalamus does not
+reveal a nucleus-specific effect hidden in H4c.
+
+Outputs: `outputs/exploratory/e6_thalamic_nuclei/`; notebook 11.
+
+---
+
+## 2026-10-31 — Registered influential-observation check (N=64); registered text mirrored
+
+**Influential observations** (OSF 28mjc: standardised ANCOVA residuals
+|z| > 3.5, rerun without them as a sensitivity check; script 46). None for any
+of the 12 confirmatory outcomes; largest |z| per outcome: H1a 2.32, H1b 2.70,
+H2a 2.79, H2b 3.25 (`sub-21`), amygdala 2.74, dACC 2.43, DLPFC 2.55, mPFC 2.48,
+PCC 2.22, H4a 2.76, H4b 2.82, H4c 2.59. No rerun needed; results equal the
+primary analysis. Outputs: `outputs/confirmatory/sensitivity_influential/`.
+
+**Registered text.** The OSF form is now mirrored verbatim in
+`preregistration/osf_28mjc_registered.md` (script `00_setup/02`); the
+repository's `preregistration_amendment.md` is the working version of the same
+day and differs in wording and in three points (decision 015). All deviations
+and additions: `docs/deviations.md`.
+
+---
+
 ## 2026-10-31 — H1–H4 sensitivity model: meditation hours as a covariate (N=64)
 
 Registered sensitivity model (§3, §4.4): every confirmatory family re-tested

@@ -4,14 +4,16 @@
 #   make all          preregistered pipeline: participants -> denoising -> FC -> QC -> H1-H4
 #   make robustness   H3-H4 with Schaefer 400 and Power 264 (§4.2)
 #   make wholebrain   H3 seed-to-voxel maps (descriptive, §3 H3)
-#   make exploratory  E1-E5 (exploratory, §4.5)
+#   make exploratory  E1-E6 (exploratory, §4.5)
 #   make qc-plots     optional visual QC (carpet plots, QC-FC, motion matching)
+#   make notebooks    results notebooks 01-10 -> reports/figures, reports/tables
+#   make kernel       register the Jupyter kernel the notebooks use (once)
 #   make test         unit tests and lint
 
 PYTHON ?= python
 S := scripts
 
-.PHONY: all setup preprocessing fc qc confirmatory robustness wholebrain exploratory qc-plots test
+.PHONY: all setup preprocessing fc qc confirmatory robustness wholebrain exploratory qc-plots notebooks kernel test
 
 all: setup preprocessing fc qc confirmatory
 
@@ -38,6 +40,7 @@ confirmatory:
 	$(PYTHON) $(S)/40_confirmatory/42_h3_seed_emotional.py
 	$(PYTHON) $(S)/40_confirmatory/43_h4_subcortical.py
 	$(PYTHON) $(S)/40_confirmatory/45_sensitivity_meditation.py
+	$(PYTHON) $(S)/40_confirmatory/46_sensitivity_influential.py
 
 robustness:
 	$(PYTHON) $(S)/20_fc/20_parcel_timeseries.py --n-parcels 400
@@ -57,12 +60,19 @@ exploratory:
 	$(PYTHON) $(S)/50_exploratory/52_e3_bb_users.py
 	$(PYTHON) $(S)/50_exploratory/53_e4_bb_full.py
 	$(PYTHON) $(S)/50_exploratory/54_e5_transmodal_unimodal.py
+	$(PYTHON) $(S)/50_exploratory/55_e6_thalamic_nuclei.py
 
 qc-plots:
 	$(PYTHON) $(S)/30_qc/35_plot_denoising_diagnostics.py
 	$(PYTHON) $(S)/30_qc/36_plot_qcfc_diagnostics.py
 	$(PYTHON) $(S)/30_qc/37_plot_motion_match_diagnostics.py
 	$(PYTHON) $(S)/30_qc/38_build_carpet_plot_viewer.py
+
+notebooks:
+	$(PYTHON) -m jupyter nbconvert --to notebook --execute --inplace --ExecutePreprocessor.record_timing=False notebooks/[0-9][0-9]_*.ipynb
+
+kernel:
+	$(PYTHON) -m ipykernel install --user --name psychedelics-rs-fc --display-name "Python (psychedelics-rs-fc)"
 
 test:
 	ruff check src/ scripts/ tests/

@@ -13,6 +13,7 @@ from psychedelics_rs_fc.stats import (
     correlate_family,
     fdr_correct,
     fit_ancova,
+    influential_subjects,
     jzs_bayes_factors,
     permutation_pvalue,
     tost_equivalence,
@@ -321,3 +322,21 @@ def test_correlate_family_spearman_partial_and_fdr():
     assert family.loc[0, "rho"] == pytest.approx(expected_rho)
     assert family.loc[0, "p_fdr"] < 0.05 < family.loc[1, "p_fdr"]
     assert (family["p_fdr"] >= family["p"]).all()
+
+
+def test_influential_subjects_flags_large_residual():
+    rng = np.random.default_rng(5)
+    n = 40
+    data = pd.DataFrame(
+        {
+            "sub": [f"sub-{i:02d}" for i in range(n)],
+            "group": ["users", "nonusers"] * (n // 2),
+            "age": rng.integers(20, 50, size=n),
+            "sex": rng.choice(["F", "M"], size=n),
+            "mean_fd": rng.uniform(0.05, 0.2, size=n),
+            "y": rng.normal(scale=0.1, size=n),
+        }
+    )
+    data.loc[7, "y"] = 2.0
+    assert influential_subjects(data, "y", COVARIATES) == ["sub-07"]
+    assert influential_subjects(data.drop(index=7), "y", COVARIATES) == []

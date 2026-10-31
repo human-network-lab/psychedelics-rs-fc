@@ -136,8 +136,11 @@ out = make_filename(sub=n, atlas=atlas, metric="pearson", suffix="fc", ext="tsv"
 - **`scripts/`** — numbered, standalone, CLI-runnable pipeline steps.
   They orchestrate `src/` functions; they should contain little logic
   of their own. Read inputs from disk, write outputs to disk.
-- **`notebooks/`** — exploration and narrative only. Anything reusable
-  gets lifted into `src/` (with a test) before a PR.
+- **`notebooks/`** — `01–10` present the results as in the manuscript: they
+  read `outputs/`, compute no statistic, and write figures and tables with
+  `src/psychedelics_rs_fc/report.py`. Exploration goes in
+  `notebooks/exploration/`; anything reusable is lifted into `src/` (with a
+  test) before a PR.
 
 Top of every script: a module docstring stating what the step does, its
 inputs, and its outputs.
