@@ -2,7 +2,7 @@
 
 Cortical networks and seeds (Schaefer 200 parcel sets) are projected to the
 full-resolution fsaverage left hemisphere and drawn on the pial surface with
-sulcal shading; subcortical seeds are drawn on cropped MNI152 slices. Region definitions are the analysis ones (`seeds.py`,
+sulcal shading; subcortical seeds are drawn on whole-brain MNI152 slices. Region definitions are the analysis ones (`seeds.py`,
 `network.py`), so the figure shows exactly what was tested. The fsaverage mesh
 is downloaded once by nilearn (~33 MB, ~/nilearn_data/fsaverage).
 """
@@ -22,24 +22,25 @@ from nilearn import datasets, image, plotting, surface
 from psychedelics_rs_fc.network import parse_network, parse_region
 
 # Networks in the Yeo/Schaefer convention (colour lookup tables of the Schaefer
-# 2018 atlas), so readers recognise them; seeds and subcortical regions take
-# validated categorical colours outside that set.
+# 2018 atlas), so readers recognise them. Every seed has its own colour, used
+# nowhere else in the figure; within a panel colours are >= 15 OKLab units apart.
 REGION_COLORS = {
     "DN_A": "#ffff00",  # 17-network DefaultA
     "DMN": "#cd3e4e",  # 7-network Default
     "CON": "#e69422",  # 7-network Cont
     "SN": "#c43afa",  # 7-network SalVentAttn
     "SMN_B": "#2acca4",  # 17-network SomMotB
-    "mPFC": "#e34948",
-    "PCC": "#6250d6",
-    "dACC": "#1baf7a",
-    "DLPFC": "#008300",
-    "amygdala": "#e87ba4",
-    "caudate": "#e34948",
-    "putamen": "#eda100",
-    "thalamus": "#6250d6",
-    "H3 targets": "#8f8e88",
+    "mPFC": "#1f4e9c",
+    "PCC": "#56b4e9",
+    "dACC": "#117733",
+    "DLPFC": "#8c510a",
+    "amygdala": "#cc79a7",
+    "caudate": "#004949",
+    "putamen": "#bcbd22",
+    "thalamus": "#882255",
+    "H3 targets": "#3d3b36",  # outline over a light fill (TARGET_FILL)
 }
+TARGET_FILL = "#d9d6cc"
 MESH = "fsaverage"  # 163,842 vertices per hemisphere
 
 
@@ -130,13 +131,20 @@ def plot_surface_regions(
     shading: np.ndarray,
     surface_name: str = "pial",
     zoom: float = 1.45,
+    outlined: dict[str, nib.Nifti1Image] | None = None,
 ) -> None:
     """Draw regions on the left hemisphere, lateral and medial views.
 
     ``axes`` are two 3-D axes; regions are drawn in dict order (later on top).
+    ``outlined`` regions are drawn as contours over the filled ones.
     """
+    colors = [REGION_COLORS[name] for name in regions]
+    if outlined:  # light fill under the seeds, outline on top
+        regions = outlined | regions
+        colors = [TARGET_FILL] * len(outlined) + colors
     texture = surface_texture(regions, fsaverage)
-    cmap = ListedColormap([REGION_COLORS[name] for name in regions])
+    outline = surface_texture(outlined, fsaverage) if outlined else None
+    cmap = ListedColormap(colors)
     for ax, view in zip(axes, ("lateral", "medial"), strict=True):
         plotting.plot_surf_roi(
             fsaverage[surface_name],
@@ -151,6 +159,17 @@ def plot_surface_regions(
             axes=ax,
             colorbar=False,
         )
+        if outline is not None:
+            plotting.plot_surf_contours(
+                fsaverage[surface_name],
+                np.where(outline > 0, 1, 0),
+                hemi="left",
+                levels=[1],
+                colors=[REGION_COLORS[next(iter(outlined))]],
+                axes=ax,
+                figure=ax.figure,
+                linewidth=1.1,
+            )
         ax.set_box_aspect(None, zoom=zoom)
         # the mesh has ~330k faces: store it as an image (savefig.dpi) in vector
         # files, keeping text and legends as vectors
@@ -159,15 +178,11 @@ def plot_surface_regions(
 
 
 def plot_slice_regions(
-    regions: dict[str, nib.Nifti1Image],
-    ax,
-    display_mode: str,
-    cut: float,
-    extent: tuple[float, float, float, float],
+    regions: dict[str, nib.Nifti1Image], ax, display_mode: str, cut: float
 ) -> None:
-    """Draw regions on one MNI152 slice, cropped to ``extent`` (mm: x0, x1, y0, y1)."""
+    """Draw regions on one whole-brain MNI152 slice."""
     label_img = regions_to_label_image(list(regions.values()))
-    display = plotting.plot_roi(
+    plotting.plot_roi(
         label_img,
         bg_img=datasets.load_mni152_template(resolution=1),
         display_mode=display_mode,
@@ -182,23 +197,25 @@ def plot_slice_regions(
         alpha=0.95,
         colorbar=False,
     )
-    for slice_axes in display.axes.values():
-        slice_axes.ax.set_xlim(extent[0], extent[1])
-        slice_axes.ax.set_ylim(extent[2], extent[3])
 
 
-def legend_handles(names: list[str]) -> list[Patch]:
-    """Legend patches in the region colours."""
-    return [Patch(facecolor=REGION_COLORS[n], edgecolor="none", label=n) for n in names]
+def legend_handles(names: list[str], outlined: tuple[str, ...] = ()) -> list[Patch]:
+    """Legend patches in the region colours; ``outlined`` names get an outline patch."""
+    return [
+        Patch(facecolor=TARGET_FILL, edgecolor=REGION_COLORS[n], linewidth=1.2, label=n)
+        if n in outlined
+        else Patch(facecolor=REGION_COLORS[n], edgecolor="none", label=n)
+        for n in names
+    ]
 
 
 def plot_design_figure(surface_name: str = "pial") -> plt.Figure:
     """Figure 1: the networks and regions of H1-H4.
 
     Rows: H1 (DN_A with the mPFC and PCC seeds of H1b), H2 (Yeo 7-network
-    DMN, CON, SN), H3 (cortical seeds and Harvard-Oxford targets on the
-    surface; amygdala seed on a coronal slice), H4 (SMN_B on the surface;
-    caudate, putamen and thalamus on an axial slice).
+    DMN, CON, SN), H3 (cortical seeds filled and Harvard-Oxford targets
+    outlined on the surface; amygdala seed on a coronal slice), H4 (SMN_B on
+    the surface; caudate, putamen and thalamus on an axial slice).
     """
     from psychedelics_rs_fc.parcellation import load_schaefer_atlas
     from psychedelics_rs_fc.seeds import (
@@ -245,51 +262,48 @@ def plot_design_figure(surface_name: str = "pial") -> plt.Figure:
     rows = [
         (
             "a",
-            "H1  Within-DMN connectivity",
+            "H1: Within-DMN connectivity",
             {"DN_A": net17["DN_A"], "mPFC": seeds["mPFC"], "PCC": seeds["PCC"]},
             None,
+            None,
         ),
-        ("b", "H2  DMN between-network connectivity", net7, None),
+        ("b", "H2: DMN between-network connectivity", net7, None, None),
         (
             "c",
-            "H3  Seeds of emotional processing",
-            {"H3 targets": target_mask}
-            | {s: seeds[s] for s in ("mPFC", "PCC", "dACC", "DLPFC")},
-            ({"amygdala": sub["amygdala"]}, "y", -4, (-40, 40, -40, 20)),
+            "H3: Seeds of emotional processing",
+            {s: seeds[s] for s in ("mPFC", "PCC", "dACC", "DLPFC")},
+            {"H3 targets": target_mask},
+            ({"amygdala": sub["amygdala"]}, "y", -4),
         ),
         (
             "d",
-            "H4  Subcortical–sensorimotor connectivity",
+            "H4: Subcortical–sensorimotor connectivity",
             {"SMN_B": net17["SMN_B"]},
-            (
-                {s: sub[s] for s in ("caudate", "putamen", "thalamus")},
-                "z",
-                6,
-                (-40, 40, -45, 35),
-            ),
+            None,
+            ({s: sub[s] for s in ("caudate", "putamen", "thalamus")}, "z", 6),
         ),
     ]
-    fig = plt.figure(figsize=(7.4, 8.0))
+    fig = plt.figure(figsize=(7.6, 8.0))
     grid = fig.add_gridspec(
-        len(rows), 4, width_ratios=[1, 1, 0.62, 0.9], hspace=0.1, wspace=0.02
+        len(rows), 4, width_ratios=[1, 1, 0.78, 0.9], hspace=0.1, wspace=0.02
     )
-    for row, (letter, title, surf_regions, slice_spec) in enumerate(rows):
+    for row, (letter, title, surf_regions, outlined, slice_spec) in enumerate(rows):
         axes = [fig.add_subplot(grid[row, c], projection="3d") for c in range(2)]
-        plot_surface_regions(surf_regions, axes, fsaverage, shading, surface_name)
-        names = [n for n in surf_regions if n != "H3 targets"]
+        plot_surface_regions(
+            surf_regions, axes, fsaverage, shading, surface_name, outlined=outlined
+        )
+        names = list(surf_regions)
         column = 2
         if slice_spec:
-            slice_regions, mode, cut, extent = slice_spec
-            plot_slice_regions(
-                slice_regions, fig.add_subplot(grid[row, 2]), mode, cut, extent
-            )
+            slice_regions, mode, cut = slice_spec
+            plot_slice_regions(slice_regions, fig.add_subplot(grid[row, 2]), mode, cut)
             names += list(slice_regions)
             column = 3
-        names += ["H3 targets"] if "H3 targets" in surf_regions else []
+        names += list(outlined or {})
         legend_ax = fig.add_subplot(grid[row, column])
         legend_ax.axis("off")
         legend_ax.legend(
-            handles=legend_handles(names),
+            handles=legend_handles(names, outlined=tuple(outlined or {})),
             loc="center left",
             fontsize=7.5,
             frameon=False,
