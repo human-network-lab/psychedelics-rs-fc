@@ -71,3 +71,8 @@ def test_plots_return_figures():
         }
     )
     assert isinstance(report.plot_correlation_grid(family), Figure)
+
+
+def test_plot_overview_returns_figure():
+    stats = stats_frame().rename(index={"h4b": "h4a"})
+    assert isinstance(report.plot_overview(stats), Figure)

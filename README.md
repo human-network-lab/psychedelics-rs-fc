@@ -49,7 +49,8 @@ versions used for the reported results. Setup details and conventions:
 
 ## Results notebooks
 
-`notebooks/01–10` present every result as in the manuscript: sample, motion
+`notebooks/00` draws the main-text figures (study design, all confirmatory
+tests); `notebooks/01–10` present every result as in the manuscript: sample, motion
 QC, H1–H4, sensitivity analyses and the exploratory analyses E1–E5. They only
 read what the scripts wrote to `outputs/` (nothing is recomputed), run in
 under a minute (`make notebooks`, after `make kernel` once) and write the

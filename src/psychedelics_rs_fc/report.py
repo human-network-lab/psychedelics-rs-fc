@@ -18,6 +18,7 @@ import numpy as np
 import pandas as pd
 from matplotlib.colors import LinearSegmentedColormap
 from matplotlib.figure import Figure
+from matplotlib.transforms import blended_transform_factory
 
 from psychedelics_rs_fc.config import load_config
 
@@ -373,3 +374,110 @@ def load_cohort(config: dict | None = None, behaviour: bool = False) -> pd.DataF
         table = load_behaviour(pd.read_csv(config["subjects"]["behaviour_csv"]))
         cohort = cohort.merge(table, on="sub", how="left")
     return cohort
+
+
+def plot_overview(stats: pd.DataFrame) -> Figure:
+    """All confirmatory tests: Cohen's d with 95% CI, grouped by hypothesis.
+
+    The equivalence region (SESOI, d = ±0.5) is shaded; filled markers pass
+    FDR (p < .05 within the family); a dagger marks one-tailed tests. Columns
+    on the right give d [95% CI], FDR-corrected p and BF01 (r = 0.707).
+
+    Parameters
+    ----------
+    stats : pd.DataFrame
+        Output of `confirmatory_stats` (index: outcomes in hypothesis order).
+    """
+    families = {
+        "H1 · within-DMN": ["h1a", "h1b"],
+        "H2 · DMN between-network": ["h2a", "h2b"],
+        "H3 · emotional-processing seeds": ["amygdala", "dACC", "DLPFC", "mPFC", "PCC"],
+        "H4 · subcortical–sensorimotor": ["h4a", "h4b", "h4c"],
+    }
+    short = {
+        "h1a": "within-DN_A",
+        "h1b": "mPFC–PCC",
+        "h2a": "DMN–CON",
+        "h2b": "DMN–SN",
+        "h4a": "caudate–SMN_B",
+        "h4b": "putamen–SMN_B",
+        "h4c": "thalamus–SMN_B",
+    }
+    rows, y = [], 0.0
+    for family, outcomes in families.items():
+        rows.append(("header", family, y))
+        y += 0.9
+        for outcome in outcomes:
+            if outcome in stats.index:
+                rows.append(("test", outcome, y))
+                y += 1.0
+        y += 0.35
+    fig, (ax_label, ax, ax_text) = plt.subplots(
+        1,
+        3,
+        figsize=(7.2, 0.24 * y + 0.8),
+        sharey=True,
+        gridspec_kw={"width_ratios": [1.2, 2.6, 2.2], "wspace": 0.02},
+    )
+    ax.axvspan(-0.5, 0.5, color="#ecebe7", zorder=0, lw=0)
+    ax.axvline(0, color=INK_SECONDARY, lw=0.8, zorder=1)
+    for kind, item, ypos in rows:
+        if kind == "header":
+            # figure-level text is drawn after the axes, so it is never covered
+            fig.text(
+                0,
+                ypos,
+                item,
+                fontsize=8.5,
+                fontweight="bold",
+                va="center",
+                transform=blended_transform_factory(
+                    ax_label.transAxes, ax_label.transData
+                ),
+            )
+            continue
+        row = stats.loc[item]
+        significant = row["ancova_p_fdr"] < 0.05
+        ax.plot(
+            [row["d_ci_low"], row["d_ci_high"]],
+            [ypos, ypos],
+            color=INK,
+            lw=1.4,
+            zorder=2,
+        )
+        ax.plot(
+            row["cohens_d"],
+            ypos,
+            "o",
+            color=INK,
+            markerfacecolor=INK if significant else "white",
+            markersize=5.5,
+            zorder=3,
+        )
+        dagger = "†" if row.get("alternative") == "greater" else ""
+        ax_label.text(
+            0.06, ypos, short.get(item, item) + dagger, fontsize=8, va="center"
+        )
+        columns = [
+            f"{row['cohens_d']:.2f} [{row['d_ci_low']:.2f}, {row['d_ci_high']:.2f}]",
+            f"{row['ancova_p_fdr']:.3f}",
+            f"{1 / row['bf10_r0.7071']:.2f}",
+        ]
+        for x, text in zip((0.6, 0.82, 1.0), columns, strict=True):
+            ax_text.text(x, ypos, text, fontsize=8, va="center", ha="right")
+    for x, text in zip((0.6, 0.82, 1.0), ("d [95% CI]", "p FDR", "BF₀₁"), strict=True):
+        ax_text.text(
+            x, -0.9, text, fontsize=8, va="center", ha="right", color=INK_SECONDARY
+        )
+    for side in (ax_label, ax_text):
+        side.set_xlim(0, 1)
+        side.axis("off")
+    ax.set_xlim(-1.0, 1.3)
+    ax.set_ylim(y, -1.5)
+    ax.set_xticks([-1, -0.5, 0, 0.5, 1])
+    ax.spines[["left"]].set_visible(False)
+    ax.tick_params(axis="y", left=False, labelleft=False)
+    ax.set_xlabel("Cohen's d, users − non-users (95% CI)")
+    ax.set_facecolor("none")
+    fig.subplots_adjust(left=0.02, right=0.98, top=0.97, bottom=0.12)
+    return fig
