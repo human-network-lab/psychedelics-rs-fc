@@ -1,0 +1,34 @@
+% Two-column preprint (REVTeX, as in the Betzel lab preprints).
+% Build with `make`; sections live in sections/, figures in figures/.
+\documentclass[aps, pre, reprint, a4paper, superscriptaddress, nofootinbib,
+  amsmath, amssymb]{revtex4-2}
+\usepackage{preprint}
+
+\begin{document}
+
+\title{Title of the preprint}
+
+\author{First Author}
+\email{first.author@example.org}
+\affiliation{Department, University, City, Country}
+\author{Second Author}
+\affiliation{Department, University, City, Country}
+\affiliation{Second department, University, City, Country}
+
+\date{\today}
+
+\begin{abstract}
+One paragraph, about 150--250 words.
+\end{abstract}
+
+\maketitle
+
+\input{sections/introduction}
+\input{sections/results}
+\input{sections/discussion}
+\input{sections/methods}
+\input{sections/statements}
+
+\bibliography{references}
+
+\end{document}

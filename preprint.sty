@@ -1,0 +1,27 @@
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{preprint}[2026/10/31 Settings for two-column REVTeX preprints]
+
+\RequirePackage[T1]{fontenc}
+\RequirePackage{lmodern}
+\RequirePackage{microtype}
+\RequirePackage{graphicx}
+\RequirePackage{booktabs}
+\RequirePackage{xcolor}
+
+% Link colour: the blue of the figure palette.
+\definecolor{linkblue}{HTML}{184F95}
+\RequirePackage{hyperref}
+\hypersetup{colorlinks, linkcolor=linkblue, citecolor=linkblue,
+  urlcolor=linkblue, pdfborder={0 0 0}}
+\RequirePackage[capitalise, nameinlink]{cleveref}
+
+% DOIs as ordinary coloured links (REVTeX draws its own boxed link otherwise).
+\AtBeginDocument{\renewcommand*{\doi}[1]{\href{https://doi.org/#1}{doi:{\urlstyle{same}\nolinkurl{#1}}}}}
+
+\graphicspath{{figures/}}
+\bibliographystyle{unsrtnat}
+
+% Supplementary material: figures and tables numbered S1, S2, ...
+\newcommand{\beginsupplement}{%
+  \setcounter{figure}{0}\renewcommand{\thefigure}{S\arabic{figure}}%
+  \setcounter{table}{0}\renewcommand{\thetable}{S\arabic{table}}}
