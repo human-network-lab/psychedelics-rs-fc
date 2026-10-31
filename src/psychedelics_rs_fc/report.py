@@ -260,7 +260,7 @@ def group_boxplot(
         )
         ax.text(
             0.5,
-            y - 0.035 * span,
+            y - 0.06 * span,
             stars,
             ha="center",
             va="bottom",
