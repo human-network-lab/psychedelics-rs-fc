@@ -5,7 +5,9 @@ from psychedelics_rs_fc.config import CONFIG_ENV_VAR, load_config
 
 def test_load_config_reads_yaml(tmp_path):
     config_path = tmp_path / "config.yaml"
-    config_path.write_text("project:\n  name: test-project\npaths:\n  fmriprep: /data/fmriprep\n")
+    config_path.write_text(
+        "project:\n  name: test-project\npaths:\n  fmriprep: /data/fmriprep\n"
+    )
 
     config = load_config(config_path)
 
@@ -18,7 +20,9 @@ def test_load_config_missing_file_raises(tmp_path):
         load_config(tmp_path / "does_not_exist.yaml")
 
 
-def test_load_config_uses_environment_variable_when_no_path_given(tmp_path, monkeypatch):
+def test_load_config_uses_environment_variable_when_no_path_given(
+    tmp_path, monkeypatch
+):
     config_path = tmp_path / "config_fd03.yaml"
     config_path.write_text(
         "preprocessing:\n  fd_threshold: 0.3\npaths:\n  outputs: outputs_fd03/\n"
@@ -31,7 +35,9 @@ def test_load_config_uses_environment_variable_when_no_path_given(tmp_path, monk
     assert config["paths"]["outputs"] == "outputs_fd03/"
 
 
-def test_load_config_explicit_path_wins_over_environment_variable(tmp_path, monkeypatch):
+def test_load_config_explicit_path_wins_over_environment_variable(
+    tmp_path, monkeypatch
+):
     env_path = tmp_path / "env.yaml"
     env_path.write_text("project:\n  name: from-env\n")
     arg_path = tmp_path / "arg.yaml"

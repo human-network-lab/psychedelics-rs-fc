@@ -91,7 +91,7 @@ analysis, 0.037–0.042 at N=67 and 0.054–0.058 in the two N=62 variants.
 `config/config.template.yaml` holds the primary values (`fd_threshold: 0.3`,
 `subjects.exclude: []`). The > 30 % rule is applied by script 11 (no cleaned
 BOLD) and, since 2026-10-30, at the cohort level by
-`participants.build_analysis_cohort` and scripts 21–22 (column `excluded`
+`participants.build_analysis_cohort` and scripts 31–32 (column `excluded`
 of `motion_summary.tsv`).
 
 Sensitivity variants are copies of the config with their own
@@ -99,15 +99,15 @@ Sensitivity variants are copies of the config with their own
 selected with `PSYCHEDELICS_RS_FC_CONFIG` (local names: `config_n67.yaml`,
 `config_fd05.yaml`, `config_fd03.yaml`). Denoising, timeseries and FC
 depend only on the FD threshold, so a variant that shares the threshold
-with another links those folders and recomputes only scripts 20–22 and
+with another links those folders and recomputes only scripts 30–32 and
 40–43:
 
 ```bash
 export PSYCHEDELICS_RS_FC_CONFIG=config/config_n67.yaml
-python scripts/qc/20_motion_summary.py
-python scripts/qc/21_qcfc_correlation.py
-python scripts/qc/22_motion_match_groups.py
-python scripts/confirmatory/40_h1_within_dmn.py   # then 41, 42, 43
+python scripts/30_qc/30_motion_summary.py
+python scripts/30_qc/31_qcfc_correlation.py
+python scripts/30_qc/32_motion_match_groups.py
+python scripts/40_confirmatory/40_h1_within_dmn.py   # then 41, 42, 43
 ```
 
 Folder history: until 2026-10-30 `outputs/` held the FD 0.5 / N=62

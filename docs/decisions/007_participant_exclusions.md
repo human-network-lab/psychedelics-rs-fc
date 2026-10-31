@@ -4,7 +4,7 @@
 
 `sub-54` and `sub-64` are excluded from the analysis sample. Neither has
 fMRIPrep derivatives, and neither appears in `config/participants.tsv`
-(both are dropped automatically by `scripts/setup/01_make_participants_tsv.py`
+(both are dropped automatically by `scripts/00_setup/01_make_participants_tsv.py`
 when cleaning the raw scheduling sheet).
 
 ## Source

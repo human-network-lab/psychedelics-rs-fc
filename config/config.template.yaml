@@ -7,61 +7,64 @@
 #   FD 0.5, subjects.exclude: []                       -> N=67 (first pass; QC-FC criterion)
 #   FD 0.5, subjects.exclude: decision 009 list below  -> N=62
 #   FD 0.3, subjects.exclude: decision 009 list below  -> N=62
+#
+# [doc] marks keys the code does not read: they record the preregistered
+# value next to the settings that implement it (on a section: the whole section).
 
-project:
+project:                       # [doc]
   name: psychedelics-rs-fc
   version: "0.1.0"
 
 paths:
   fmriprep:     /path/to/fmriprep/derivatives   # fill in your local path
-  atlases:      /path/to/atlases                 # Schaefer, HO, Saranathan
+  atlases:      /path/to/atlases                 # [doc] Schaefer, HO, Saranathan
   outputs:      outputs/                         # relative to repo root
-  figures:      reports/figures/
+  figures:      reports/figures/                 # [doc]
 
 subjects:
   file:         config/participants.tsv
-  source_xlsx:  /path/to/Participants_info.xlsx  # raw scheduling sheet; see scripts/setup/01_make_participants_tsv.py
+  source_xlsx:  /path/to/Participants_info.xlsx  # raw scheduling sheet; see scripts/00_setup/01_make_participants_tsv.py
   exclude: []   # primary: none beyond the >30% rule (docs/decisions/011)
                 # sensitivity (docs/decisions/009): [sub-06, sub-21, sub-27, sub-45, sub-57]
 
 preprocessing:
-  fmriprep_version: "24.0.1"
+  fmriprep_version: "24.0.1"   # [doc]
   tr_seconds: 1.2
-  n_motion_params: 24          # 6 rigid-body + derivatives + quadratic
+  n_motion_params: 24          # [doc] 6 rigid-body + derivatives + quadratic
   n_acompcor_wm: 5
   n_acompcor_csf: 5
-  bandpass_low: 0.008          # Hz
+  bandpass_low: 0.008          # [doc] Hz
   bandpass_high: 0.1           # Hz
   fd_threshold: 0.3            # mm — primary; 0.5 in the first pass, tightened per §4.1 (decisions 003, 011)
-  fd_threshold_strict: 0.3     # mm — tightened threshold of §4.1 (not read; equals fd_threshold)
+  fd_threshold_strict: 0.3     # [doc] mm — tightened threshold of §4.1
   fd_threshold_peak: 5.0       # mm — post-hoc flag (reported); exclusion only in the decision 009 sensitivity run
   fd_threshold_mean_max: 0.2   # mm — post-hoc flag (reported); exclusion only in the decision 009 sensitivity run
-  scrub_before: 0              # volumes flagged before a spike (not read; rule in confounds.build_spike_regressors)
-  scrub_after: 1               # volumes flagged after a spike (§4.1: "and the subsequent volume")
+  scrub_before: 0              # [doc] volumes flagged before a spike (rule in confounds.build_spike_regressors)
+  scrub_after: 1               # [doc] volumes flagged after a spike (§4.1: "and the subsequent volume")
   max_censored_fraction: 0.30  # exclude participant if > 30% censored
-  apply_gsr: false             # see docs/decisions/001
+  apply_gsr: false             # [doc] see docs/decisions/001
 
 parcellation:
-  primary_atlas: schaefer200-17networks
+  primary_atlas: schaefer200-17networks  # [doc]
   n_parcels_primary: 200
-  robustness_atlases:
+  robustness_atlases:                    # [doc]
     - schaefer400-17networks
     - power264
 
-seeds:
+seeds:                         # [doc]
   atlas_subcortical: harvard-oxford
   ho_probability_threshold: 50
   thalamic_nuclei_atlas: saranathan2021  # Zenodo: 10.5281/zenodo.5499504
 
 statistics:
   alpha: 0.05
-  correction: fdr_bh
+  correction: fdr_bh                     # [doc]
   n_permutations: 10000
   random_seed: 42
   bf_prior_r: [0.3, 0.5, 0.7071, 1.0]   # JZS r values (sqrt(2)/2 ≈ 0.7071)
   sesoi_d: 0.5                            # TOST equivalence bound
 
-naming:
+naming:                        # [doc]
   groups: [users, nonusers]
   tasks: [rest]
   atlases: [schaefer200-17networks, schaefer200-7networks, schaefer400-17networks, power264]

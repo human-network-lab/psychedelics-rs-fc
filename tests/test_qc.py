@@ -35,7 +35,9 @@ def test_max_framewise_displacement_ignores_leading_nan():
     assert max_framewise_displacement(fd) == pytest.approx(5.2)
 
 
-def _make_fc_matrices(fd_values, target_edge=(0, 1), target_corr_strength=3.0, n_parcels=4, seed=0):
+def _make_fc_matrices(
+    fd_values, target_edge=(0, 1), target_corr_strength=3.0, n_parcels=4, seed=0
+):
     """Fake FC matrices: one edge built to correlate strongly with fd_values,
     all other edges independent noise (uncorrelated with FD)."""
     rng = np.random.default_rng(seed)
@@ -48,7 +50,9 @@ def _make_fc_matrices(fd_values, target_edge=(0, 1), target_corr_strength=3.0, n
     target_idx = next(k for k, (i, j) in enumerate(zip(*iu)) if (i, j) == target_edge)
 
     edge_values = rng.standard_normal((n_subjects, n_edges))
-    edge_values[:, target_idx] = fd_values * target_corr_strength + rng.standard_normal(n_subjects) * 0.05
+    edge_values[:, target_idx] = (
+        fd_values * target_corr_strength + rng.standard_normal(n_subjects) * 0.05
+    )
 
     fc_matrices = {}
     for s, sub in enumerate(subjects):
@@ -94,7 +98,9 @@ def test_qcfc_significant_fraction_flags_strong_signal():
     n_subjects = 25
     fd_values = rng.standard_normal(n_subjects)
 
-    fc_matrices, subjects = _make_fc_matrices(fd_values, target_edge=(0, 1), n_parcels=4, seed=3)
+    fc_matrices, subjects = _make_fc_matrices(
+        fd_values, target_edge=(0, 1), n_parcels=4, seed=3
+    )
     mean_fd = pd.Series(fd_values, index=subjects)
 
     edge_01_values = np.array([fc_matrices[sub].loc["p0", "p1"] for sub in subjects])
@@ -190,7 +196,9 @@ def test_motion_match_groups_converges_to_nonsignificant():
     subs_low = [f"sub-l{i:02d}" for i in range(n)]
 
     fd_high = rng.normal(0.15, 0.03, n)
-    fd_high[:3] += 0.3  # inject a few high-motion outliers to force initial significance
+    fd_high[:3] += (
+        0.3  # inject a few high-motion outliers to force initial significance
+    )
     fd_low = rng.normal(0.10, 0.03, n)
 
     mean_fd = pd.Series(np.concatenate([fd_high, fd_low]), index=subs_high + subs_low)
@@ -228,7 +236,9 @@ def test_motion_match_groups_no_drop_if_already_matched():
 
 def _small_fc(scale=1.0):
     labels = ["a", "b", "c"]
-    values = np.array([[np.nan, 0.2, 0.4], [0.2, np.nan, 0.6], [0.4, 0.6, np.nan]]) * scale
+    values = (
+        np.array([[np.nan, 0.2, 0.4], [0.2, np.nan, 0.6], [0.4, 0.6, np.nan]]) * scale
+    )
     return pd.DataFrame(values, index=labels, columns=labels)
 
 

@@ -170,7 +170,9 @@ def test_jzs_bayes_factors_matches_pingouin_ttest():
     result = jzs_bayes_factors(users, nonusers, [0.7071])
     reference = pg.ttest(users, nonusers, correction=False)
 
-    assert result["bf10_r0.7071"] == pytest.approx(float(reference["BF10"].iloc[0]), rel=1e-3)
+    assert result["bf10_r0.7071"] == pytest.approx(
+        float(reference["BF10"].iloc[0]), rel=1e-3
+    )
 
 
 def test_tost_equivalence_small_difference_large_n_is_equivalent():
@@ -190,7 +192,9 @@ def test_tost_equivalence_large_difference_is_not_equivalent():
 def test_compare_groups_returns_full_report():
     data = _make_sample(group_shift=0.5)
 
-    result = compare_groups(data, "fc", COVARIATES, PRIORS, n_permutations=200, random_seed=42)
+    result = compare_groups(
+        data, "fc", COVARIATES, PRIORS, n_permutations=200, random_seed=42
+    )
 
     expected_keys = {
         "outcome", "alternative", "n_users", "n_nonusers", "mean_users", "mean_nonusers",
@@ -233,7 +237,9 @@ def test_t_based_bf_uses_student_t():
 
     bf = jzs_bayes_factors(users, nonusers, [0.7071])["bf10_r0.7071"]
 
-    assert bf == pytest.approx(float(pg.bayesfactor_ttest(t_student, 30, 32, r=0.7071)), rel=1e-6)
+    assert bf == pytest.approx(
+        float(pg.bayesfactor_ttest(t_student, 30, 32, r=0.7071)), rel=1e-6
+    )
 
 
 def test_compare_family_adds_fdr_columns_and_respects_alternatives():
@@ -265,7 +271,9 @@ def test_two_sided_bf_matches_pingouin_across_priors(r, shift):
 
     bf = jzs_bayes_factors(users, nonusers, [r])[f"bf10_r{r:g}"]
 
-    assert bf == pytest.approx(float(pg.bayesfactor_ttest(t_value, 30, 32, r=r)), rel=1e-4)
+    assert bf == pytest.approx(
+        float(pg.bayesfactor_ttest(t_value, 30, 32, r=r)), rel=1e-4
+    )
 
 
 def test_directional_bf_favours_predicted_direction():

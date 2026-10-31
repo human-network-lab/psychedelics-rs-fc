@@ -3,7 +3,7 @@
 ## config/participants.tsv
 
 Not committed with real data (never commit participant-identifying information).
-One row per subject. Required for 22_motion_match_groups.py and the ANCOVA
+One row per subject. Required for 32_motion_match_groups.py and the ANCOVA
 covariates in the confirmatory hypothesis tests (§3 of the preregistration
 amendment: "ANCOVA with covariates (age, sex, mean FD)").
 
@@ -18,7 +18,7 @@ Source: `subjects.source_xlsx` (`Participants_info.xlsx`, the original study's
 scheduling spreadsheet — not committed, lives alongside the fMRIPrep
 derivatives). Not a clean table: one row per time slot including empty slots,
 no-shows, and summary/aggregate rows. Cleaned into `config/participants.tsv`
-by `scripts/setup/01_make_participants_tsv.py`, via
+by `scripts/00_setup/01_make_participants_tsv.py`, via
 `src/psychedelics_rs_fc/participants.py:clean_participants`. Re-run that
 script any time `source_xlsx` changes — don't hand-edit `participants.tsv`.
 

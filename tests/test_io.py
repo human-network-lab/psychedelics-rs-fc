@@ -1,4 +1,4 @@
-from psychedelics_rs_fc.io import make_filename
+from psychedelics_rs_fc.io import find_subjects, make_filename
 
 
 def test_confound_regressors_filename():
@@ -52,8 +52,24 @@ def test_group_level_filename():
 
 
 def test_accepts_sub_prefix():
-    assert make_filename(sub="sub-01", suffix="timeseries") == "sub-001_task-rest_timeseries.tsv"
+    assert (
+        make_filename(sub="sub-01", suffix="timeseries")
+        == "sub-001_task-rest_timeseries.tsv"
+    )
 
 
 def test_accepts_int_subject_id():
-    assert make_filename(sub=1, suffix="timeseries") == "sub-001_task-rest_timeseries.tsv"
+    assert (
+        make_filename(sub=1, suffix="timeseries") == "sub-001_task-rest_timeseries.tsv"
+    )
+
+
+def test_find_subjects_lists_sorted_subject_folders(tmp_path):
+    for name in ["sub-02", "sub-01", "logs"]:
+        (tmp_path / name).mkdir()
+    (tmp_path / "sub-03.html").write_text("")
+    assert [p.name for p in find_subjects(tmp_path)] == ["sub-01", "sub-02"]
+
+
+def test_find_subjects_single_subject(tmp_path):
+    assert find_subjects(tmp_path, "sub-07") == [tmp_path / "sub-07"]

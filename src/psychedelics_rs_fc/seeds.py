@@ -86,7 +86,9 @@ def cortical_seed_parcels(
     seeds = {}
     for seed, pairs in definitions.items():
         parcels = [
-            label for label in labels if (parse_network(label), parse_region(label)) in set(pairs)
+            label
+            for label in labels
+            if (parse_network(label), parse_region(label)) in set(pairs)
         ]
         if not parcels:
             raise ValueError(f"seed {seed!r} matches no parcel for {pairs}")
@@ -136,11 +138,15 @@ def merge_atlas_labels(
     return nib.Nifti1Image(merged, atlas_img.affine)
 
 
-def load_harvard_oxford_regions(atlas_name: str, regions: dict[str, list[str]]) -> nib.Nifti1Image:
+def load_harvard_oxford_regions(
+    atlas_name: str, regions: dict[str, list[str]]
+) -> nib.Nifti1Image:
     """Fetch a Harvard-Oxford atlas (cached by nilearn) and merge it into ``regions``."""
     fetched = fetch_atlas_harvard_oxford(atlas_name)
     atlas_img = (
-        fetched.maps if isinstance(fetched.maps, nib.Nifti1Image) else nib.load(fetched.maps)
+        fetched.maps
+        if isinstance(fetched.maps, nib.Nifti1Image)
+        else nib.load(fetched.maps)
     )
     return merge_atlas_labels(atlas_img, list(fetched.labels), regions)
 
@@ -159,7 +165,11 @@ def resample_labels_to_grid(
     with ``resampling_target="data"``.
     """
     resampled = image.resample_to_img(
-        label_img, reference_img, interpolation="nearest", force_resample=True, copy_header=True
+        label_img,
+        reference_img,
+        interpolation="nearest",
+        force_resample=True,
+        copy_header=True,
     )
     return np.asarray(resampled.dataobj).astype(int)
 
@@ -217,7 +227,9 @@ def region_mean_timeseries(
         If the label array does not match the BOLD grid.
     """
     if label_data.shape != bold_data.shape[:3]:
-        raise ValueError(f"labels {label_data.shape} do not match BOLD {bold_data.shape[:3]}")
+        raise ValueError(
+            f"labels {label_data.shape} do not match BOLD {bold_data.shape[:3]}"
+        )
     columns = {}
     for value, name in enumerate(names, start=1):
         mask = label_data == value
@@ -253,7 +265,7 @@ def mean_seed_fc(seed_fc: pd.DataFrame, targets: list[str], target_set: str) -> 
     Parameters
     ----------
     seed_fc : pd.DataFrame
-        A seedfc table from 32_seed_timeseries.py (index = target, columns
+        A seedfc table from 22_seed_timeseries.py (index = target, columns
         ``target_set`` and ``z``).
     targets : list of str
         Targets to average over (e.g. SMN_B parcel labels, or H3 target names).
@@ -338,7 +350,9 @@ def points_to_parcels(points_mm: np.ndarray, atlas: Atlas) -> list[str | None]:
     """
     img = nib.load(atlas.maps)
     data = np.asarray(img.dataobj).astype(int)
-    ijk = np.rint(nib.affines.apply_affine(np.linalg.inv(img.affine), points_mm)).astype(int)
+    ijk = np.rint(
+        nib.affines.apply_affine(np.linalg.inv(img.affine), points_mm)
+    ).astype(int)
     parcels: list[str | None] = []
     for i, j, k in ijk:
         inside = all(0 <= c < n for c, n in zip((i, j, k), data.shape, strict=True))
@@ -347,7 +361,9 @@ def points_to_parcels(points_mm: np.ndarray, atlas: Atlas) -> list[str | None]:
     return parcels
 
 
-def seed_to_voxel_fc(bold_data: np.ndarray, mask: np.ndarray, seed: np.ndarray) -> np.ndarray:
+def seed_to_voxel_fc(
+    bold_data: np.ndarray, mask: np.ndarray, seed: np.ndarray
+) -> np.ndarray:
     """Fisher-z correlation of a seed timeseries with every voxel inside ``mask``.
 
     Parameters

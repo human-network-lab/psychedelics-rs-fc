@@ -36,7 +36,10 @@ def plot_denoising_diagnostics(
     ax_fd = axes[0]
     ax_fd.plot(time, fd, color="black", linewidth=0.8)
     ax_fd.axhline(
-        fd_threshold, color="red", linestyle="--", linewidth=0.8,
+        fd_threshold,
+        color="red",
+        linestyle="--",
+        linewidth=0.8,
         label=f"FD > {fd_threshold} mm",
     )
     for t in time[fd > fd_threshold]:
@@ -48,12 +51,18 @@ def plot_denoising_diagnostics(
         ax_fd.set_title(title)
 
     plot_carpet(
-        str(raw_bold_path), mask_img=str(mask_path), t_r=t_r,
-        axes=axes[1], title="raw preprocessed",
+        str(raw_bold_path),
+        mask_img=str(mask_path),
+        t_r=t_r,
+        axes=axes[1],
+        title="raw preprocessed",
     )
     plot_carpet(
-        str(cleaned_bold_path), mask_img=str(mask_path), t_r=t_r,
-        axes=axes[2], title="cleaned (confound-regressed + bandpass)",
+        str(cleaned_bold_path),
+        mask_img=str(mask_path),
+        t_r=t_r,
+        axes=axes[2],
+        title="cleaned (confound-regressed + bandpass)",
     )
 
     fig.tight_layout()
@@ -88,10 +97,14 @@ def plot_qcfc_diagnostics(
     ax_hist.axvline(0, color="red", linestyle="--", linewidth=1)
     ax_hist.set_xlabel("QC-FC correlation (Spearman r)")
     ax_hist.set_ylabel("number of edges")
-    ax_hist.set_title(f"QC-FC distribution\n{frac_significant:.1%} of edges significant (alpha={alpha})")
+    ax_hist.set_title(
+        f"QC-FC distribution\n{frac_significant:.1%} of edges significant (alpha={alpha})"
+    )
 
     ax_scatter = axes[1]
-    hb = ax_scatter.hexbin(distance_edges, qcfc_edges, gridsize=40, cmap="viridis", mincnt=1)
+    hb = ax_scatter.hexbin(
+        distance_edges, qcfc_edges, gridsize=40, cmap="viridis", mincnt=1
+    )
     coeffs = np.polyfit(distance_edges, qcfc_edges, 1)
     trend_x = np.array([distance_edges.min(), distance_edges.max()])
     ax_scatter.plot(trend_x, coeffs[0] * trend_x + coeffs[1], color="red", linewidth=2)
@@ -132,7 +145,9 @@ def plot_motion_match_diagnostics(
     for i, label in enumerate(labels):
         values = mean_fd[groups == label]
         jitter = rng.uniform(-0.08, 0.08, size=len(values))
-        ax_strip.scatter(np.full(len(values), i) + jitter, values, alpha=0.6, s=25, label=label)
+        ax_strip.scatter(
+            np.full(len(values), i) + jitter, values, alpha=0.6, s=25, label=label
+        )
         ax_strip.hlines(values.mean(), i - 0.15, i + 0.15, color="black", linewidth=2)
     ax_strip.set_xticks(range(len(labels)))
     ax_strip.set_xticklabels(labels)
@@ -145,7 +160,9 @@ def plot_motion_match_diagnostics(
 
     ax_traj = axes[1]
     ax_traj.plot(log["iteration"], log["p"], marker="o", color="black")
-    ax_traj.axhline(alpha, color="red", linestyle="--", linewidth=1, label=f"alpha={alpha}")
+    ax_traj.axhline(
+        alpha, color="red", linestyle="--", linewidth=1, label=f"alpha={alpha}"
+    )
     n_dropped = int(log["dropped_sub"].notna().sum())
     ax_traj.set_xlabel("matching iteration")
     ax_traj.set_ylabel("p-value")

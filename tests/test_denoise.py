@@ -10,8 +10,12 @@ N_SCANS = 50
 
 @pytest.fixture
 def fake_bold(tmp_path):
-    path = tmp_path / "sub-01_task-rest_space-MNI152NLin2009cAsym_desc-preproc_bold.nii.gz"
-    img = nib.Nifti1Image(np.random.rand(4, 4, 4, N_SCANS).astype("float32"), affine=np.eye(4))
+    path = (
+        tmp_path / "sub-01_task-rest_space-MNI152NLin2009cAsym_desc-preproc_bold.nii.gz"
+    )
+    img = nib.Nifti1Image(
+        np.random.rand(4, 4, 4, N_SCANS).astype("float32"), affine=np.eye(4)
+    )
     nib.save(img, path)
     return path
 

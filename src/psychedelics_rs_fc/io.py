@@ -1,10 +1,39 @@
-"""Filename construction following the BIDS-inspired convention in docs/naming.md.
+"""Filenames: fMRIPrep inputs and derivatives (docs/naming.md).
 
 Always use make_filename to build output paths — never construct filenames
 with f-strings in scripts (see docs/naming.md).
 """
 
 from __future__ import annotations
+
+from pathlib import Path
+
+# fMRIPrep 24.0.1 resting-state files, after the subject prefix ("sub-01_").
+BOLD_SUFFIX = "task-rest_space-MNI152NLin2009cAsym_desc-preproc_bold.nii.gz"
+MASK_SUFFIX = "task-rest_space-MNI152NLin2009cAsym_desc-brain_mask.nii.gz"
+RAW_CONFOUNDS_SUFFIX = "task-rest_desc-confounds_timeseries.tsv"
+
+
+def find_subjects(fmriprep_dir: Path, subject: str | None = None) -> list[Path]:
+    """List subject folders in an fMRIPrep derivatives directory.
+
+    Parameters
+    ----------
+    fmriprep_dir : Path
+        fMRIPrep output folder (``paths.fmriprep`` in config.yaml).
+    subject : str or None, optional
+        One subject (e.g. ``"sub-01"``); None lists every ``sub-*`` folder.
+
+    Returns
+    -------
+    list of Path
+        Subject folders, sorted by name.
+    """
+    if subject:
+        return [fmriprep_dir / subject]
+    return sorted(
+        p for p in fmriprep_dir.iterdir() if p.is_dir() and p.name.startswith("sub-")
+    )
 
 
 def make_filename(
@@ -30,8 +59,7 @@ def make_filename(
     """
     if sub is not None:
         sub_str = str(sub)
-        if sub_str.startswith("sub-"):
-            sub_str = sub_str[len("sub-") :]
+        sub_str = sub_str.removeprefix("sub-")
         entities = [f"sub-{int(sub_str):03d}"]
     else:
         entities = ["group"]

@@ -49,7 +49,9 @@ def test_cortical_seed_parcels_rejects_empty_seed():
 
 
 def test_bilateral():
-    assert bilateral({"caudate": "Caudate"}) == {"caudate": ["Left Caudate", "Right Caudate"]}
+    assert bilateral({"caudate": "Caudate"}) == {
+        "caudate": ["Left Caudate", "Right Caudate"]
+    }
 
 
 def _atlas():
@@ -58,7 +60,13 @@ def _atlas():
     data[1] = 2  # Right Caudate
     data[2] = 3  # Left Putamen
     data[3, :2] = 4  # Right Putamen
-    labels = ["Background", "Left Caudate", "Right Caudate", "Left Putamen", "Right Putamen"]
+    labels = [
+        "Background",
+        "Left Caudate",
+        "Right Caudate",
+        "Left Putamen",
+        "Right Putamen",
+    ]
     return nib.Nifti1Image(data, np.eye(4)), labels
 
 
@@ -91,7 +99,9 @@ def test_merge_atlas_labels_rejects_label_in_two_regions():
 
 def test_resample_labels_to_grid_keeps_integer_labels_on_coarser_grid():
     img, _ = _atlas()
-    reference = nib.Nifti1Image(np.zeros((2, 2, 2), dtype=np.float32), np.diag([2, 2, 2, 1]))
+    reference = nib.Nifti1Image(
+        np.zeros((2, 2, 2), dtype=np.float32), np.diag([2, 2, 2, 1])
+    )
 
     resampled = resample_labels_to_grid(img, reference)
 
@@ -123,8 +133,12 @@ def test_region_mean_timeseries_matches_nilearn_masker():
     bold = rng.normal(size=(4, 4, 4, 20)).astype(np.float32)
     bold_img = nib.Nifti1Image(bold, np.eye(4))
 
-    ours = region_mean_timeseries(bold, np.asarray(label_img.dataobj), ["caudate", "putamen"])
-    nilearn = NiftiLabelsMasker(labels_img=label_img, standardize=None).fit_transform(bold_img)
+    ours = region_mean_timeseries(
+        bold, np.asarray(label_img.dataobj), ["caudate", "putamen"]
+    )
+    nilearn = NiftiLabelsMasker(labels_img=label_img, standardize=None).fit_transform(
+        bold_img
+    )
 
     np.testing.assert_allclose(ours.to_numpy(), nilearn, rtol=1e-5)
 
@@ -141,19 +155,27 @@ def test_region_mean_timeseries_omits_empty_region():
 
 def test_region_mean_timeseries_rejects_grid_mismatch():
     with pytest.raises(ValueError, match="do not match"):
-        region_mean_timeseries(np.zeros((2, 2, 2, 5)), np.zeros((3, 2, 2), dtype=int), ["a"])
+        region_mean_timeseries(
+            np.zeros((2, 2, 2, 5)), np.zeros((3, 2, 2), dtype=int), ["a"]
+        )
 
 
 def test_mean_parcel_signal():
-    timeseries = pd.DataFrame({"a": [1.0, 2.0, 3.0], "b": [3.0, 4.0, 5.0], "c": [9.0, 9.0, 9.0]})
+    timeseries = pd.DataFrame(
+        {"a": [1.0, 2.0, 3.0], "b": [3.0, 4.0, 5.0], "c": [9.0, 9.0, 9.0]}
+    )
 
-    np.testing.assert_allclose(mean_parcel_signal(timeseries, ["a", "b"]), [2.0, 3.0, 4.0])
+    np.testing.assert_allclose(
+        mean_parcel_signal(timeseries, ["a", "b"]), [2.0, 3.0, 4.0]
+    )
 
 
 def test_seed_to_targets_fc_fisher_z():
     rng = np.random.default_rng(1)
     seed = pd.Series(rng.normal(size=100))
-    targets = pd.DataFrame({"t1": seed + rng.normal(size=100), "t2": rng.normal(size=100)})
+    targets = pd.DataFrame(
+        {"t1": seed + rng.normal(size=100), "t2": rng.normal(size=100)}
+    )
 
     z = seed_to_targets_fc(seed, targets)
 
@@ -203,7 +225,9 @@ def test_sphere_labels_on_grid_radius_and_nearest_centre_wins():
 
 
 def test_sphere_labels_on_grid_rejects_empty_sphere():
-    reference = nib.Nifti1Image(np.zeros((3, 3, 3), dtype=np.float32), np.diag([3, 3, 3, 1]))
+    reference = nib.Nifti1Image(
+        np.zeros((3, 3, 3), dtype=np.float32), np.diag([3, 3, 3, 1])
+    )
 
     with pytest.raises(ValueError, match="contains no voxel"):
         sphere_labels_on_grid(np.array([[1.5, 1.5, 1.5]]), 1.0, reference)
@@ -217,7 +241,9 @@ def test_points_to_parcels(tmp_path):
     nib.save(nib.Nifti1Image(data, np.eye(4)), path)
     atlas = Atlas(name="toy", maps=str(path), labels=["Background", "first", "second"])
 
-    parcels = points_to_parcels(np.array([[0, 1, 1], [1.2, 2, 2], [3, 0, 0], [9, 9, 9]]), atlas)
+    parcels = points_to_parcels(
+        np.array([[0, 1, 1], [1.2, 2, 2], [3, 0, 0], [9, 9, 9]]), atlas
+    )
 
     assert parcels == ["first", "second", None, None]
 
@@ -238,4 +264,6 @@ def test_seed_to_voxel_fc_matches_numpy_corrcoef():
 
 def test_seed_to_voxel_fc_rejects_wrong_seed_length():
     with pytest.raises(ValueError, match="volumes"):
-        seed_to_voxel_fc(np.zeros((2, 2, 2, 10)), np.ones((2, 2, 2), dtype=bool), np.zeros(9))
+        seed_to_voxel_fc(
+            np.zeros((2, 2, 2, 10)), np.ones((2, 2, 2), dtype=bool), np.zeros(9)
+        )

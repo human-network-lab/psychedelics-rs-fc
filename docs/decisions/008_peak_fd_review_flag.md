@@ -37,7 +37,7 @@ case-by-case review before deciding whether to exclude.
 ## Implementation
 
 - `src/psychedelics_rs_fc/qc.py:max_framewise_displacement`
-- `scripts/qc/20_motion_summary.py` — adds `max_fd` and `high_peak_motion`
+- `scripts/30_qc/30_motion_summary.py` — adds `max_fd` and `high_peak_motion`
   columns to `outputs/qc/motion_summary.tsv`; prints flagged subjects
 - **Flag only** — no automatic exclusion. If review leads to excluding a
   subject, that needs its own decision entry (numbered after this one) with

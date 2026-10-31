@@ -81,9 +81,16 @@ Example: `sub-007_task-rest_atlas-schaefer200-17networks_metric-pearson_fc.tsv`
 
 ### Seed timeseries
 
+One file per subject and atlas, one column per seed (`desc-seeds`) or per
+H3 target region (`desc-h3targets`):
+
 ```
-sub-[NNN]_task-rest_seed-[label]_timeseries.tsv
+sub-[NNN]_task-rest_atlas-[name]_desc-seeds_timeseries.tsv
+sub-[NNN]_task-rest_atlas-[name]_desc-h3targets_timeseries.tsv
 ```
+
+The voxel overlap between H3 seeds and targets (decision 010) is written
+once per atlas: `group_atlas-[name]_desc-h3overlap_voxels.tsv`.
 
 ### Seed-to-parcel FC
 
@@ -101,6 +108,10 @@ Examples:
 - `group_desc-h1a_stats.tsv`
 - `group_seed-caudate_desc-smnb_stats.tsv`
 
+Robustness atlases (§4.2) write the same filenames into
+`outputs/confirmatory/h{3,4}_*/robustness/[atlas]/`, so primary results are
+never overwritten.
+
 ### Figures
 
 ```
@@ -114,17 +125,18 @@ Example: `fig-01_within-dmn-fc-comparison.svg`
 
 ## Script naming
 
-Scripts in `scripts/` are numbered in execution order by subfolder:
+Scripts in `scripts/` are numbered in execution order; each stage folder
+carries the first number of its range:
 
-| Range | Subfolder | Stage |
+| Range | Folder | Stage |
 |---|---|---|
-| `00–09` | `setup/` | Data validation, subject lists |
-| `10–19` | `preprocessing/` | Confound regression, scrubbing |
-| `20–29` | `qc/` | Motion QC, QC-FC, group matching |
-| `30–39` | `fc/` | Parcellation, FC matrices, seed timeseries |
-| `40–49` | `confirmatory/` | H1–H4 (preregistered) |
-| `50–59` | `exploratory/` | E1–E6 |
-| `60–69` | `figures/` | Publication figures |
+| `00–09` | `00_setup/` | Participant table, optional fMRIPrep trimming |
+| `10–19` | `10_preprocessing/` | Confound regression, scrubbing, band-pass |
+| `20–29` | `20_fc/` | Parcel and seed timeseries, FC matrices |
+| `30–39` | `30_qc/` | Motion QC, QC-FC, group matching (30–34); optional plots (35–39) |
+| `40–49` | `40_confirmatory/` | H1–H4 (preregistered) |
+| `50–59` | `50_exploratory/` | E1–E6 |
+| `60–69` | `60_figures/` | Publication figures (when written) |
 
 Format: `##_verb_description.py`
 Examples: `10_confound_regression.py`, `40_h1_within_dmn.py`, `55_e6_thalamic_nuclei.py`

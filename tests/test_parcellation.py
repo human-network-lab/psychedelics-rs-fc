@@ -51,7 +51,9 @@ def fake_labeled_run(tmp_path):
     labels_path = tmp_path / "atlas.nii.gz"
     nib.save(labels_img, labels_path)
 
-    bold = nib.Nifti1Image(np.random.rand(4, 4, 4, N_SCANS).astype("float32"), affine=np.eye(4))
+    bold = nib.Nifti1Image(
+        np.random.rand(4, 4, 4, N_SCANS).astype("float32"), affine=np.eye(4)
+    )
     bold_path = tmp_path / "bold.nii.gz"
     nib.save(bold, bold_path)
 
@@ -60,7 +62,9 @@ def fake_labeled_run(tmp_path):
 
 def test_extract_parcel_timeseries_shape_and_columns(fake_labeled_run):
     bold_path, labels_path = fake_labeled_run
-    atlas = Atlas(name="fake3", maps=str(labels_path), labels=["Background", "p1", "p2", "p3"])
+    atlas = Atlas(
+        name="fake3", maps=str(labels_path), labels=["Background", "p1", "p2", "p3"]
+    )
 
     timeseries = extract_parcel_timeseries(bold_path, atlas)
 
@@ -70,7 +74,9 @@ def test_extract_parcel_timeseries_shape_and_columns(fake_labeled_run):
 
 def test_parcel_centroids_identity_affine(fake_labeled_run):
     _, labels_path = fake_labeled_run
-    atlas = Atlas(name="fake3", maps=str(labels_path), labels=["Background", "p1", "p2", "p3"])
+    atlas = Atlas(
+        name="fake3", maps=str(labels_path), labels=["Background", "p1", "p2", "p3"]
+    )
 
     centroids = parcel_centroids(atlas)
 

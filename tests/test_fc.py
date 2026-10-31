@@ -28,7 +28,9 @@ def test_compute_fc_matrix_matches_manual_fisher_z():
 
 def test_compute_fc_matrix_symmetric():
     rng = np.random.default_rng(1)
-    timeseries = pd.DataFrame({"a": rng.standard_normal(50), "b": rng.standard_normal(50)})
+    timeseries = pd.DataFrame(
+        {"a": rng.standard_normal(50), "b": rng.standard_normal(50)}
+    )
 
     fc = compute_fc_matrix(timeseries)
 

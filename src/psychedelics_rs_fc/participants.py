@@ -37,7 +37,7 @@ def build_analysis_cohort(
     Two exclusions are applied: the IDs in ``exclude`` (config
     ``subjects.exclude``) and subjects flagged ``excluded`` in the motion
     summary, i.e. more than 30 % flagged volumes (preregistered rule, §4.1;
-    set by scripts/preprocessing/11).
+    set by scripts/10_preprocessing/11_scrub_and_bandpass.py).
 
     Parameters
     ----------
@@ -76,5 +76,7 @@ def build_analysis_cohort(
         cohort = cohort[~flagged].drop(columns="excluded")
     missing_fd = cohort.loc[cohort["mean_fd"].isna(), "sub"].tolist()
     if missing_fd:
-        raise ValueError(f"no mean FD for: {missing_fd} (run scripts/qc/20 first)")
+        raise ValueError(
+            f"no mean FD for: {missing_fd} (run scripts/30_qc/30_motion_summary.py first)"
+        )
     return cohort.sort_values("sub").reset_index(drop=True)

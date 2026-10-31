@@ -95,7 +95,9 @@ def _fc():
 
 
 def test_within_network_fc_uses_each_pair_once():
-    assert within_network_fc(_fc(), ["p1", "p2", "p3"]) == pytest.approx((0.2 + 0.4 + 0.8) / 3)
+    assert within_network_fc(_fc(), ["p1", "p2", "p3"]) == pytest.approx(
+        (0.2 + 0.4 + 0.8) / 3
+    )
 
 
 def test_within_network_fc_needs_two_parcels():

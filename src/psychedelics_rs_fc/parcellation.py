@@ -21,7 +21,9 @@ class Atlas:
     labels: list[str]
 
 
-def load_schaefer_atlas(n_rois: int = 200, yeo_networks: int = 17, resolution_mm: int = 2) -> Atlas:
+def load_schaefer_atlas(
+    n_rois: int = 200, yeo_networks: int = 17, resolution_mm: int = 2
+) -> Atlas:
     """Load the Schaefer cortical parcellation (fetched/cached via nilearn).
 
     labels[0] is "Background" (label value 0 in the atlas image, not a parcel);
@@ -32,7 +34,8 @@ def load_schaefer_atlas(n_rois: int = 200, yeo_networks: int = 17, resolution_mm
         n_rois=n_rois, yeo_networks=yeo_networks, resolution_mm=resolution_mm
     )
     labels = [
-        label.decode() if isinstance(label, bytes) else label for label in fetched.labels
+        label.decode() if isinstance(label, bytes) else label
+        for label in fetched.labels
     ]
     name = f"schaefer{n_rois}-{yeo_networks}networks"
     return Atlas(name=name, maps=fetched.maps, labels=labels)
