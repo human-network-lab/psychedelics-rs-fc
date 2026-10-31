@@ -124,11 +124,16 @@ def sulcal_shading(mesh: str = MESH) -> np.ndarray:
     return 0.10 + 0.40 * (depth - depth.min()) / (depth.max() - depth.min())
 
 
-def render_tight(draw, size: float = 3.0, dpi: int = 400) -> np.ndarray:
+def render_tight(draw, size: float = 4.0, dpi: int = 400) -> np.ndarray:
     """Render ``draw(fig)`` off-screen and crop the image to its non-white content.
 
     Returns an RGBA array; used so every brain image in a figure can be placed
     with exactly the same spacing, whatever margins the plotting function leaves.
+
+    Raises
+    ------
+    ValueError
+        If the content touches the canvas edge, i.e. the drawing was clipped.
     """
     fig = plt.figure(figsize=(size, size), dpi=dpi)
     draw(fig)
@@ -140,6 +145,9 @@ def render_tight(draw, size: float = 3.0, dpi: int = 400) -> np.ndarray:
         np.flatnonzero(content.any(axis=1)),
         np.flatnonzero(content.any(axis=0)),
     )
+    last_row, last_col = content.shape[0] - 1, content.shape[1] - 1
+    if rows[0] == 0 or cols[0] == 0 or rows[-1] == last_row or cols[-1] == last_col:
+        raise ValueError("drawing touches the canvas edge (clipped)")
     return rgba[rows[0] : rows[-1] + 1, cols[0] : cols[-1] + 1]
 
 
@@ -165,7 +173,7 @@ def surface_images(
 
     def draw_view(view: str):
         def draw(fig):
-            ax = fig.add_subplot(projection="3d")
+            ax = fig.add_axes([0.05, 0.05, 0.9, 0.9], projection="3d")
             plotting.plot_surf_roi(
                 fsaverage[surface_name],
                 roi_map=roi_map,
@@ -189,6 +197,7 @@ def surface_images(
                     axes=ax,
                     figure=fig,
                 )
+            ax.set_box_aspect(None, zoom=1.2)  # large, with a margin to the canvas
 
         return draw
 
@@ -196,13 +205,20 @@ def surface_images(
 
 
 def slice_image(
-    regions: dict[str, nib.Nifti1Image], display_mode: str, cut: float
+    regions: dict[str, nib.Nifti1Image],
+    display_mode: str,
+    cut: float,
+    extent: tuple[float, float, float, float] | None = None,
 ) -> np.ndarray:
-    """One whole-brain MNI152 slice with ``regions`` drawn on it."""
+    """One MNI152 slice with ``regions`` drawn on it.
+
+    ``extent`` (x0, x1, y0, y1 in mm, in the slice's own axes) crops the
+    slice to the structures; None keeps the whole brain.
+    """
     label_img = regions_to_label_image(list(regions.values()))
 
     def draw(fig):
-        plotting.plot_roi(
+        display = plotting.plot_roi(
             label_img,
             bg_img=datasets.load_mni152_template(resolution=1),
             display_mode=display_mode,
@@ -217,6 +233,10 @@ def slice_image(
             alpha=0.95,
             colorbar=False,
         )
+        if extent is not None:
+            for slice_axes in display.axes.values():
+                slice_axes.ax.set_xlim(extent[0], extent[1])
+                slice_axes.ax.set_ylim(extent[2], extent[3])
 
     return render_tight(draw)
 
@@ -293,21 +313,26 @@ def plot_design_figure(surface_name: str = "pial") -> plt.Figure:
             "H3: Seeds of emotional processing",
             {s: seeds[s] for s in ("mPFC", "PCC", "dACC", "DLPFC")},
             None,
-            ({"amygdala": sub["amygdala"]}, "y", -4),
+            ({"amygdala": sub["amygdala"]}, "y", -4, None),
         ),
         (
             "d",
             "H4: Subcortical–sensorimotor connectivity",
             {"SMN_B": net17["SMN_B"]},
             None,
-            ({s: sub[s] for s in ("caudate", "putamen", "thalamus")}, "z", 6),
+            (
+                {s: sub[s] for s in ("caudate", "putamen", "thalamus")},
+                "z",
+                6,
+                None,
+            ),
         ),
     ]
     # layout in inches: a 2 x 2 grid of equal panels, one per hypothesis; all
     # images share one scale (the largest that fits the widest panel), sit
     # centred with equal gaps, and the legend runs horizontally underneath
     width, gap, margin = 7.2, 0.14, 0.1
-    slice_ratio, max_surface_h = 0.92, 1.0
+    slice_ratio, max_surface_h = 0.95, 1.0  # slices nearly as tall as the brains
     title_h, legend_h, panel_gap = 0.28, 0.4, 0.2
     panel_w = (width - panel_gap) / 2
 
