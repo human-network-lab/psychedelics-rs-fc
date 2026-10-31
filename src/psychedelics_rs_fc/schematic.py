@@ -1,10 +1,11 @@
 """Brain schematics of the tested networks and regions (manuscript Figure 1).
 
-Cortical regions (Schaefer 200 networks and parcel sets, Harvard-Oxford H3
-targets) are projected to the fsaverage5 left hemisphere and drawn on the
-inflated surface; subcortical regions (Harvard-Oxford) are drawn on MNI152
-slices. Region definitions are the analysis ones (`seeds.py`, `network.py`),
-so the figure shows exactly what was tested.
+Cortical networks and seeds (Schaefer 200 parcel sets) are projected to the
+full-resolution fsaverage left hemisphere and drawn on the pial surface with
+light sulcal shading; subcortical seeds and the Harvard-Oxford H3 targets are
+drawn on glass brains. Region definitions are the analysis ones (`seeds.py`,
+`network.py`), so the figure shows exactly what was tested. The fsaverage mesh
+is downloaded once by nilearn (~33 MB, ~/nilearn_data/fsaverage).
 """
 
 from __future__ import annotations
@@ -38,9 +39,9 @@ REGION_COLORS = {
     "caudate": "#e34948",
     "putamen": "#eda100",
     "thalamus": "#6250d6",
-    "H3 targets": "#8f8e88",
+    "H3 targets": "#b4b3ad",
 }
-SURFACE_BG = "#f2f1ee"
+MESH = "fsaverage"  # 163,842 vertices per hemisphere
 
 
 def parcel_mask(label_img: nib.Nifti1Image, label_values: list[int]) -> nib.Nifti1Image:
@@ -90,74 +91,93 @@ def schaefer_regions(
     return masks
 
 
-def plot_surface_regions(
-    regions: dict[str, nib.Nifti1Image],
-    axes: list,
-    fsaverage=None,
-    views: tuple[str, ...] = ("lateral", "medial"),
-) -> None:
-    """Draw regions on the left inflated surface, one 3-D axis per view.
+def surface_texture(regions: dict[str, nib.Nifti1Image], fsaverage) -> np.ndarray:
+    """Region index per left-hemisphere vertex (0 = none), later regions on top.
 
-    Regions are drawn in dict order; later ones cover earlier ones. The
-    background is a light two-tone sulcal map.
+    Each region is sampled across the cortical ribbon (white to pial surface)
+    and kept where it covers at least 10 % of the samples.
     """
-    fsaverage = fsaverage or datasets.load_fsaverage("fsaverage5")
-    # each region is sampled across the cortical ribbon (white to pial) and kept
-    # where it covers at least 10 % of the samples; later regions win
-    n_vertices = fsaverage["pial"].parts["left"].n_vertices
-    texture = np.zeros(n_vertices, dtype=int)
+    pial, white = (
+        fsaverage["pial"].parts["left"],
+        fsaverage["white_matter"].parts["left"],
+    )
+    texture = np.zeros(pial.n_vertices, dtype=int)
     for value, mask in enumerate(regions.values(), start=1):
         coverage = surface.vol_to_surf(
             image.math_img("(img > 0).astype('float32')", img=mask),
-            fsaverage["pial"].parts["left"],
-            inner_mesh=fsaverage["white_matter"].parts["left"],
+            pial,
+            inner_mesh=white,
             interpolation="linear",
         )
         texture[np.nan_to_num(coverage) >= 0.1] = value
-    colors = [REGION_COLORS[name] for name in regions]
-    cmap = ListedColormap(colors)
-    sulc = datasets.load_fsaverage_data(mesh="fsaverage5", data_type="sulcal")
-    sulc_left = np.asarray(sulc.data.parts["left"], dtype=float)
-    # values in [0, 1] are used as-is on nilearn's grey_r map: 0.24 sulci, 0.10 gyri
-    light_bg = np.where(sulc_left > 0, 0.24, 0.10)
-    for ax, view in zip(axes, views, strict=True):
+    return texture
+
+
+def sulcal_shading(mesh: str = MESH) -> np.ndarray:
+    """Light grey background per left-hemisphere vertex from sulcal depth.
+
+    Values lie in [0.06, 0.32], which nilearn draws as-is on its reversed grey
+    map: gyri near white, sulci light grey.
+    """
+    sulc = datasets.load_fsaverage_data(mesh=mesh, data_type="sulcal")
+    depth = np.asarray(sulc.data.parts["left"], dtype=float)
+    return 0.06 + 0.26 * (depth - depth.min()) / (depth.max() - depth.min())
+
+
+def plot_surface_regions(
+    regions: dict[str, nib.Nifti1Image],
+    axes: list,
+    fsaverage,
+    shading: np.ndarray,
+    surface_name: str = "pial",
+    zoom: float = 1.45,
+) -> None:
+    """Draw regions on the left hemisphere, lateral and medial views.
+
+    ``axes`` are two 3-D axes; regions are drawn in dict order (later on top).
+    """
+    texture = surface_texture(regions, fsaverage)
+    cmap = ListedColormap([REGION_COLORS[name] for name in regions])
+    for ax, view in zip(axes, ("lateral", "medial"), strict=True):
         plotting.plot_surf_roi(
-            fsaverage["inflated"],
-            roi_map=np.where(texture > 0, texture, np.nan).astype(
-                float
-            ),  # NaN = no region
+            fsaverage[surface_name],
+            roi_map=np.where(texture > 0, texture, np.nan).astype(float),
             hemi="left",
             view=view,
             cmap=cmap,
             vmin=1,
-            vmax=len(colors) + 1,
-            bg_map=light_bg,
+            vmax=len(regions) + 1,
+            bg_map=shading,
             bg_on_data=False,
             axes=ax,
             colorbar=False,
         )
+        ax.set_box_aspect(None, zoom=zoom)
+        # the mesh has ~330k faces: store it as an image (savefig.dpi) in vector
+        # files, keeping text and legends as vectors
+        for collection in ax.collections:
+            collection.set_rasterized(True)
 
 
-def plot_volume_regions(
-    regions: dict[str, nib.Nifti1Image], ax, display_mode: str = "y", cut: float = -8
+def plot_glass_regions(
+    regions: dict[str, nib.Nifti1Image], ax, display_mode: str = "yz"
 ) -> None:
-    """Draw subcortical regions on one MNI152 slice."""
+    """Draw regions on a glass brain (maximum projection; later regions on top)."""
     label_img = regions_to_label_image(list(regions.values()))
-    cmap = ListedColormap([REGION_COLORS[name] for name in regions])
-    plotting.plot_roi(
+    plotting.plot_glass_brain(
         label_img,
-        bg_img=datasets.load_mni152_template(resolution=1),
         display_mode=display_mode,
-        cut_coords=[cut],
-        cmap=cmap,
+        cmap=ListedColormap([REGION_COLORS[name] for name in regions]),
         vmin=0.5,
         vmax=len(regions) + 0.5,
-        axes=ax,
-        annotate=False,
-        draw_cross=False,
-        black_bg=False,
-        alpha=0.95,
+        threshold=0.5,
+        plot_abs=False,
         colorbar=False,
+        annotate=False,
+        black_bg=False,
+        alpha=0.85,
+        axes=ax,
+        resampling_interpolation="nearest",
     )
 
 
@@ -166,13 +186,13 @@ def legend_handles(names: list[str]) -> list[Patch]:
     return [Patch(facecolor=REGION_COLORS[n], edgecolor="none", label=n) for n in names]
 
 
-def plot_design_figure() -> plt.Figure:
-    """Figure 1: the networks and regions of H1-H4 (left hemisphere, MNI slices).
+def plot_design_figure(surface_name: str = "pial") -> plt.Figure:
+    """Figure 1: the networks and regions of H1-H4.
 
     Rows: H1 (DN_A with the mPFC and PCC seeds of H1b), H2 (Yeo 7-network
-    DMN, CON, SN), H3 (cortical seeds and Harvard-Oxford targets on the
-    surface, amygdala on a coronal slice), H4 (SMN_B and the subcortical
-    seeds on an axial slice). Downloads nothing beyond the cached atlases.
+    DMN, CON, SN), H3 (cortical seeds on the surface; amygdala seed and the
+    Harvard-Oxford targets on a glass brain), H4 (SMN_B on the surface;
+    caudate, putamen and thalamus on a glass brain).
     """
     from psychedelics_rs_fc.parcellation import load_schaefer_atlas
     from psychedelics_rs_fc.seeds import (
@@ -189,18 +209,18 @@ def plot_design_figure() -> plt.Figure:
     with contextlib.redirect_stdout(io.StringIO()):
         atlas17 = load_schaefer_atlas(n_rois=200, yeo_networks=17)
         atlas7 = load_schaefer_atlas(n_rois=200, yeo_networks=7)
-        img17, img7 = nib.load(atlas17.maps), nib.load(atlas7.maps)
         subcortical = load_harvard_oxford_regions(
             HO_SUBCORTICAL, bilateral(SUBCORTICAL_SEEDS)
         )
-        sub = {
-            name: parcel_mask(subcortical, [value])
-            for value, name in enumerate(SUBCORTICAL_SEEDS, start=1)
-        }
-        targets = parcel_mask(
-            load_harvard_oxford_regions(HO_CORTICAL, H3_CORTICAL_TARGETS),
-            list(range(1, len(H3_CORTICAL_TARGETS) + 1)),
-        )
+        targets = load_harvard_oxford_regions(HO_CORTICAL, H3_CORTICAL_TARGETS)
+        fsaverage = datasets.load_fsaverage(MESH)
+        shading = sulcal_shading()
+    img17, img7 = nib.load(atlas17.maps), nib.load(atlas7.maps)
+    sub = {
+        name: parcel_mask(subcortical, [value])
+        for value, name in enumerate(SUBCORTICAL_SEEDS, start=1)
+    }
+    target_mask = parcel_mask(targets, list(range(1, len(H3_CORTICAL_TARGETS) + 1)))
     seeds = schaefer_regions(img17, atlas17.labels[1:], CORTICAL_SEEDS)
     net17 = schaefer_regions(
         img17,
@@ -225,9 +245,8 @@ def plot_design_figure() -> plt.Figure:
         ("b  H2 · DMN between-network", net7, None),
         (
             "c  H3 · emotional-processing seeds",
-            {"H3 targets": targets}
-            | {s: seeds[s] for s in ("mPFC", "PCC", "dACC", "DLPFC")},
-            {"amygdala": sub["amygdala"]},
+            {s: seeds[s] for s in ("mPFC", "PCC", "dACC", "DLPFC")},
+            {"H3 targets": target_mask, "amygdala": sub["amygdala"]},
         ),
         (
             "d  H4 · subcortical–sensorimotor",
@@ -235,49 +254,27 @@ def plot_design_figure() -> plt.Figure:
             {s: sub[s] for s in ("caudate", "putamen", "thalamus")},
         ),
     ]
-    fsaverage = datasets.load_fsaverage("fsaverage5")
-    fig = plt.figure(figsize=(7.4, 7.6))
+    fig = plt.figure(figsize=(7.4, 8.2))
     grid = fig.add_gridspec(
-        len(rows), 5, width_ratios=[1, 1, 1, 0.85, 0.95], hspace=0.12, wspace=0.0
+        len(rows), 4, width_ratios=[1, 1, 1.25, 0.75], hspace=0.08, wspace=0.0
     )
-    for row, (title, surf_regions, volume_regions) in enumerate(rows):
-        views = (
-            ("lateral", "medial", "ventral")
-            if "H3 targets" in surf_regions
-            else (
-                "lateral",
-                "medial",
-            )
-        )
-        axes = [
-            fig.add_subplot(grid[row, c], projection="3d") for c in range(len(views))
-        ]
-        plot_surface_regions(surf_regions, axes, fsaverage, views)
-        column = len(views)
-        if volume_regions:
-            amygdala = "amygdala" in volume_regions
-            plot_volume_regions(
-                volume_regions,
-                fig.add_subplot(grid[row, column]),
-                display_mode="y" if amygdala else "z",
-                cut=-4 if amygdala else 6,
-            )
-            column += 1
-        legend_ax = fig.add_subplot(grid[row, column])
+    for row, (title, surf_regions, glass_regions) in enumerate(rows):
+        axes = [fig.add_subplot(grid[row, c], projection="3d") for c in range(2)]
+        plot_surface_regions(surf_regions, axes, fsaverage, shading, surface_name)
+        names = list(surf_regions)
+        if glass_regions:
+            plot_glass_regions(glass_regions, fig.add_subplot(grid[row, 2]))
+            names += [n for n in glass_regions if n != "H3 targets"]
+            names += ["H3 targets"] if "H3 targets" in glass_regions else []
+        legend_ax = fig.add_subplot(grid[row, 3 if glass_regions else 2])
         legend_ax.axis("off")
-        order = [n for n in surf_regions if n != "H3 targets"] + list(
-            volume_regions or {}
-        )
-        order += ["H3 targets"] if "H3 targets" in surf_regions else []
         legend_ax.legend(
-            handles=legend_handles(order),
+            handles=legend_handles(names),
             loc="center left",
             fontsize=7.5,
             frameon=False,
             handlelength=1.2,
         )
         box = axes[0].get_position()
-        fig.text(
-            box.x0, box.y1 - 0.005, title, fontsize=9, fontweight="bold", va="bottom"
-        )
+        fig.text(box.x0, box.y1, title, fontsize=9, fontweight="bold", va="bottom")
     return fig
