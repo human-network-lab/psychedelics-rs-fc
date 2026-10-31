@@ -1,15 +1,127 @@
 """
 E2 — Participation coefficient of DMN nodes (EXPLORATORY).
 
-Computes participation coefficient specifically for DN_A parcels
-to assess between-network integration of DMN nodes.
+Participation coefficient per node (a priori Yeo 17-network labels; src/
+psychedelics_rs_fc/graph.py), averaged over DMN parcels:
+    e2dna      DN_A parcels (DefaultA; the DMN of H1a)
+    e2default  all default-network parcels (DefaultA, DefaultB, DefaultC)
+One FDR family. Graphs as in E1 (docs/decisions/014): weighted positive
+(primary) and 10 % density (sensitivity, its own family).
+
+Statistics as for the confirmatory tests; two-tailed. Exploratory: no
+confirmatory inference.
 
 Inputs:
+    config/participants.tsv, outputs/qc/motion_summary.tsv
     outputs/fc/sub-*_task-rest_atlas-schaefer200-17networks_metric-pearson_fc.tsv
 
 Outputs:
-    outputs/exploratory/e2_participation/sub-*_atlas-schaefer200-17networks_desc-dmn_participation.tsv
-    outputs/exploratory/e2_participation/group_desc-dmn-participation_summary.tsv
+    outputs/exploratory/e2_participation/group_desc-e2_values.tsv
+    outputs/exploratory/e2_participation/group_desc-e2_stats.tsv
+    outputs/exploratory/e2_participation/group_desc-e2density10_stats.tsv
 
-See: preregistration_amendment.md §4.5 E2
+Usage
+-----
+    python 51_e2_dmn_participation.py
+
+See: preregistration_amendment.md §4.5 E2; docs/decisions/014
 """
+
+import sys
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "src"))
+
+from psychedelics_rs_fc.config import load_config
+from psychedelics_rs_fc.graph import (
+    participation,
+    positive_weights,
+    proportional_threshold,
+)
+from psychedelics_rs_fc.io import make_filename
+from psychedelics_rs_fc.network import parse_network
+from psychedelics_rs_fc.participants import build_analysis_cohort
+from psychedelics_rs_fc.stats import compare_family
+
+COVARIATES = ["age", "sex", "mean_fd"]
+ATLAS = "schaefer200-17networks"
+DENSITY = 0.10
+DMN_SETS = {
+    "e2dna": ["DefaultA"],
+    "e2default": ["DefaultA", "DefaultB", "DefaultC"],
+}
+
+
+def compute_e2_values(subjects: list[str], outputs_dir: Path) -> pd.DataFrame:
+    rows = []
+    for sub_id in subjects:
+        fc = pd.read_csv(
+            outputs_dir
+            / "fc"
+            / make_filename(sub=sub_id, atlas=ATLAS, metric="pearson", suffix="fc"),
+            sep="\t",
+            index_col=0,
+        )
+        networks = np.array([parse_network(label) for label in fc.columns])
+        w = positive_weights(fc)
+        graphs = {"": w, "density10": proportional_threshold(w, DENSITY)}
+        row = {"sub": sub_id}
+        for suffix, graph in graphs.items():
+            pc = participation(graph, networks)
+            for outcome, members in DMN_SETS.items():
+                row[f"{outcome}{suffix}"] = float(
+                    np.mean(pc[np.isin(networks, members)])
+                )
+        rows.append(row)
+    return pd.DataFrame(rows)
+
+
+def run(config: dict) -> None:
+    outputs_dir = Path(config["paths"]["outputs"])
+    out_dir = outputs_dir / "exploratory" / "e2_participation"
+    out_dir.mkdir(parents=True, exist_ok=True)
+    stats_config = config["statistics"]
+
+    cohort = build_analysis_cohort(
+        pd.read_csv(config["subjects"]["file"], sep="\t"),
+        pd.read_csv(outputs_dir / "qc" / "motion_summary.tsv", sep="\t"),
+        config["subjects"]["exclude"],
+    )
+    values = compute_e2_values(cohort["sub"].tolist(), outputs_dir)
+    values.to_csv(
+        out_dir / make_filename(task=None, desc="e2", suffix="values"),
+        sep="\t",
+        index=False,
+    )
+    data = cohort.merge(values, on="sub")
+
+    results = []
+    for suffix in ["", "density10"]:
+        family = compare_family(
+            data,
+            [f"{outcome}{suffix}" for outcome in DMN_SETS],
+            COVARIATES,
+            stats_config["bf_prior_r"],
+            stats_config["sesoi_d"],
+            stats_config["n_permutations"],
+            random_seed=stats_config["random_seed"],
+        )
+        out_path = out_dir / make_filename(
+            task=None, desc=f"e2{suffix}", suffix="stats"
+        )
+        family.to_csv(out_path, sep="\t")
+        print(f"wrote {out_path}")
+        results.append(family)
+
+    print(pd.concat(results).T.to_string())
+
+
+def main() -> None:
+    run(load_config())
+
+
+if __name__ == "__main__":
+    main()

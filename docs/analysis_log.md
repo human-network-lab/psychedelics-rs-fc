@@ -19,13 +19,109 @@ before then use the old numbers:
 
 ---
 
+## 2026-10-31 — H1–H4 sensitivity model: meditation hours as a covariate (N=64)
+
+Registered sensitivity model (§3, §4.4): every confirmatory family re-tested
+with lifetime meditation hours added to age, sex and mean FD (script 45;
+`Meditation_index` of Orłowski et al., 2025, which is lifetime meditation in
+hours, decision 014; median 10 h in the cohort, untransformed). Same
+outcomes, tails and FDR families as the primary analysis.
+
+| Test | ANCOVA p (primary → + meditation) | p FDR (primary → + meditation) |
+|---|---|---|
+| H1a within-DN_A | 0.084 → 0.064 | 0.163 → 0.090 |
+| H1b mPFC–PCC | 0.163 → 0.090 | 0.163 → 0.090 |
+| H2a DMN–CON | 0.161 → 0.145 | 0.322 → 0.291 |
+| H2b DMN–SN | 0.620 → 0.567 | 0.620 → 0.567 |
+| H3 amygdala | 0.027 → 0.027 | **0.045 → 0.045** |
+| H3 dACC | 0.768 → 0.749 | 0.768 → 0.749 |
+| H3 DLPFC | 0.131 → 0.157 | 0.164 → 0.196 |
+| H3 mPFC | 0.009 → 0.007 | **0.043 → 0.033** |
+| H3 PCC | 0.021 → 0.021 | **0.045 → 0.045** |
+| H4a caudate (one-tailed) | 0.904 → 0.909 | 0.977 → 0.997 |
+| H4b putamen (one-tailed) | 0.581 → 0.546 | 0.977 → 0.997 |
+| H4c thalamus | 0.977 → 0.997 | 0.977 → 0.997 |
+
+**Reading.** Conclusions unchanged: H3 amygdala, mPFC and PCC pass FDR,
+everything else does not; group coefficients move by less than 0.02.
+Outputs: `outputs/confirmatory/sensitivity_meditation/`.
+
+**Stratification by primary substance (§2.3, exploratory, "if subgroup
+N ≥ 10")** is not possible with the available data: neither the scheduling
+sheet nor the OSF table records which psychedelic was the primary one
+(the survey counted classic psychedelics together). It needs the original
+survey data.
+
+---
+
+## 2026-10-31 — Exploratory analyses E1–E5 (N=64, EXPLORATORY)
+
+Primary cohort (FD 0.3, N=64, 32/32). Operationalisation in decision 014;
+scripts 50–54 (`make exploratory`). Group comparisons with the confirmatory
+machinery (ANCOVA with age, sex, mean FD; permutation; d; JZS BF; TOST),
+two-tailed, FDR within each family. BF₀₁ at r = 0.707. E6 not run (atlas
+access, decision 014).
+
+**E1 — graph measures** (weighted positive graph; 10 % density in brackets).
+
+| Measure | users / non-users | d [95% CI] | ANCOVA p | p FDR | BF₀₁ | TOST p |
+|---|---|---|---|---|---|---|
+| modularity Q | 0.288 / 0.277 | 0.23 [−0.27, 0.74] | 0.204 (0.251) | 0.817 (0.708) | 2.71 (2.74) | 0.145 |
+| global efficiency | 0.310 / 0.304 | 0.17 [−0.33, 0.67] | 0.639 (0.549) | 0.852 (0.708) | 3.23 (3.06) | 0.095 |
+| mean strength | 37.1 / 35.6 | 0.18 [−0.33, 0.68] | 0.617 (0.708) | 0.852 (0.708) | 3.18 (3.40) | 0.100 |
+| participation | 0.879 / 0.878 | 0.08 [−0.42, 0.58] | 0.944 (0.415) | 0.944 (0.708) | 3.75 (2.83) | 0.049 |
+
+**E2 — DMN participation coefficient.**
+
+| Outcome | d [95% CI] | ANCOVA p | p FDR | BF₀₁ | 10 % density: d, p, p FDR |
+|---|---|---|---|---|---|
+| DN_A | 0.31 [−0.20, 0.81] | 0.262 | 0.348 | 2.07 | 0.38, 0.097, 0.097 |
+| DefaultA/B/C | 0.27 [−0.24, 0.77] | 0.348 | 0.348 | 2.43 | 0.40, 0.090, 0.097 |
+
+**E5 — transmodal–unimodal FC.**
+
+| Outcome | d [95% CI] | ANCOVA p | p FDR | BF₀₁ | TOST p |
+|---|---|---|---|---|---|
+| mean of the three Girn pairs | 0.11 [−0.39, 0.61] | 0.769 | 0.769 | 3.58 | 0.064 |
+| DN_A–VIS_B | 0.13 [−0.37, 0.63] | 0.649 | 0.649 | 3.47 | 0.074 |
+| DN_A–SMN_B | 0.19 [−0.32, 0.69] | 0.520 | 0.649 | 3.10 | 0.106 |
+| FPN_A–SMN_B | −0.11 [−0.61, 0.39] | 0.504 | 0.649 | 3.60 | 0.062 |
+| broad transmodal × unimodal | 0.12 [−0.38, 0.62] | 0.801 | 0.979 | 3.56 | 0.066 |
+| broad, DAN with unimodal | 0.07 [−0.43, 0.57] | 0.979 | 0.979 | 3.78 | 0.046 |
+
+**E3 — brain–behaviour within users (N=32), 24 pairs.** No pair passes FDR
+(lowest p FDR 0.598; partial, controlling age, sex, mean FD: 0.289). Largest
+uncorrected: thalamus–SMN_B (h4c) with PIQ GAP ρ = −0.40, p = 0.025
+(partial −0.41, p = 0.028) and with PIQ AMP ρ = −0.31, p = 0.081 (partial
+−0.46, p = 0.012); DMN–SN (h2b) with lifetime psychedelic experiences
+ρ = −0.32, p = 0.076. Lifetime experiences: |ρ| ≤ 0.32 for every FC input.
+Full table: `outputs/exploratory/e3_bb_users/group_desc-e3_stats.tsv`.
+
+**E4 — brain–behaviour, full sample (N=64), 12 pairs.** Nothing passes FDR
+(all p FDR ≥ 0.85, partial ≥ 0.76); |ρ| ≤ 0.20.
+
+**Reading.** No exploratory group difference: E5 and most E1 measures give
+moderate evidence against a difference (BF₀₁ 3.1–3.8); E1 modularity and E2
+DMN participation are inconclusive (BF₀₁ 2.1–2.7), with users slightly
+higher on both — for modularity the opposite of the plan's expected
+direction (lower modularity after acute administration). No brain–behaviour
+association survives correction; the thalamus–PIQ correlations within users
+are the only ones near conventional uncorrected thresholds and are
+hypothesis-generating at most (24 tests, N=32).
+
+Outputs: `outputs/exploratory/{e1_graph,e2_participation,e3_bb_users,e4_bb_full,e5_transmodal}/`.
+
+---
+
 ## 2026-10-30 — Registered QC-FC rule continued: FD 0.2 mm (sensitivity, QC only)
 
 **Why.** The registered form (28mjc) tightens FD "iteratively until QC–FC is
 non-significant"; at FD 0.3 the criterion is still significant (entry
 below). Local `config/config_fd02.yaml` (FD 0.2, `subjects.exclude: []`,
 `paths.outputs: outputs_fd02/`); scripts 10, 11, 30, 31, 20, 21, 22. No
-confirmatory test run. Log `outputs_fd02/run_2026-10-30_fd02.log`.
+confirmatory test run. Log `outputs_fd02/run_2026-10-31_fd02_env.log` (re-run in
+the project environment on 2026-10-31, identical numbers; the first run used
+another Python environment and was deleted).
 
 **Cohort.** The > 30 % rule removes 10 subjects: `sub-06`, `sub-27`,
 `sub-45` (as at FD 0.3), `sub-21`, `sub-57` (decision 009 list) and

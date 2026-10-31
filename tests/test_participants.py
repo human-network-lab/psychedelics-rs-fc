@@ -2,7 +2,11 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from psychedelics_rs_fc.participants import build_analysis_cohort, clean_participants
+from psychedelics_rs_fc.participants import (
+    build_analysis_cohort,
+    clean_participants,
+    load_behaviour,
+)
 
 
 def _raw_row(**kwargs):
@@ -96,3 +100,37 @@ def test_build_analysis_cohort_rejects_missing_mean_fd():
 
     with pytest.raises(ValueError, match="no mean FD"):
         build_analysis_cohort(_participants(), motion, exclude=[])
+
+
+def test_load_behaviour_renames_and_builds_subject_ids():
+    raw = pd.DataFrame(
+        {
+            "X": [1, 2],
+            "Sub_id": [44, 7],
+            "lt_psychedelics": [20, 0],
+            "ly_psychedelics": [6, 0],
+            "Meditation_index": [96.0, 0.0],
+            "PIQ_AMP": [5.35, float("nan")],
+            "PIQ_GAP": [5.18, float("nan")],
+            "Group": ["Users", "Non-users"],
+        }
+    )
+    behaviour = load_behaviour(raw)
+    assert list(behaviour["sub"]) == ["sub-44", "sub-07"]
+    assert list(behaviour.columns) == [
+        "sub",
+        "lifetime_psychedelics",
+        "lastyear_psychedelics",
+        "meditation_hours",
+        "piq_amp",
+        "piq_gap",
+    ]
+
+
+def test_load_behaviour_rejects_duplicate_ids():
+    raw = pd.DataFrame(
+        {c: [1, 1] for c in ["Sub_id", "lt_psychedelics", "ly_psychedelics"]}
+        | {c: [0.0, 0.0] for c in ["Meditation_index", "PIQ_AMP", "PIQ_GAP"]}
+    )
+    with pytest.raises(ValueError):
+        load_behaviour(raw)

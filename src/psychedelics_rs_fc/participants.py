@@ -29,6 +29,45 @@ def clean_participants(raw: pd.DataFrame) -> pd.DataFrame:
     return df[["sub", "group", "age", "sex"]].reset_index(drop=True)
 
 
+BEHAVIOUR_COLUMNS = {
+    "lt_psychedelics": "lifetime_psychedelics",
+    "ly_psychedelics": "lastyear_psychedelics",
+    "Meditation_index": "meditation_hours",
+    "PIQ_AMP": "piq_amp",
+    "PIQ_GAP": "piq_gap",
+}
+
+
+def load_behaviour(raw: pd.DataFrame) -> pd.DataFrame:
+    """Behavioural variables for E3-E4 from the Orłowski et al. (2025) OSF table.
+
+    Parameters
+    ----------
+    raw : pd.DataFrame
+        ``participants_data_final.csv`` (OSF 46gmu), one row per participant,
+        numeric ``Sub_id`` matching the fMRIPrep subject folders.
+
+    Returns
+    -------
+    pd.DataFrame
+        ``sub`` (``sub-NN``) and the columns of ``BEHAVIOUR_COLUMNS`` under
+        their new names. PIQ subscales are missing for non-users.
+
+    Raises
+    ------
+    ValueError
+        If a subject ID appears twice or a column is missing.
+    """
+    missing = ({"Sub_id"} | set(BEHAVIOUR_COLUMNS)) - set(raw.columns)
+    if missing:
+        raise ValueError(f"missing columns: {sorted(missing)}")
+    if raw["Sub_id"].duplicated().any():
+        raise ValueError("duplicate Sub_id in behavioural table")
+    behaviour = raw[list(BEHAVIOUR_COLUMNS)].rename(columns=BEHAVIOUR_COLUMNS)
+    behaviour.insert(0, "sub", raw["Sub_id"].map(lambda n: f"sub-{int(n):02d}"))
+    return behaviour.reset_index(drop=True)
+
+
 def build_analysis_cohort(
     participants: pd.DataFrame, motion_summary: pd.DataFrame, exclude: list[str]
 ) -> pd.DataFrame:

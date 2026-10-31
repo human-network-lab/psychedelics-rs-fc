@@ -4,13 +4,14 @@
 #   make all          preregistered pipeline: participants -> denoising -> FC -> QC -> H1-H4
 #   make robustness   H3-H4 with Schaefer 400 and Power 264 (§4.2)
 #   make wholebrain   H3 seed-to-voxel maps (descriptive, §3 H3)
+#   make exploratory  E1-E5 (exploratory, §4.5)
 #   make qc-plots     optional visual QC (carpet plots, QC-FC, motion matching)
 #   make test         unit tests and lint
 
 PYTHON ?= python
 S := scripts
 
-.PHONY: all setup preprocessing fc qc confirmatory robustness wholebrain qc-plots test
+.PHONY: all setup preprocessing fc qc confirmatory robustness wholebrain exploratory qc-plots test
 
 all: setup preprocessing fc qc confirmatory
 
@@ -36,6 +37,7 @@ confirmatory:
 	$(PYTHON) $(S)/40_confirmatory/41_h2_dmn_between_network.py
 	$(PYTHON) $(S)/40_confirmatory/42_h3_seed_emotional.py
 	$(PYTHON) $(S)/40_confirmatory/43_h4_subcortical.py
+	$(PYTHON) $(S)/40_confirmatory/45_sensitivity_meditation.py
 
 robustness:
 	$(PYTHON) $(S)/20_fc/20_parcel_timeseries.py --n-parcels 400
@@ -48,6 +50,13 @@ robustness:
 
 wholebrain:
 	$(PYTHON) $(S)/40_confirmatory/44_h3_wholebrain.py
+
+exploratory:
+	$(PYTHON) $(S)/50_exploratory/50_e1_graph_theory.py
+	$(PYTHON) $(S)/50_exploratory/51_e2_dmn_participation.py
+	$(PYTHON) $(S)/50_exploratory/52_e3_bb_users.py
+	$(PYTHON) $(S)/50_exploratory/53_e4_bb_full.py
+	$(PYTHON) $(S)/50_exploratory/54_e5_transmodal_unimodal.py
 
 qc-plots:
 	$(PYTHON) $(S)/30_qc/35_plot_denoising_diagnostics.py
