@@ -32,7 +32,7 @@ def clean_participants(raw: pd.DataFrame) -> pd.DataFrame:
 BEHAVIOUR_COLUMNS = {
     "lt_psychedelics": "lifetime_psychedelics",
     "ly_psychedelics": "lastyear_psychedelics",
-    "Meditation_index": "meditation_index",
+    "Meditation_index": "meditation_hours",
     "PIQ_AMP": "piq_amp",
     "PIQ_GAP": "piq_gap",
 }

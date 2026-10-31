@@ -53,13 +53,18 @@ FDR family per graph. The plan's a priori unimodal nodes are not added.
   OSF 46gmu, downloaded 2026-10-31; `subjects.behaviour_csv`): lifetime
   number of psychedelic experiences (`lt_psychedelics`), PIQ subscales
   AMP and GAP (users only; the file has no PIQ total), and
-  `Meditation_index`. The plan named meditation hours; the file holds an
-  index, whose definition is in Orłowski et al. (2025) — unverified here.
+  `Meditation_index`, which is lifetime meditation in hours: Orłowski et
+  al. (2025) asked for practice duration, session frequency and session
+  length, and report it as "Lifetime meditation in hours" (Table 1; the
+  users' median 18 h, IQR 48.7, and the non-users' IQR 28 match this
+  file exactly; the non-users' median is printed as 60.5 there and is
+  4.67 here, most likely a typo in the table). Named `meditation_hours`
+  in the code.
   Subject IDs match all 67 participants; group labels agree; one age
   differs by a year (`sub-02`: 26 in the scheduling sheet, 25 here; the
   scheduling sheet is used for covariates).
 - E3 (users, N=32): 6 FC inputs × 4 measures. E4 (N=64): 6 × 2 (lifetime
-  psychedelics, 0 for non-users; meditation index).
+  psychedelics, 0 for non-users; lifetime meditation hours).
 - Spearman's ρ (registered) and partial Spearman's ρ controlling for age,
   sex and mean FD (the plan's partial correlations used age and sex; mean
   FD is added as in every FC model). FDR over all pairs of each analysis.

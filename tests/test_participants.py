@@ -121,7 +121,7 @@ def test_load_behaviour_renames_and_builds_subject_ids():
         "sub",
         "lifetime_psychedelics",
         "lastyear_psychedelics",
-        "meditation_index",
+        "meditation_hours",
         "piq_amp",
         "piq_gap",
     ]

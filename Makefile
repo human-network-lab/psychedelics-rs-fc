@@ -37,6 +37,7 @@ confirmatory:
 	$(PYTHON) $(S)/40_confirmatory/41_h2_dmn_between_network.py
 	$(PYTHON) $(S)/40_confirmatory/42_h3_seed_emotional.py
 	$(PYTHON) $(S)/40_confirmatory/43_h4_subcortical.py
+	$(PYTHON) $(S)/40_confirmatory/45_sensitivity_meditation.py
 
 robustness:
 	$(PYTHON) $(S)/20_fc/20_parcel_timeseries.py --n-parcels 400

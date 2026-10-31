@@ -4,7 +4,7 @@ E4 — Brain-behaviour associations across the full sample (EXPLORATORY).
 Same FC inputs as E3 (h1a, h2a, h2b, h4a, h4b, h4c), users and non-users
 together. Behaviour available for both groups (docs/decisions/014):
     lifetime_psychedelics   0 for non-users
-    meditation_index
+    meditation_hours
 The PIQ subscales exist only for users and are in E3.
 
 Spearman's rho (registered) and partial Spearman's rho controlling for age, sex
@@ -34,7 +34,7 @@ from psychedelics_rs_fc.config import load_config
 from psychedelics_rs_fc.io import make_filename
 from psychedelics_rs_fc.stats import correlate_family
 
-BEHAVIOUR = ["lifetime_psychedelics", "meditation_index"]
+BEHAVIOUR = ["lifetime_psychedelics", "meditation_hours"]
 
 # Inputs and covariates are those of E3 (same file loader).
 _spec = importlib.util.spec_from_file_location(

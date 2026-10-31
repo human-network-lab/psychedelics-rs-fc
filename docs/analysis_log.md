@@ -19,6 +19,41 @@ before then use the old numbers:
 
 ---
 
+## 2026-10-31 — H1–H4 sensitivity model: meditation hours as a covariate (N=64)
+
+Registered sensitivity model (§3, §4.4): every confirmatory family re-tested
+with lifetime meditation hours added to age, sex and mean FD (script 45;
+`Meditation_index` of Orłowski et al., 2025, which is lifetime meditation in
+hours, decision 014; median 10 h in the cohort, untransformed). Same
+outcomes, tails and FDR families as the primary analysis.
+
+| Test | ANCOVA p (primary → + meditation) | p FDR (primary → + meditation) |
+|---|---|---|
+| H1a within-DN_A | 0.084 → 0.064 | 0.163 → 0.090 |
+| H1b mPFC–PCC | 0.163 → 0.090 | 0.163 → 0.090 |
+| H2a DMN–CON | 0.161 → 0.145 | 0.322 → 0.291 |
+| H2b DMN–SN | 0.620 → 0.567 | 0.620 → 0.567 |
+| H3 amygdala | 0.027 → 0.027 | **0.045 → 0.045** |
+| H3 dACC | 0.768 → 0.749 | 0.768 → 0.749 |
+| H3 DLPFC | 0.131 → 0.157 | 0.164 → 0.196 |
+| H3 mPFC | 0.009 → 0.007 | **0.043 → 0.033** |
+| H3 PCC | 0.021 → 0.021 | **0.045 → 0.045** |
+| H4a caudate (one-tailed) | 0.904 → 0.909 | 0.977 → 0.997 |
+| H4b putamen (one-tailed) | 0.581 → 0.546 | 0.977 → 0.997 |
+| H4c thalamus | 0.977 → 0.997 | 0.977 → 0.997 |
+
+**Reading.** Conclusions unchanged: H3 amygdala, mPFC and PCC pass FDR,
+everything else does not; group coefficients move by less than 0.02.
+Outputs: `outputs/confirmatory/sensitivity_meditation/`.
+
+**Stratification by primary substance (§2.3, exploratory, "if subgroup
+N ≥ 10")** is not possible with the available data: neither the scheduling
+sheet nor the OSF table records which psychedelic was the primary one
+(the survey counted classic psychedelics together). It needs the original
+survey data.
+
+---
+
 ## 2026-10-31 — Exploratory analyses E1–E5 (N=64, EXPLORATORY)
 
 Primary cohort (FD 0.3, N=64, 32/32). Operationalisation in decision 014;

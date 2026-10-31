@@ -8,7 +8,7 @@ Pre-specified FC inputs (registered; per-subject values written by 40-43):
 Behaviour (Orłowski et al., 2025, OSF 46gmu; docs/decisions/014):
     lifetime_psychedelics   lifetime number of psychedelic experiences
     piq_amp, piq_gap        Psychological Insight Questionnaire subscales
-    meditation_index        meditation experience index
+    meditation_hours        lifetime meditation in hours
 
 Spearman's rho (registered) and partial Spearman's rho controlling for age, sex
 and mean FD; FDR across all 6 x 4 pairs. Exploratory: no confirmatory inference.
@@ -46,7 +46,7 @@ FC_INPUTS = {
     "h4_subcortical": ["h4a", "h4b", "h4c"],
 }
 FC_COLUMNS = [column for columns in FC_INPUTS.values() for column in columns]
-BEHAVIOUR = ["lifetime_psychedelics", "piq_amp", "piq_gap", "meditation_index"]
+BEHAVIOUR = ["lifetime_psychedelics", "piq_amp", "piq_gap", "meditation_hours"]
 GROUP = "users"
 
 
