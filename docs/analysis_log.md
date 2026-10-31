@@ -32,8 +32,8 @@ criterion: ρ stays about 0.32 from FD 0.3 on, while the cohort shrinks
 quickly. The iteration does not reach a non-significant criterion before
 the sample is lost; the remaining mean FC–mean FD association is the one
 expected without GSR (decision 001) and is handled by mean FD as a
-covariate. How to report this against the registered rule is open
-(decision 011).
+covariate. PI decision 2026-10-31: primary analysis stays at FD 0.3 mm,
+reported as a deviation from the registered rule (decision 011).
 
 ---
 
