@@ -95,6 +95,7 @@ def set_style() -> None:
             "ytick.color": INK_SECONDARY,
             "legend.frameon": False,
             "svg.fonttype": "none",
+            "svg.hashsalt": "psychedelics-rs-fc",  # stable SVG ids across runs
         }
     )
 
@@ -105,7 +106,8 @@ def save_figure(fig: Figure, name: str) -> list[Path]:
     out_dir.mkdir(parents=True, exist_ok=True)
     paths = [out_dir / f"{name}.{ext}" for ext in ("svg", "png")]
     for path in paths:
-        fig.savefig(path, bbox_inches="tight")
+        # no creation date in the file, so re-running a notebook changes nothing
+        fig.savefig(path, bbox_inches="tight", metadata={"Date": None})
     return paths
 
 

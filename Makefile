@@ -40,6 +40,7 @@ confirmatory:
 	$(PYTHON) $(S)/40_confirmatory/42_h3_seed_emotional.py
 	$(PYTHON) $(S)/40_confirmatory/43_h4_subcortical.py
 	$(PYTHON) $(S)/40_confirmatory/45_sensitivity_meditation.py
+	$(PYTHON) $(S)/40_confirmatory/46_sensitivity_influential.py
 
 robustness:
 	$(PYTHON) $(S)/20_fc/20_parcel_timeseries.py --n-parcels 400
@@ -67,7 +68,7 @@ qc-plots:
 	$(PYTHON) $(S)/30_qc/38_build_carpet_plot_viewer.py
 
 notebooks:
-	$(PYTHON) -m jupyter nbconvert --to notebook --execute --inplace notebooks/[0-9][0-9]_*.ipynb
+	$(PYTHON) -m jupyter nbconvert --to notebook --execute --inplace --ExecutePreprocessor.record_timing=False notebooks/[0-9][0-9]_*.ipynb
 
 kernel:
 	$(PYTHON) -m ipykernel install --user --name psychedelics-rs-fc --display-name "Python (psychedelics-rs-fc)"

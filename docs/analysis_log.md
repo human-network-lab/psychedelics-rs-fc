@@ -19,6 +19,23 @@ before then use the old numbers:
 
 ---
 
+## 2026-10-31 — Registered influential-observation check (N=64); registered text mirrored
+
+**Influential observations** (OSF 28mjc: standardised ANCOVA residuals
+|z| > 3.5, rerun without them as a sensitivity check; script 46). None for any
+of the 12 confirmatory outcomes; largest |z| per outcome: H1a 2.32, H1b 2.70,
+H2a 2.79, H2b 3.25 (`sub-21`), amygdala 2.74, dACC 2.43, DLPFC 2.55, mPFC 2.48,
+PCC 2.22, H4a 2.76, H4b 2.82, H4c 2.59. No rerun needed; results equal the
+primary analysis. Outputs: `outputs/confirmatory/sensitivity_influential/`.
+
+**Registered text.** The OSF form is now mirrored verbatim in
+`preregistration/osf_28mjc_registered.md` (script `00_setup/02`); the
+repository's `preregistration_amendment.md` is the working version of the same
+day and differs in wording and in three points (decision 015). All deviations
+and additions: `docs/deviations.md`.
+
+---
+
 ## 2026-10-31 — H1–H4 sensitivity model: meditation hours as a covariate (N=64)
 
 Registered sensitivity model (§3, §4.4): every confirmatory family re-tested

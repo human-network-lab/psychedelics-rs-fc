@@ -8,6 +8,13 @@ export_as: docx
 
 # Preregistration Amendment: Resting-state functional connectivity in naturalistic psychedelic users
 
+> **Note (2026-10-31).** This is the working version of the amendment, written on
+> the day of registration. The registered text is the OSF form, mirrored verbatim
+> in [`osf_28mjc_registered.md`](osf_28mjc_registered.md); where the two differ,
+> the registered text applies (iterative FD tightening, `docs/decisions/011`;
+> one-tailed H4a/b, `docs/decisions/005`; influential-observation check,
+> `docs/decisions/015`). The text below is unchanged.
+
 **Karolina Finc, Iga Adamska-Stolarczyk, Paweł Orłowski, Aleksandra Domagalik-Pittner, & Michał Bola**
 
 *Registered: 2026-06-24*

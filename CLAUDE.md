@@ -5,7 +5,8 @@
 Resting-state fMRI functional connectivity analysis comparing naturalistic psychedelic
 users (N=33) vs non-users (N=34) from Orłowski et al. (2025, Human Brain Mapping);
 primary analysis N=64 after the preregistered motion rule (docs/decisions/011).
-Preregistration amendment: https://osf.io/28mjc (amends https://doi.org/10.17605/OSF.IO/CQUJR)
+Preregistration amendment: https://osf.io/28mjc (amends https://doi.org/10.17605/OSF.IO/CQUJR);
+registered text: `preregistration/osf_28mjc_registered.md` (authoritative); deviations: `docs/deviations.md`
 
 ## Repo structure
 
