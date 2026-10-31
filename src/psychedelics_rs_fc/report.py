@@ -207,52 +207,47 @@ def significance_stars(p: float) -> str:
     return "***" if p < 0.001 else "**" if p < 0.01 else "*" if p < 0.05 else ""
 
 
-def raincloud(
+def group_boxplot(
     ax, data: pd.DataFrame, outcome: str, p_fdr: float | None = None, seed: int = 0
 ) -> None:
-    """Raincloud plot of one outcome by group (Allen et al., 2019).
+    """Box plot of one outcome by group with the participants drawn inside.
 
-    For each group: a half violin (kernel density) to the right, the
-    participants as jittered points to the left, and the mean with its 95% CI
-    between them. With ``p_fdr`` below .05 a bracket with asterisks is drawn
-    over the two groups.
+    Boxes are semi-transparent in the group colour: interquartile range,
+    black median, whiskers to the most extreme values within 1.5 IQR.
+    Participants are jittered points over the box. With ``p_fdr`` below .05
+    a bracket with asterisks is drawn over the two groups.
     """
-    from scipy.stats import gaussian_kde
-
     rng = np.random.default_rng(seed)
     tops = []
     for x, group in enumerate(GROUP_ORDER):
         values = data.loc[data["group"] == group, outcome].dropna().to_numpy()
         color = GROUP_COLORS[group]
-        grid = np.linspace(values.min(), values.max(), 200)
-        density = gaussian_kde(values)(grid)
-        density = 0.32 * density / density.max()
-        ax.fill_betweenx(
-            grid, x + 0.04, x + 0.04 + density, color=color, alpha=0.35, lw=0
-        )
-        ax.plot(x + 0.04 + density, grid, color=color, lw=0.9)
-        ax.scatter(
-            x - 0.2 + rng.uniform(-0.07, 0.07, len(values)),
+        box = ax.boxplot(
             values,
-            s=9,
-            color=color,
-            alpha=0.7,
-            linewidths=0,
+            positions=[x],
+            widths=0.55,
+            patch_artist=True,
+            showfliers=False,
+            medianprops={"color": INK, "lw": 1.6},
+            whiskerprops={"color": INK, "lw": 0.9},
+            capprops={"color": INK, "lw": 0.9},
+            boxprops={"edgecolor": INK, "lw": 0.9},
         )
-        ci = 1.96 * values.std(ddof=1) / np.sqrt(len(values))
-        ax.errorbar(
-            x - 0.04,
-            values.mean(),
-            yerr=ci,
-            fmt="o",
-            color=INK,
-            ms=3.5,
-            lw=1.3,
-            capsize=0,
+        box["boxes"][0].set_facecolor(color)
+        box["boxes"][0].set_alpha(0.35)
+        ax.scatter(
+            x + rng.uniform(-0.17, 0.17, len(values)),
+            values,
+            s=11,
+            color=color,
+            alpha=0.85,
+            linewidths=0.3,
+            edgecolors="white",
+            zorder=3,
         )
         tops.append(values.max())
     ax.set_xticks([0, 1], [GROUP_LABELS[g] for g in GROUP_ORDER])
-    ax.set_xlim(-0.45, 1.45)
+    ax.set_xlim(-0.6, 1.6)
     low, high = data[outcome].min(), data[outcome].max()
     if low < 0 < high:
         ax.axhline(0, color=GRID, lw=0.8, zorder=0)
@@ -263,7 +258,15 @@ def raincloud(
         ax.plot(
             [0, 0, 1, 1], [y - 0.03 * span, y, y, y - 0.03 * span], color=INK, lw=0.9
         )
-        ax.text(0.5, y, stars, ha="center", va="bottom", fontsize=13, color=INK)
+        ax.text(
+            0.5,
+            y - 0.035 * span,
+            stars,
+            ha="center",
+            va="bottom",
+            fontsize=13,
+            color=INK,
+        )
     ax.set_ylim(low - 0.05 * span, high + 0.22 * span)
 
 
@@ -275,7 +278,7 @@ def plot_group_values(
     ylabel: str = "Mean Fisher-z FC",
     ncols: int | None = None,
 ) -> Figure:
-    """One raincloud panel per outcome (`raincloud`), scales not shared.
+    """One box plot per outcome (`group_boxplot`), scales not shared.
 
     Parameters
     ----------
@@ -299,7 +302,7 @@ def plot_group_values(
             row = stats.loc[outcome]
             p_fdr = row["ancova_p_fdr"]
             title += f"\nd = {row['cohens_d']:.2f}"
-        raincloud(ax, data, outcome, p_fdr)
+        group_boxplot(ax, data, outcome, p_fdr)
         ax.set_title(title, loc="left")
     for ax in axes.flat[len(outcomes) :]:
         ax.set_visible(False)
@@ -604,7 +607,7 @@ def plot_h3_figure(
     """Figure 3: H3 seed connectivity by group and effect sizes per target.
 
     (a) For each seed, the H3 outcome (mean FC with the seven target regions)
-    as a raincloud per group, with Cohen's d in the title and asterisks for the
+    as a box plot per group, with Cohen's d in the title and asterisks for the
     FDR-corrected p. (b) Descriptive Cohen's d for every seed-target pair,
     spanning the same width as (a).
     """
@@ -616,13 +619,15 @@ def plot_h3_figure(
     for k, seed in enumerate(H3_SEEDS):
         ax = fig.add_subplot(top[0, k])
         row = stats.loc[seed]
-        raincloud(ax, values, seed, row["ancova_p_fdr"])
+        group_boxplot(ax, values, seed, row["ancova_p_fdr"])
         ax.set_xticks([0, 1], ["Non-\nusers", "Users"])
         ax.set_title(f"{seed}\nd = {row['cohens_d']:.2f}", fontsize=8)
         ax.tick_params(labelsize=7)
         if k == 0:
             ax.set_ylabel("Mean FC with targets (Fisher z)", fontsize=8)
-    bottom = fig.add_gridspec(1, 1, left=left, right=right - 0.1, top=0.435, bottom=0.11)
+    bottom = fig.add_gridspec(
+        1, 1, left=left, right=right - 0.1, top=0.435, bottom=0.11
+    )
     ax = fig.add_subplot(bottom[0, 0])
     grid = effects.to_numpy(dtype=float)
     image = ax.imshow(
