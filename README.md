@@ -72,7 +72,7 @@ tests); `notebooks/01–10` present every result as in the manuscript: sample, m
 QC, H1–H4, sensitivity analyses and the exploratory analyses E1–E5. They only
 read what the scripts wrote to `outputs/` (nothing is recomputed), run in
 under a minute (`make notebooks`, after `make kernel` once) and write the
-figures to `reports/figures/` (SVG, PNG) and the tables to `reports/tables/`.
+figures to `reports/figures/` (SVG, PNG, PDF) and the tables to `reports/tables/`.
 The executed notebooks are committed, so the results can be read on GitHub
 without running anything.
 
