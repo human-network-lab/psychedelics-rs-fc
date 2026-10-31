@@ -83,6 +83,14 @@ def set_style() -> None:
     plt.rcParams.update(
         {
             "figure.dpi": 110,
+            "font.family": "sans-serif",
+            "font.sans-serif": ["Helvetica", "Arial", "DejaVu Sans"],
+            "pdf.fonttype": 42,  # embed TrueType fonts so PDFs look the same everywhere
+            "mathtext.fontset": "custom",  # subscripts etc. in the same typeface
+            "mathtext.rm": "Helvetica",
+            "mathtext.it": "Helvetica:italic",
+            "mathtext.bf": "Helvetica:bold",
+            "ps.fonttype": 42,
             "savefig.dpi": 300,
             "font.size": 9,
             "axes.titlesize": 9,
@@ -465,7 +473,9 @@ def plot_overview(stats: pd.DataFrame) -> Figure:
         ]
         for x, text in zip((0.6, 0.82, 1.0), columns, strict=True):
             ax_text.text(x, ypos, text, fontsize=8, va="center", ha="right")
-    for x, text in zip((0.6, 0.82, 1.0), ("d [95% CI]", "p FDR", "BF₀₁"), strict=True):
+    for x, text in zip(
+        (0.6, 0.82, 1.0), ("d [95% CI]", "p FDR", r"BF$_{01}$"), strict=True
+    ):
         ax_text.text(
             x, -0.9, text, fontsize=8, va="center", ha="right", color=INK_SECONDARY
         )
