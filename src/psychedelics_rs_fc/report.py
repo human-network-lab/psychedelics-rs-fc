@@ -5,9 +5,9 @@ in the manuscript; nothing here recomputes a statistic. Figures go to
 ``reports/figures`` (SVG and PNG), tables to ``reports/tables`` (TSV).
 
 Colours: two groups from a colour-vision-deficiency-validated categorical
-palette (blue/orange: CVD ΔE 24.7, normal-vision ΔE 33.6), and a
-green-purple diverging map with a grey midpoint for effect sizes and
-correlations (unlike the group colours).
+palette (teal/purple: CVD ΔE 25.6, normal-vision ΔE 36.1), and a blue-red
+diverging map with a grey midpoint for effect sizes and correlations, whose
+ends differ from the group colours.
 """
 
 from __future__ import annotations
@@ -25,15 +25,14 @@ from psychedelics_rs_fc.config import load_config
 
 GROUP_ORDER = ["nonusers", "users"]
 GROUP_LABELS = {"nonusers": "Non-users", "users": "Users"}
-GROUP_COLORS = {"nonusers": "#2a78d6", "users": "#eb6834"}
+GROUP_COLORS = {"nonusers": "#1baf7a", "users": "#7b3294"}
 INK = "#0b0b0b"
 INK_SECONDARY = "#52514e"
 GRID = "#e4e3df"
-# Effect sizes and correlations: ColorBrewer PRGn (green negative, purple
-# positive, light grey midpoint), deliberately unlike the blue/orange group
-# colours so a heatmap is never read as group identity.
+# Effect sizes and correlations: blue (negative) - grey - red (positive);
+# the group colours (teal, purple) are kept apart from both ends.
 DIVERGING = LinearSegmentedColormap.from_list(
-    "green_grey_purple", ["#1b7837", "#7fbf7b", "#f0efec", "#af8dc3", "#762a83"]
+    "blue_grey_red", ["#184f95", "#6da7ec", "#f0efec", "#ef8a7a", "#b3261e"]
 )
 
 OUTCOME_LABELS = {
