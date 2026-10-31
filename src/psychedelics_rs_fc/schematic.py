@@ -149,8 +149,9 @@ def surface_images(
     shading: np.ndarray,
     surface_name: str = "pial",
     outlined: dict[str, nib.Nifti1Image] | None = None,
+    views: tuple[str, ...] = ("lateral", "medial"),
 ) -> list[np.ndarray]:
-    """Lateral and medial left-hemisphere images of ``regions`` (later on top).
+    """Left-hemisphere images of ``regions``, one per view (later regions on top).
 
     ``outlined`` regions get a light fill under the others and a contour on top.
     """
@@ -191,7 +192,7 @@ def surface_images(
 
         return draw
 
-    return [render_tight(draw_view(view)) for view in ("lateral", "medial")]
+    return [render_tight(draw_view(view)) for view in views]
 
 
 def slice_image(
@@ -236,7 +237,8 @@ def plot_design_figure(surface_name: str = "pial") -> plt.Figure:
     Rows: H1 (DN_A with the mPFC and PCC seeds of H1b), H2 (Yeo 7-network
     DMN, CON, SN), H3 (cortical seeds on the surface, amygdala seed on a
     coronal slice; the targets are named in the caption and shown in Figure 3),
-    H4 (SMN_B on the surface; caudate, putamen and thalamus on an axial slice).
+    H4 (SMN_B on the lateral surface, it has no medial parcels; caudate,
+    putamen and thalamus on an axial slice).
     ``plot_surface_regions(outlined=...)`` can still outline the H3 targets.
     """
     from psychedelics_rs_fc.parcellation import load_schaefer_atlas
@@ -304,7 +306,7 @@ def plot_design_figure(surface_name: str = "pial") -> plt.Figure:
     # layout in inches: every image in a row has the same gap, slices are
     # drawn smaller than the surfaces, rows are stacked with titles above
     width, left, gap = 7.4, 0.05, 0.16
-    surface_h, slice_h, title_h, row_gap = 1.2, 0.95, 0.28, 0.22
+    surface_h, slice_h, title_h, row_gap = 1.2, 1.1, 0.28, 0.22
     row_h = title_h + surface_h
     height = len(rows) * row_h + (len(rows) - 1) * row_gap + 0.05
     fig = plt.figure(figsize=(width, height))
@@ -322,8 +324,15 @@ def plot_design_figure(surface_name: str = "pial") -> plt.Figure:
         top = height - row * (row_h + row_gap)
         y_center = top - title_h - surface_h / 2
         x = left
+        # SMN_B has no medial parcels, so H4 shows the lateral view only
+        views = ("lateral",) if letter == "d" else ("lateral", "medial")
         for img in surface_images(
-            surf_regions, fsaverage, shading, surface_name, outlined=outlined
+            surf_regions,
+            fsaverage,
+            shading,
+            surface_name,
+            outlined=outlined,
+            views=views,
         ):
             x = place(img, x, y_center, surface_h) + gap
         names = list(surf_regions)
