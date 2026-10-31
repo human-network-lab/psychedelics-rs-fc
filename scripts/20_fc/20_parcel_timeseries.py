@@ -22,7 +22,10 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "src"))
 
 from psychedelics_rs_fc.config import load_config
 from psychedelics_rs_fc.io import find_subjects, make_filename
-from psychedelics_rs_fc.parcellation import extract_parcel_timeseries, load_schaefer_atlas
+from psychedelics_rs_fc.parcellation import (
+    extract_parcel_timeseries,
+    load_schaefer_atlas,
+)
 
 
 def run(config: dict, subject: str | None, n_parcels: int | None = None) -> None:
@@ -51,7 +54,9 @@ def run(config: dict, subject: str | None, n_parcels: int | None = None) -> None
 
         timeseries = extract_parcel_timeseries(cleaned_bold_path, atlas)
 
-        out_path = timeseries_dir / make_filename(sub=sub_id, atlas=atlas.name, suffix="timeseries")
+        out_path = timeseries_dir / make_filename(
+            sub=sub_id, atlas=atlas.name, suffix="timeseries"
+        )
         timeseries.to_csv(out_path, sep="\t", index=False)
         print(f"{sub_id}: wrote {out_path} {timeseries.shape}")
 
@@ -60,9 +65,13 @@ def main() -> None:
     parser = argparse.ArgumentParser(
         description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
     )
-    parser.add_argument("--subject", metavar="sub-XX", help="Process a single subject only")
     parser.add_argument(
-        "--n-parcels", type=int, help="Schaefer parcel count (default: primary from config)"
+        "--subject", metavar="sub-XX", help="Process a single subject only"
+    )
+    parser.add_argument(
+        "--n-parcels",
+        type=int,
+        help="Schaefer parcel count (default: primary from config)",
     )
     args = parser.parse_args()
 

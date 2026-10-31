@@ -13,8 +13,8 @@ from __future__ import annotations
 from pathlib import Path
 
 import pandas as pd
-from nilearn import image
 from nibabel import Nifti1Image
+from nilearn import image
 
 
 def clean_bold(

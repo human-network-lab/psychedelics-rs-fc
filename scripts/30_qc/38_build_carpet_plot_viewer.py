@@ -41,7 +41,9 @@ def run(config: dict, embed: bool) -> None:
 
     plot_paths = sorted(qc_plots_dir.glob(f"sub-*{PLOT_SUFFIX}"))
     if not plot_paths:
-        sys.exit(f"no carpet plots found in {qc_plots_dir} — run 35_plot_denoising_diagnostics.py first")
+        sys.exit(
+            f"no carpet plots found in {qc_plots_dir} — run 35_plot_denoising_diagnostics.py first"
+        )
 
     motion = (
         pd.read_csv(motion_summary_path, sep="\t", index_col="sub")
@@ -53,14 +55,18 @@ def run(config: dict, embed: bool) -> None:
     for plot_path in plot_paths:
         padded_sub = plot_path.name.removesuffix(PLOT_SUFFIX)  # e.g. "sub-001"
         n = int(re.search(r"\d+", padded_sub).group())
-        short_sub = f"sub-{n:02d}"  # matches motion_summary.tsv / fMRIPrep folder naming
+        short_sub = (
+            f"sub-{n:02d}"  # matches motion_summary.tsv / fMRIPrep folder naming
+        )
 
         meta = ""
         flagged = False
         if motion is not None and short_sub in motion.index:
             m = motion.loc[short_sub]
             flagged = bool(m["high_peak_motion"])
-            meta = f"mean FD {m['mean_fd']:.3f}mm &middot; {m['pct_flagged']:.1%} flagged"
+            meta = (
+                f"mean FD {m['mean_fd']:.3f}mm &middot; {m['pct_flagged']:.1%} flagged"
+            )
 
         if embed:
             encoded = base64.b64encode(plot_path.read_bytes()).decode("ascii")
@@ -79,9 +85,9 @@ def run(config: dict, embed: bool) -> None:
 
     sidebar_items = "\n".join(
         f'''      <li>
-        <button class="sub-btn{' flagged' if r['flagged'] else ''}" data-file="{r['file']}" data-sub="{r['id']}">
-          <span class="sub-id">{r['id']}</span>{' <span class="badge">high motion</span>' if r['flagged'] else ''}
-          <span class="sub-meta">{r['meta']}</span>
+        <button class="sub-btn{" flagged" if r["flagged"] else ""}" data-file="{r["file"]}" data-sub="{r["id"]}">
+          <span class="sub-id">{r["id"]}</span>{' <span class="badge">high motion</span>' if r["flagged"] else ""}
+          <span class="sub-meta">{r["meta"]}</span>
         </button>
       </li>'''
         for r in rows
@@ -153,7 +159,9 @@ def run(config: dict, embed: bool) -> None:
 </html>
 """
 
-    out_name = "carpet_plot_viewer_standalone.html" if embed else "carpet_plot_viewer.html"
+    out_name = (
+        "carpet_plot_viewer_standalone.html" if embed else "carpet_plot_viewer.html"
+    )
     out_path = qc_plots_dir / out_name
     out_path.write_text(html)
     size_mb = out_path.stat().st_size / 1_000_000
@@ -162,9 +170,13 @@ def run(config: dict, embed: bool) -> None:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser = argparse.ArgumentParser(
+        description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
+    )
     parser.add_argument(
-        "--embed", action="store_true", help="embed images inline for a single shareable file"
+        "--embed",
+        action="store_true",
+        help="embed images inline for a single shareable file",
     )
     args = parser.parse_args()
 

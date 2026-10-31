@@ -68,7 +68,11 @@ def compute_h4_values(
             seed_fc = pd.read_csv(
                 seed_fc_dir
                 / make_filename(
-                    sub=sub_id, seed=seed, atlas=atlas_name, metric="pearson", suffix="seedfc"
+                    sub=sub_id,
+                    seed=seed,
+                    atlas=atlas_name,
+                    metric="pearson",
+                    suffix="seedfc",
                 ),
                 sep="\t",
                 index_col="target",
@@ -82,7 +86,9 @@ def power_spheres_in_network(timeseries_dir: Path, network: str) -> list[str]:
     """Power spheres whose centre lies in a Schaefer 200 parcel of ``network``."""
     assignment = pd.read_csv(
         timeseries_dir
-        / make_filename(task=None, atlas=POWER_ATLAS, desc="schaefer200", suffix="assignment"),
+        / make_filename(
+            task=None, atlas=POWER_ATLAS, desc="schaefer200", suffix="assignment"
+        ),
         sep="\t",
     ).dropna(subset=["parcel"])
     in_network = assignment["parcel"].map(parse_network) == network
@@ -112,9 +118,13 @@ def run(config: dict, n_parcels: int | None = None, power264: bool = False) -> N
         smnb = select_parcels(atlas.labels[1:], TARGET_NETWORK)
     print(f"SMN_B: {len(smnb)} {atlas_name} ROIs")
 
-    values = compute_h4_values(cohort["sub"].tolist(), outputs_dir / "seed_fc", atlas_name, smnb)
+    values = compute_h4_values(
+        cohort["sub"].tolist(), outputs_dir / "seed_fc", atlas_name, smnb
+    )
     values.to_csv(
-        out_dir / make_filename(task=None, desc="h4", suffix="values"), sep="\t", index=False
+        out_dir / make_filename(task=None, desc="h4", suffix="values"),
+        sep="\t",
+        index=False,
     )
     data = cohort.merge(values, on="sub")
 
@@ -136,7 +146,9 @@ def run(config: dict, n_parcels: int | None = None, power264: bool = False) -> N
 
     primary = family(PREREGISTERED_ALTERNATIVES)
     for outcome, seed in SEEDS.items():
-        out_path = out_dir / make_filename(task=None, seed=seed, desc="smnb", suffix="stats")
+        out_path = out_dir / make_filename(
+            task=None, seed=seed, desc="smnb", suffix="stats"
+        )
         primary.loc[[outcome]].to_csv(out_path, sep="\t")
         print(f"wrote {out_path}")
 

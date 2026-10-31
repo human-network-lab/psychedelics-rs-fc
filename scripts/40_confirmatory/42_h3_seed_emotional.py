@@ -48,7 +48,11 @@ from psychedelics_rs_fc.config import load_config
 from psychedelics_rs_fc.io import make_filename
 from psychedelics_rs_fc.parcellation import load_schaefer_atlas
 from psychedelics_rs_fc.participants import build_analysis_cohort
-from psychedelics_rs_fc.seeds import H3_CORTICAL_TARGETS, H3_SUBCORTICAL_TARGETS, mean_seed_fc
+from psychedelics_rs_fc.seeds import (
+    H3_CORTICAL_TARGETS,
+    H3_SUBCORTICAL_TARGETS,
+    mean_seed_fc,
+)
 from psychedelics_rs_fc.stats import compare_family
 
 COVARIATES = ["age", "sex", "mean_fd"]
@@ -64,7 +68,9 @@ def targets_for(seed: str) -> list[str]:
     return [target for target in H3_TARGETS if target != seed]
 
 
-def compute_h3_values(subjects: list[str], seed_fc_dir: Path, atlas_name: str) -> pd.DataFrame:
+def compute_h3_values(
+    subjects: list[str], seed_fc_dir: Path, atlas_name: str
+) -> pd.DataFrame:
     rows = []
     for sub_id in subjects:
         row = {"sub": sub_id}
@@ -72,7 +78,11 @@ def compute_h3_values(subjects: list[str], seed_fc_dir: Path, atlas_name: str) -
             seed_fc = pd.read_csv(
                 seed_fc_dir
                 / make_filename(
-                    sub=sub_id, seed=seed, atlas=atlas_name, metric="pearson", suffix="seedfc"
+                    sub=sub_id,
+                    seed=seed,
+                    atlas=atlas_name,
+                    metric="pearson",
+                    suffix="seedfc",
                 ),
                 sep="\t",
                 index_col="target",
@@ -88,7 +98,9 @@ def compute_h3_values(subjects: list[str], seed_fc_dir: Path, atlas_name: str) -
 def run(config: dict, n_parcels: int | None = None, power264: bool = False) -> None:
     outputs_dir = Path(config["paths"]["outputs"])
     primary_parcels = config["parcellation"]["n_parcels_primary"]
-    atlas_name = load_schaefer_atlas(n_rois=n_parcels or primary_parcels, yeo_networks=17).name
+    atlas_name = load_schaefer_atlas(
+        n_rois=n_parcels or primary_parcels, yeo_networks=17
+    ).name
     if power264:
         atlas_name = POWER_ATLAS
     out_dir = outputs_dir / "confirmatory" / "h3_seed_emotional"
@@ -104,11 +116,17 @@ def run(config: dict, n_parcels: int | None = None, power264: bool = False) -> N
         config["subjects"]["exclude"],
     )
     for seed in SEEDS:
-        print(f"{seed}: {len(targets_for(seed))} targets — {', '.join(targets_for(seed))}")
+        print(
+            f"{seed}: {len(targets_for(seed))} targets — {', '.join(targets_for(seed))}"
+        )
 
-    values = compute_h3_values(cohort["sub"].tolist(), outputs_dir / "seed_fc", atlas_name)
+    values = compute_h3_values(
+        cohort["sub"].tolist(), outputs_dir / "seed_fc", atlas_name
+    )
     values.to_csv(
-        out_dir / make_filename(task=None, desc="h3", suffix="values"), sep="\t", index=False
+        out_dir / make_filename(task=None, desc="h3", suffix="values"),
+        sep="\t",
+        index=False,
     )
     data = cohort.merge(values, on="sub")
 
@@ -125,7 +143,9 @@ def run(config: dict, n_parcels: int | None = None, power264: bool = False) -> N
 
     primary = family(SEEDS)
     for seed in SEEDS:
-        out_path = out_dir / make_filename(task=None, seed=seed, desc="roi", suffix="stats")
+        out_path = out_dir / make_filename(
+            task=None, seed=seed, desc="roi", suffix="stats"
+        )
         primary.loc[[seed]].to_csv(out_path, sep="\t")
         print(f"wrote {out_path}")
 

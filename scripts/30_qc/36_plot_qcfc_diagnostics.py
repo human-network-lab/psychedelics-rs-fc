@@ -40,12 +40,16 @@ def run(config: dict) -> None:
     qcfc_matrix_path = qc_dir / "group_desc-qcfc_matrix.tsv"
     summary_path = qc_dir / "qcfc_summary.tsv"
     if not qcfc_matrix_path.exists() or not summary_path.exists():
-        sys.exit(f"{qcfc_matrix_path} / {summary_path} not found — run 31_qcfc_correlation.py first")
+        sys.exit(
+            f"{qcfc_matrix_path} / {summary_path} not found — run 31_qcfc_correlation.py first"
+        )
 
     qcfc = pd.read_csv(qcfc_matrix_path, sep="\t", index_col=0)
     summary = pd.read_csv(summary_path, sep="\t").iloc[0]
 
-    atlas = load_schaefer_atlas(n_rois=config["parcellation"]["n_parcels_primary"], yeo_networks=17)
+    atlas = load_schaefer_atlas(
+        n_rois=config["parcellation"]["n_parcels_primary"], yeo_networks=17
+    )
     distance = parcel_distance_matrix(parcel_centroids(atlas))
 
     fig = plot_qcfc_diagnostics(

@@ -76,7 +76,12 @@ def write_subject_maps(
         paths = {
             seed: out_dir
             / make_filename(
-                sub=sub_id, seed=seed, metric="pearson", desc="voxel", suffix="seedfc", ext="nii.gz"
+                sub=sub_id,
+                seed=seed,
+                metric="pearson",
+                desc="voxel",
+                suffix="seedfc",
+                ext="nii.gz",
             )
             for seed in SEEDS
         }
@@ -93,7 +98,9 @@ def write_subject_maps(
         seeds_ts = pd.read_csv(
             outputs_dir
             / "seed_timeseries"
-            / make_filename(sub=sub_id, atlas=SEED_ATLAS, desc="seeds", suffix="timeseries"),
+            / make_filename(
+                sub=sub_id, atlas=SEED_ATLAS, desc="seeds", suffix="timeseries"
+            ),
             sep="\t",
         )
         for seed, path in paths.items():
@@ -128,13 +135,20 @@ def run(config: dict, n_perm: int) -> None:
     mask_img = group_brain_mask(fmriprep_dir, subjects)
     nib.save(
         mask_img,
-        out_dir / make_filename(task=None, desc="brainmask", suffix="mask", ext="nii.gz"),
+        out_dir
+        / make_filename(task=None, desc="brainmask", suffix="mask", ext="nii.gz"),
     )
-    print(f"group mask: {int(np.asarray(mask_img.dataobj).sum())} voxels, {len(subjects)} subjects")
+    print(
+        f"group mask: {int(np.asarray(mask_img.dataobj).sum())} voxels, {len(subjects)} subjects"
+    )
 
     write_subject_maps(subjects, outputs_dir, mask_img, voxel_dir)
 
-    design = build_design_matrix(cohort, COVARIATES).drop(columns="const").reset_index(drop=True)
+    design = (
+        build_design_matrix(cohort, COVARIATES)
+        .drop(columns="const")
+        .reset_index(drop=True)
+    )
     rows = []
     for seed in SEEDS:
         maps = [
@@ -164,11 +178,17 @@ def run(config: dict, n_perm: int) -> None:
             n_jobs=6,
             tfce=True,
         )
-        for key, desc in [("t", "tstat"), ("tfce", "tfce"), ("logp_max_tfce", "logpfwe")]:
+        for key, desc in [
+            ("t", "tstat"),
+            ("tfce", "tfce"),
+            ("logp_max_tfce", "logpfwe"),
+        ]:
             nib.save(
                 result[key],
                 out_dir
-                / make_filename(task=None, seed=seed, desc="wholebrain", suffix=desc, ext="nii.gz"),
+                / make_filename(
+                    task=None, seed=seed, desc="wholebrain", suffix=desc, ext="nii.gz"
+                ),
             )
         logp = np.asarray(result["logp_max_tfce"].dataobj)
         x, y, z, t_peak = peak_mni(result["t"])
@@ -186,7 +206,9 @@ def run(config: dict, n_perm: int) -> None:
         )
         print(rows[-1])
 
-    summary_path = out_dir / make_filename(task=None, desc="wholebrain", suffix="summary")
+    summary_path = out_dir / make_filename(
+        task=None, desc="wholebrain", suffix="summary"
+    )
     pd.DataFrame(rows).to_csv(summary_path, sep="\t", index=False)
     print(f"wrote {summary_path}")
 

@@ -76,5 +76,7 @@ def build_analysis_cohort(
         cohort = cohort[~flagged].drop(columns="excluded")
     missing_fd = cohort.loc[cohort["mean_fd"].isna(), "sub"].tolist()
     if missing_fd:
-        raise ValueError(f"no mean FD for: {missing_fd} (run scripts/30_qc/30_motion_summary.py first)")
+        raise ValueError(
+            f"no mean FD for: {missing_fd} (run scripts/30_qc/30_motion_summary.py first)"
+        )
     return cohort.sort_values("sub").reset_index(drop=True)

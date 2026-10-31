@@ -31,25 +31,37 @@ def run(config: dict) -> None:
 
     missing_fields = clean[clean["age"].isna() | clean["sex"].isna()]
     if not missing_fields.empty:
-        sys.exit(f"Rows with missing age/sex after cleaning, needs manual review:\n{missing_fields}")
+        sys.exit(
+            f"Rows with missing age/sex after cleaning, needs manual review:\n{missing_fields}"
+        )
 
     fmriprep_dir = Path(config["paths"]["fmriprep"])
-    fmriprep_subs = {p.name for p in fmriprep_dir.iterdir() if p.is_dir() and p.name.startswith("sub-")}
+    fmriprep_subs = {
+        p.name
+        for p in fmriprep_dir.iterdir()
+        if p.is_dir() and p.name.startswith("sub-")
+    }
     participant_subs = set(clean["sub"])
 
     only_in_participants = participant_subs - fmriprep_subs
     only_in_fmriprep = fmriprep_subs - participant_subs
     if only_in_participants:
-        print(f"[WARN] in participants.tsv but no fMRIPrep folder: {sorted(only_in_participants)}")
+        print(
+            f"[WARN] in participants.tsv but no fMRIPrep folder: {sorted(only_in_participants)}"
+        )
     if only_in_fmriprep:
-        print(f"[WARN] fMRIPrep folder exists but not in participants.tsv: {sorted(only_in_fmriprep)}")
+        print(
+            f"[WARN] fMRIPrep folder exists but not in participants.tsv: {sorted(only_in_fmriprep)}"
+        )
 
     out_path = Path(config["subjects"]["file"])
     clean.to_csv(out_path, sep="\t", index=False)
 
     n_users = (clean["group"] == "users").sum()
     n_nonusers = (clean["group"] == "nonusers").sum()
-    print(f"wrote {out_path} ({len(clean)} participants: {n_users} users, {n_nonusers} nonusers)")
+    print(
+        f"wrote {out_path} ({len(clean)} participants: {n_users} users, {n_nonusers} nonusers)"
+    )
 
 
 def main() -> None:

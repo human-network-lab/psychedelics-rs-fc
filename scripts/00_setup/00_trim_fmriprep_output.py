@@ -28,8 +28,12 @@ import sys
 from pathlib import Path
 
 KEEP_FUNC_PATTERNS = [
-    re.compile(r".*_task-rest_space-MNI152NLin2009cAsym_desc-preproc_bold\.(nii\.gz|json)$"),
-    re.compile(r".*_task-rest_space-MNI152NLin2009cAsym_desc-brain_mask\.(nii\.gz|json)$"),
+    re.compile(
+        r".*_task-rest_space-MNI152NLin2009cAsym_desc-preproc_bold\.(nii\.gz|json)$"
+    ),
+    re.compile(
+        r".*_task-rest_space-MNI152NLin2009cAsym_desc-brain_mask\.(nii\.gz|json)$"
+    ),
     re.compile(r".*_task-rest_desc-confounds_timeseries\.(tsv|json)$"),
 ]
 
@@ -57,6 +61,7 @@ def collect_removals(subject_dir: Path) -> list[Path]:
 def remove(path: Path) -> None:
     if path.is_dir():
         import shutil
+
         shutil.rmtree(path)
     else:
         path.unlink()
@@ -66,7 +71,11 @@ def run(fmriprep_dir: Path, subject: str | None, execute: bool) -> None:
     subjects = (
         [fmriprep_dir / subject]
         if subject
-        else sorted(p for p in fmriprep_dir.iterdir() if p.is_dir() and p.name.startswith("sub-"))
+        else sorted(
+            p
+            for p in fmriprep_dir.iterdir()
+            if p.is_dir() and p.name.startswith("sub-")
+        )
     )
 
     total_removals = 0
@@ -101,10 +110,22 @@ def run(fmriprep_dir: Path, subject: str | None, execute: bool) -> None:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("fmriprep_dir", type=Path, help="Root fMRIPrep output directory (contains sub-* folders)")
-    parser.add_argument("--subject", metavar="sub-XX", help="Process a single subject only")
-    parser.add_argument("--execute", action="store_true", help="Actually remove files (default: dry-run)")
+    parser = argparse.ArgumentParser(
+        description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
+    )
+    parser.add_argument(
+        "fmriprep_dir",
+        type=Path,
+        help="Root fMRIPrep output directory (contains sub-* folders)",
+    )
+    parser.add_argument(
+        "--subject", metavar="sub-XX", help="Process a single subject only"
+    )
+    parser.add_argument(
+        "--execute",
+        action="store_true",
+        help="Actually remove files (default: dry-run)",
+    )
     args = parser.parse_args()
 
     if not args.fmriprep_dir.is_dir():

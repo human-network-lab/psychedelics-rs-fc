@@ -52,11 +52,16 @@ def test_group_level_filename():
 
 
 def test_accepts_sub_prefix():
-    assert make_filename(sub="sub-01", suffix="timeseries") == "sub-001_task-rest_timeseries.tsv"
+    assert (
+        make_filename(sub="sub-01", suffix="timeseries")
+        == "sub-001_task-rest_timeseries.tsv"
+    )
 
 
 def test_accepts_int_subject_id():
-    assert make_filename(sub=1, suffix="timeseries") == "sub-001_task-rest_timeseries.tsv"
+    assert (
+        make_filename(sub=1, suffix="timeseries") == "sub-001_task-rest_timeseries.tsv"
+    )
 
 
 def test_find_subjects_lists_sorted_subject_folders(tmp_path):

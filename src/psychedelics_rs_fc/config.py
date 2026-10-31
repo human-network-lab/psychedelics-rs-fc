@@ -14,7 +14,9 @@ def _find_repo_root(start: Path) -> Path:
     for parent in (start, *start.parents):
         if (parent / "pyproject.toml").exists():
             return parent
-    raise FileNotFoundError(f"could not locate repo root (no pyproject.toml) above {start}")
+    raise FileNotFoundError(
+        f"could not locate repo root (no pyproject.toml) above {start}"
+    )
 
 
 def load_config(path: Path | str | None = None) -> dict:

@@ -87,7 +87,8 @@ def build_grid_regions(reference_img: nib.Nifti1Image, n_parcels: int) -> dict:
     atlas = load_schaefer_atlas(n_rois=n_parcels, yeo_networks=17)
     schaefer = resample_labels_to_grid(nib.load(atlas.maps), reference_img)
     subcortical = resample_labels_to_grid(
-        load_harvard_oxford_regions(HO_SUBCORTICAL, bilateral(SUBCORTICAL_SEEDS)), reference_img
+        load_harvard_oxford_regions(HO_SUBCORTICAL, bilateral(SUBCORTICAL_SEEDS)),
+        reference_img,
     )
     cortical_targets = resample_labels_to_grid(
         load_harvard_oxford_regions(HO_CORTICAL, H3_CORTICAL_TARGETS), reference_img
@@ -96,7 +97,9 @@ def build_grid_regions(reference_img: nib.Nifti1Image, n_parcels: int) -> dict:
     # H3 targets in one label array: cortical targets 1..6, then the subcortical ones
     target_names = list(H3_CORTICAL_TARGETS) + H3_SUBCORTICAL_TARGETS
     targets = cortical_targets.copy()
-    for offset, name in enumerate(H3_SUBCORTICAL_TARGETS, start=len(H3_CORTICAL_TARGETS) + 1):
+    for offset, name in enumerate(
+        H3_SUBCORTICAL_TARGETS, start=len(H3_CORTICAL_TARGETS) + 1
+    ):
         target_voxels = subcortical == list(SUBCORTICAL_SEEDS).index(name) + 1
         if np.any(targets[target_voxels] > 0):
             raise ValueError(f"subcortical target {name!r} overlaps a cortical target")
@@ -138,11 +141,15 @@ def use_power_spheres(grid: dict, reference_img: nib.Nifti1Image) -> pd.DataFram
 
     sphere_labels = sphere_labels_on_grid(centers, POWER_RADIUS_MM, reference_img)
     for seed, seed_parcels in grid["cortical_seeds"].items():
-        spheres = assignment.loc[assignment["parcel"].isin(seed_parcels), "roi"].tolist()
+        spheres = assignment.loc[
+            assignment["parcel"].isin(seed_parcels), "roi"
+        ].tolist()
         if not spheres:
             raise ValueError(f"no Power sphere inside the {seed} parcels")
         grid["cortical_seeds"][seed] = spheres
-        grid["seed_masks"][seed] = np.isin(sphere_labels, [names.index(s) + 1 for s in spheres])
+        grid["seed_masks"][seed] = np.isin(
+            sphere_labels, [names.index(s) + 1 for s in spheres]
+        )
 
     grid["atlas_name"] = POWER_ATLAS
     grid["roi_labels"] = sphere_labels
@@ -150,7 +157,9 @@ def use_power_spheres(grid: dict, reference_img: nib.Nifti1Image) -> pd.DataFram
     return assignment
 
 
-def overlap_table(targets: np.ndarray, target_names: list[str], seed_masks: dict) -> pd.DataFrame:
+def overlap_table(
+    targets: np.ndarray, target_names: list[str], seed_masks: dict
+) -> pd.DataFrame:
     rows = []
     for seed, mask in seed_masks.items():
         for value, name in enumerate(target_names, start=1):
@@ -189,7 +198,10 @@ def seed_fc_table(
 
 
 def run(
-    config: dict, subject: str | None, n_parcels: int | None = None, power264: bool = False
+    config: dict,
+    subject: str | None,
+    n_parcels: int | None = None,
+    power264: bool = False,
 ) -> None:
     fmriprep_dir = Path(config["paths"]["fmriprep"])
     outputs_dir = Path(config["paths"]["outputs"])
@@ -214,13 +226,16 @@ def run(
 
     reference_img = nib.load(subjects[0][1])
     grid = build_grid_regions(
-        reference_img.slicer[..., 0], n_parcels or config["parcellation"]["n_parcels_primary"]
+        reference_img.slicer[..., 0],
+        n_parcels or config["parcellation"]["n_parcels_primary"],
     )
     if power264:
         assignment = use_power_spheres(grid, reference_img.slicer[..., 0])
         assignment.to_csv(
             timeseries_dir
-            / make_filename(task=None, atlas=POWER_ATLAS, desc="schaefer200", suffix="assignment"),
+            / make_filename(
+                task=None, atlas=POWER_ATLAS, desc="schaefer200", suffix="assignment"
+            ),
             sep="\t",
             index=False,
         )
@@ -230,7 +245,8 @@ def run(
 
     overlap = overlap_table(grid["targets"], target_names, grid["seed_masks"])
     overlap.to_csv(
-        seed_fc_dir / make_filename(task=None, atlas=atlas_name, desc="h3overlap", suffix="voxels"),
+        seed_fc_dir
+        / make_filename(task=None, atlas=atlas_name, desc="h3overlap", suffix="voxels"),
         sep="\t",
         index=False,
     )
@@ -256,16 +272,23 @@ def run(
 
         bold = bold_img.get_fdata(dtype=np.float32)
         if power264:
-            parcel_ts = region_mean_timeseries(bold, grid["roi_labels"], grid["roi_names"])
+            parcel_ts = region_mean_timeseries(
+                bold, grid["roi_labels"], grid["roi_names"]
+            )
             parcel_ts.to_csv(parcel_ts_path, sep="\t", index=False)
         else:
             parcel_ts = pd.read_csv(parcel_ts_path, sep="\t")
-        subcortical_ts = region_mean_timeseries(bold, grid["subcortical"], list(SUBCORTICAL_SEEDS))
+        subcortical_ts = region_mean_timeseries(
+            bold, grid["subcortical"], list(SUBCORTICAL_SEEDS)
+        )
         targets_ts = region_mean_timeseries(bold, grid["targets"], target_names)
         seeds_ts = pd.concat(
             [
                 pd.DataFrame(
-                    {s: mean_parcel_signal(parcel_ts, p) for s, p in grid["cortical_seeds"].items()}
+                    {
+                        s: mean_parcel_signal(parcel_ts, p)
+                        for s, p in grid["cortical_seeds"].items()
+                    }
                 ),
                 subcortical_ts,
             ],
@@ -273,13 +296,17 @@ def run(
         )
         seeds_ts.to_csv(
             seed_ts_dir
-            / make_filename(sub=sub_id, atlas=atlas_name, desc="seeds", suffix="timeseries"),
+            / make_filename(
+                sub=sub_id, atlas=atlas_name, desc="seeds", suffix="timeseries"
+            ),
             sep="\t",
             index=False,
         )
         targets_ts.to_csv(
             seed_ts_dir
-            / make_filename(sub=sub_id, atlas=atlas_name, desc="h3targets", suffix="timeseries"),
+            / make_filename(
+                sub=sub_id, atlas=atlas_name, desc="h3targets", suffix="timeseries"
+            ),
             sep="\t",
             index=False,
         )
@@ -295,7 +322,11 @@ def run(
             seed_fc.to_csv(
                 seed_fc_dir
                 / make_filename(
-                    sub=sub_id, seed=seed, atlas=atlas_name, metric="pearson", suffix="seedfc"
+                    sub=sub_id,
+                    seed=seed,
+                    atlas=atlas_name,
+                    metric="pearson",
+                    suffix="seedfc",
                 ),
                 sep="\t",
             )
@@ -306,9 +337,13 @@ def main() -> None:
     parser = argparse.ArgumentParser(
         description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
     )
-    parser.add_argument("--subject", metavar="sub-XX", help="Process a single subject only")
     parser.add_argument(
-        "--n-parcels", type=int, help="Schaefer parcel count (default: primary from config)"
+        "--subject", metavar="sub-XX", help="Process a single subject only"
+    )
+    parser.add_argument(
+        "--n-parcels",
+        type=int,
+        help="Schaefer parcel count (default: primary from config)",
     )
     parser.add_argument(
         "--power264",

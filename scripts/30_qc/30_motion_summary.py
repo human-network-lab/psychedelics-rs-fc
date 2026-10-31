@@ -31,9 +31,11 @@ import pandas as pd
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "src"))
 
 from psychedelics_rs_fc.config import load_config
-from psychedelics_rs_fc.qc import max_framewise_displacement, mean_framewise_displacement
 from psychedelics_rs_fc.io import RAW_CONFOUNDS_SUFFIX, find_subjects
-
+from psychedelics_rs_fc.qc import (
+    max_framewise_displacement,
+    mean_framewise_displacement,
+)
 
 
 def run(config: dict) -> None:
@@ -69,8 +71,15 @@ def run(config: dict) -> None:
     summary["excluded_cohort"] = summary.index.isin(manually_excluded_subs)
     summary = summary[
         [
-            "mean_fd", "max_fd", "high_peak_motion", "high_mean_motion", "excluded_cohort",
-            "n_volumes", "n_flagged", "pct_flagged", "excluded",
+            "mean_fd",
+            "max_fd",
+            "high_peak_motion",
+            "high_mean_motion",
+            "excluded_cohort",
+            "n_volumes",
+            "n_flagged",
+            "pct_flagged",
+            "excluded",
         ]
     ]
     summary = summary.sort_index()
@@ -80,7 +89,11 @@ def run(config: dict) -> None:
     summary.to_csv(out_path, sep="\t")
 
     print(f"wrote {out_path} ({len(summary)} subjects)")
-    print(summary[["mean_fd", "max_fd", "pct_flagged"]].describe().loc[["mean", "std", "min", "max"]])
+    print(
+        summary[["mean_fd", "max_fd", "pct_flagged"]]
+        .describe()
+        .loc[["mean", "std", "min", "max"]]
+    )
 
     for label, col, threshold_desc in [
         ("peak FD", "high_peak_motion", f">= {fd_threshold_peak}mm"),
@@ -90,11 +103,15 @@ def run(config: dict) -> None:
         if flagged.empty:
             print(f"No subjects flagged for {label} {threshold_desc}.")
         else:
-            print(f"[FLAG] {len(flagged)} subject(s) flagged for {label} {threshold_desc}: {list(flagged.index)}")
+            print(
+                f"[FLAG] {len(flagged)} subject(s) flagged for {label} {threshold_desc}: {list(flagged.index)}"
+            )
 
     if manually_excluded_subs:
-        print(f"[COHORT] {len(manually_excluded_subs)} subject(s) excluded via config subjects.exclude: "
-              f"{sorted(manually_excluded_subs)}")
+        print(
+            f"[COHORT] {len(manually_excluded_subs)} subject(s) excluded via config subjects.exclude: "
+            f"{sorted(manually_excluded_subs)}"
+        )
 
 
 def main() -> None:

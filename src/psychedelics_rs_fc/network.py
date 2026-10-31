@@ -87,12 +87,16 @@ def collapse_to_7networks(labels: list[str]) -> pd.Series:
     for label in labels:
         network = parse_network(label)
         if network not in COLLAPSE_17_TO_7:
-            raise ValueError(f"{label!r}: {network!r} is not a 17-network Schaefer name")
+            raise ValueError(
+                f"{label!r}: {network!r} is not a 17-network Schaefer name"
+            )
         networks[label] = COLLAPSE_17_TO_7[network]
     return pd.Series(networks, name="network")
 
 
-def match_parcels(atlas_from: Atlas, atlas_to: Atlas, min_overlap: float = 0.99) -> pd.Series:
+def match_parcels(
+    atlas_from: Atlas, atlas_to: Atlas, min_overlap: float = 0.99
+) -> pd.Series:
     """Label in ``atlas_to`` of every parcel of ``atlas_from``, by voxel overlap.
 
     Intended for two Schaefer versions with identical parcel boundaries but
@@ -152,7 +156,9 @@ def within_network_fc(fc: pd.DataFrame, parcels: list[str]) -> float:
     return float(np.mean(block[iu]))
 
 
-def between_network_fc(fc: pd.DataFrame, parcels_a: list[str], parcels_b: list[str]) -> float:
+def between_network_fc(
+    fc: pd.DataFrame, parcels_a: list[str], parcels_b: list[str]
+) -> float:
     """Mean Fisher-z FC over all parcel pairs with one parcel in each set.
 
     Raises
@@ -168,7 +174,9 @@ def between_network_fc(fc: pd.DataFrame, parcels_a: list[str], parcels_b: list[s
     return float(np.mean(fc.loc[parcels_a, parcels_b].to_numpy()))
 
 
-def seed_pair_fc(timeseries: pd.DataFrame, parcels_a: list[str], parcels_b: list[str]) -> float:
+def seed_pair_fc(
+    timeseries: pd.DataFrame, parcels_a: list[str], parcels_b: list[str]
+) -> float:
     """Fisher-z correlation between two seeds, each the mean signal of its parcels.
 
     Raises
@@ -186,7 +194,9 @@ def seed_pair_fc(timeseries: pd.DataFrame, parcels_a: list[str], parcels_b: list
     return float(np.arctanh(seed_a.corr(seed_b)))
 
 
-def select_parcels(labels: list[str], network: str, region: str | None = None) -> list[str]:
+def select_parcels(
+    labels: list[str], network: str, region: str | None = None
+) -> list[str]:
     """Parcels of one network (optionally one region within it), in input order.
 
     Raises
@@ -197,7 +207,8 @@ def select_parcels(labels: list[str], network: str, region: str | None = None) -
     selected = [
         label
         for label in labels
-        if parse_network(label) == network and (region is None or parse_region(label) == region)
+        if parse_network(label) == network
+        and (region is None or parse_region(label) == region)
     ]
     if not selected:
         raise ValueError(f"no parcels for network={network!r}, region={region!r}")

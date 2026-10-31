@@ -23,7 +23,9 @@ def max_framewise_displacement(framewise_displacement: pd.Series) -> float:
     return float(framewise_displacement.dropna().max())
 
 
-def compute_qcfc(fc_matrices: dict[str, pd.DataFrame], mean_fd: pd.Series) -> pd.DataFrame:
+def compute_qcfc(
+    fc_matrices: dict[str, pd.DataFrame], mean_fd: pd.Series
+) -> pd.DataFrame:
     """Edge-wise Spearman correlation between FC and mean FD, across subjects.
 
     The standard QC-FC diagnostic (Power et al., 2014; Parkes et al., 2018):
@@ -36,10 +38,14 @@ def compute_qcfc(fc_matrices: dict[str, pd.DataFrame], mean_fd: pd.Series) -> pd
     n_parcels = len(labels)
 
     fd = mean_fd.loc[subjects].to_numpy()
-    stacked = np.stack([fc_matrices[sub].to_numpy() for sub in subjects])  # (n_subjects, P, P)
+    stacked = np.stack(
+        [fc_matrices[sub].to_numpy() for sub in subjects]
+    )  # (n_subjects, P, P)
 
     iu = np.triu_indices(n_parcels, k=1)
-    edge_values = stacked[:, iu[0], iu[1]]  # (n_subjects, n_edges), no NaN (diagonal excluded)
+    edge_values = stacked[
+        :, iu[0], iu[1]
+    ]  # (n_subjects, n_edges), no NaN (diagonal excluded)
 
     ranked_edges = stats.rankdata(edge_values, axis=0)
     ranked_fd = stats.rankdata(fd)
@@ -58,7 +64,9 @@ def compute_qcfc(fc_matrices: dict[str, pd.DataFrame], mean_fd: pd.Series) -> pd
     return pd.DataFrame(qcfc, index=labels, columns=labels)
 
 
-def qcfc_significant_fraction(qcfc: pd.DataFrame, n_subjects: int, alpha: float = 0.05) -> float:
+def qcfc_significant_fraction(
+    qcfc: pd.DataFrame, n_subjects: int, alpha: float = 0.05
+) -> float:
     """Fraction of off-diagonal edges with a significant (uncorrected) QC-FC correlation."""
     r = qcfc.to_numpy()
     iu = np.triu_indices_from(r, k=1)
@@ -70,7 +78,9 @@ def qcfc_significant_fraction(qcfc: pd.DataFrame, n_subjects: int, alpha: float 
     return float(np.mean(p_values < alpha))
 
 
-def qcfc_distance_correlation(qcfc: pd.DataFrame, distance: pd.DataFrame) -> tuple[float, float]:
+def qcfc_distance_correlation(
+    qcfc: pd.DataFrame, distance: pd.DataFrame
+) -> tuple[float, float]:
     """Pearson correlation between the QC-FC vector and inter-parcel Euclidean
     distance (§4.1 Motion QC item 3; Parkes et al., 2018). Residual
     distance-dependence after cleaning shows up as a nonzero correlation here.
@@ -108,7 +118,9 @@ def mean_fc_per_subject(fc_matrices: dict[str, pd.DataFrame]) -> pd.Series:
     return pd.Series(means, name="mean_fc")
 
 
-def mean_fc_fd_correlation(mean_fc: pd.Series, mean_fd: pd.Series) -> tuple[float, float]:
+def mean_fc_fd_correlation(
+    mean_fc: pd.Series, mean_fd: pd.Series
+) -> tuple[float, float]:
     """Spearman correlation between participants' mean FC and mean FD (§4.1 item 1, literal).
 
     This is the preregistration's wording of the QC-FC criterion; the
@@ -158,8 +170,8 @@ def welch_ttest_by_group(values: pd.Series, groups: pd.Series) -> dict:
     return {
         "group_a": group_a,
         "group_b": group_b,
-        "n_a": int(len(x)),
-        "n_b": int(len(y)),
+        "n_a": len(x),
+        "n_b": len(y),
         "mean_a": float(x.mean()),
         "mean_b": float(y.mean()),
         "t": float(result["T"].iloc[0]),
@@ -201,9 +213,14 @@ def motion_match_groups(
             break
 
         higher_motion_group = (
-            result["group_a"] if result["mean_a"] > result["mean_b"] else result["group_b"]
+            result["group_a"]
+            if result["mean_a"] > result["mean_b"]
+            else result["group_b"]
         )
-        if row[f"n_{'a' if higher_motion_group == result['group_a'] else 'b'}"] <= min_group_size:
+        if (
+            row[f"n_{'a' if higher_motion_group == result['group_a'] else 'b'}"]
+            <= min_group_size
+        ):
             log_rows.append(row)
             break
 

@@ -38,7 +38,9 @@ def run(config: dict) -> None:
     participants_path = Path(config["subjects"]["file"])
     motion_summary_path = qc_dir / "motion_summary.tsv"
     if not participants_path.exists():
-        sys.exit(f"{participants_path} not found — run 01_make_participants_tsv.py first")
+        sys.exit(
+            f"{participants_path} not found — run 01_make_participants_tsv.py first"
+        )
     if not motion_summary_path.exists():
         sys.exit(f"{motion_summary_path} not found — run 30_motion_summary.py first")
 
@@ -48,16 +50,22 @@ def run(config: dict) -> None:
     merged = participants.join(motion_summary, how="inner")
     missing = set(participants.index) ^ set(motion_summary.index)
     if missing:
-        print(f"[WARN] subjects present in only one of participants/motion_summary: {sorted(missing)}")
+        print(
+            f"[WARN] subjects present in only one of participants/motion_summary: {sorted(missing)}"
+        )
 
     excluded_subs = set(config["subjects"]["exclude"])
     merged = merged.drop(index=excluded_subs, errors="ignore")
     if excluded_subs:
-        print(f"Excluding {len(excluded_subs)} subject(s) per config subjects.exclude: {sorted(excluded_subs)}")
+        print(
+            f"Excluding {len(excluded_subs)} subject(s) per config subjects.exclude: {sorted(excluded_subs)}"
+        )
     over_threshold = merged.index[merged["excluded"]].tolist()
     merged = merged.drop(index=over_threshold)
     if over_threshold:
-        print(f"Excluding {len(over_threshold)} subject(s) with >30% flagged volumes: {over_threshold}")
+        print(
+            f"Excluding {len(over_threshold)} subject(s) with >30% flagged volumes: {over_threshold}"
+        )
 
     mean_fd = merged["mean_fd"]
     groups = merged["group"]

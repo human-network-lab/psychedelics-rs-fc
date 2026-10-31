@@ -64,7 +64,10 @@ def network_sets(networks: pd.Series) -> dict[str, list[str]]:
 
 
 def compute_h2_values(
-    subjects: list[str], outputs_dir: Path, atlas_name: str, labelings: dict[str, pd.Series]
+    subjects: list[str],
+    outputs_dir: Path,
+    atlas_name: str,
+    labelings: dict[str, pd.Series],
 ) -> pd.DataFrame:
     sets = {suffix: network_sets(networks) for suffix, networks in labelings.items()}
     for suffix, parcels in sets.items():
@@ -76,7 +79,9 @@ def compute_h2_values(
         fc = pd.read_csv(
             outputs_dir
             / "fc"
-            / make_filename(sub=sub_id, atlas=atlas_name, metric="pearson", suffix="fc"),
+            / make_filename(
+                sub=sub_id, atlas=atlas_name, metric="pearson", suffix="fc"
+            ),
             sep="\t",
             index_col=0,
         )
@@ -109,9 +114,13 @@ def run(config: dict) -> None:
     n_disagree = int((labelings[""] != labelings["collapse"]).sum())
     print(f"7-network labelings disagree for {n_disagree} of {n_parcels} parcels")
 
-    values = compute_h2_values(cohort["sub"].tolist(), outputs_dir, atlas17.name, labelings)
+    values = compute_h2_values(
+        cohort["sub"].tolist(), outputs_dir, atlas17.name, labelings
+    )
     values.to_csv(
-        out_dir / make_filename(task=None, desc="h2", suffix="values"), sep="\t", index=False
+        out_dir / make_filename(task=None, desc="h2", suffix="values"),
+        sep="\t",
+        index=False,
     )
     data = cohort.merge(values, on="sub")
 

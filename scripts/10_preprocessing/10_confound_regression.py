@@ -25,7 +25,6 @@ from psychedelics_rs_fc.confounds import build_confound_regressors
 from psychedelics_rs_fc.io import BOLD_SUFFIX, find_subjects, make_filename
 
 
-
 def run(config: dict, subject: str | None) -> None:
     fmriprep_dir = Path(config["paths"]["fmriprep"])
     outputs_dir = Path(config["paths"]["outputs"])
@@ -63,7 +62,9 @@ def main() -> None:
     parser = argparse.ArgumentParser(
         description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
     )
-    parser.add_argument("--subject", metavar="sub-XX", help="Process a single subject only")
+    parser.add_argument(
+        "--subject", metavar="sub-XX", help="Process a single subject only"
+    )
     args = parser.parse_args()
 
     run(load_config(), args.subject)

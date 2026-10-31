@@ -59,8 +59,7 @@ def make_filename(
     """
     if sub is not None:
         sub_str = str(sub)
-        if sub_str.startswith("sub-"):
-            sub_str = sub_str[len("sub-") :]
+        sub_str = sub_str.removeprefix("sub-")
         entities = [f"sub-{int(sub_str):03d}"]
     else:
         entities = ["group"]

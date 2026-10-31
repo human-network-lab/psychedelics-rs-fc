@@ -71,14 +71,18 @@ def build_design_matrix(data: pd.DataFrame, covariates: list[str]) -> pd.DataFra
     design["group_users"] = (data["group"] == GROUP_TREATED).astype(float)
     for covariate in covariates:
         if covariate == "sex":
-            dummies = pd.get_dummies(data["sex"], prefix="sex", drop_first=True, dtype=float)
+            dummies = pd.get_dummies(
+                data["sex"], prefix="sex", drop_first=True, dtype=float
+            )
             design = design.join(dummies)
         else:
             design[covariate] = data[covariate].astype(float)
     return design
 
 
-def fit_ancova(outcome: pd.Series, design: pd.DataFrame, alternative: str = "two-sided") -> dict:
+def fit_ancova(
+    outcome: pd.Series, design: pd.DataFrame, alternative: str = "two-sided"
+) -> dict:
     """OLS fit of the ANCOVA model; returns the group effect and its test.
 
     Parameters
@@ -175,7 +179,9 @@ def permutation_pvalue(
     return float((n_extreme + 1) / (n_permutations + 1))
 
 
-def cohens_d_ci(users: np.ndarray, nonusers: np.ndarray, confidence: float = 0.95) -> dict:
+def cohens_d_ci(
+    users: np.ndarray, nonusers: np.ndarray, confidence: float = 0.95
+) -> dict:
     """Cohen's d (users − non-users, pooled SD) with its confidence interval.
 
     Parameters
@@ -243,7 +249,9 @@ def jzs_bayes_factors(
     }
 
 
-def tost_equivalence(users: np.ndarray, nonusers: np.ndarray, sesoi_d: float = 0.5) -> float:
+def tost_equivalence(
+    users: np.ndarray, nonusers: np.ndarray, sesoi_d: float = 0.5
+) -> float:
     """TOST p-value for equivalence within ±SESOI (given in Cohen's d units).
 
     The bound is converted to raw units with the pooled SD, so the test asks
@@ -263,7 +271,10 @@ def tost_equivalence(users: np.ndarray, nonusers: np.ndarray, sesoi_d: float = 0
     """
     n_users, n_nonusers = len(users), len(nonusers)
     pooled_sd = np.sqrt(
-        ((n_users - 1) * np.var(users, ddof=1) + (n_nonusers - 1) * np.var(nonusers, ddof=1))
+        (
+            (n_users - 1) * np.var(users, ddof=1)
+            + (n_nonusers - 1) * np.var(nonusers, ddof=1)
+        )
         / (n_users + n_nonusers - 2)
     )
     result = pg.tost(users, nonusers, bound=sesoi_d * pooled_sd, paired=False)
@@ -332,7 +343,9 @@ def compare_groups(
         "mean_users": float(users.mean()),
         "mean_nonusers": float(nonusers.mean()),
         **fit_ancova(y, design, alternative),
-        "perm_p": permutation_pvalue(y, design, n_permutations, alternative, random_seed),
+        "perm_p": permutation_pvalue(
+            y, design, n_permutations, alternative, random_seed
+        ),
         **cohens_d_ci(users, nonusers),
         **jzs_bayes_factors(users, nonusers, prior_widths, alternative),
         "tost_p": tost_equivalence(users, nonusers, sesoi_d),
@@ -354,7 +367,9 @@ def fdr_correct(p_values: list[float] | np.ndarray, alpha: float = 0.05) -> np.n
     np.ndarray
         Adjusted p-values, in input order.
     """
-    _, p_adjusted, _, _ = multipletests(np.asarray(p_values, dtype=float), alpha, "fdr_bh")
+    _, p_adjusted, _, _ = multipletests(
+        np.asarray(p_values, dtype=float), alpha, "fdr_bh"
+    )
     return p_adjusted
 
 
@@ -410,7 +425,9 @@ def compare_family(
 def _check_alternative(alternative: str) -> None:
     """Raise if ``alternative`` is not one the preregistration uses."""
     if alternative not in ALTERNATIVES:
-        raise ValueError(f"alternative must be one of {ALTERNATIVES}, got {alternative!r}")
+        raise ValueError(
+            f"alternative must be one of {ALTERNATIVES}, got {alternative!r}"
+        )
 
 
 def _jzs_bf10(t_value: float, nx: int, ny: int, r: float, alternative: str) -> float:
@@ -419,7 +436,9 @@ def _jzs_bf10(t_value: float, nx: int, ny: int, r: float, alternative: str) -> f
     sqrt_n_eff = np.sqrt(nx * ny / (nx + ny))
 
     def likelihood_times_prior(delta: float) -> float:
-        return stats.nct.pdf(t_value, df, delta * sqrt_n_eff) * stats.cauchy.pdf(delta, scale=r)
+        return stats.nct.pdf(t_value, df, delta * sqrt_n_eff) * stats.cauchy.pdf(
+            delta, scale=r
+        )
 
     upper = quad(likelihood_times_prior, 0, np.inf)[0]
     if alternative == "greater":

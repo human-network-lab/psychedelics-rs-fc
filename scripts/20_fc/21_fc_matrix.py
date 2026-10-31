@@ -63,7 +63,9 @@ def main() -> None:
     parser = argparse.ArgumentParser(
         description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
     )
-    parser.add_argument("--subject", metavar="sub-XX", help="Process a single subject only")
+    parser.add_argument(
+        "--subject", metavar="sub-XX", help="Process a single subject only"
+    )
     args = parser.parse_args()
 
     run(load_config(), args.subject)

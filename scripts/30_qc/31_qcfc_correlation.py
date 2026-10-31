@@ -60,21 +60,31 @@ def run(config: dict) -> None:
     excluded_subs = set(config["subjects"]["exclude"])
     motion_summary = motion_summary.drop(index=excluded_subs, errors="ignore")
     if excluded_subs:
-        print(f"Excluding {len(excluded_subs)} subject(s) per config subjects.exclude: {sorted(excluded_subs)}")
+        print(
+            f"Excluding {len(excluded_subs)} subject(s) per config subjects.exclude: {sorted(excluded_subs)}"
+        )
     over_threshold = motion_summary.index[motion_summary["excluded"]].tolist()
     motion_summary = motion_summary.drop(index=over_threshold)
     if over_threshold:
-        print(f"Excluding {len(over_threshold)} subject(s) with >30% flagged volumes: {over_threshold}")
+        print(
+            f"Excluding {len(over_threshold)} subject(s) with >30% flagged volumes: {over_threshold}"
+        )
     mean_fd = motion_summary["mean_fd"]
 
-    atlas = load_schaefer_atlas(n_rois=config["parcellation"]["n_parcels_primary"], yeo_networks=17)
+    atlas = load_schaefer_atlas(
+        n_rois=config["parcellation"]["n_parcels_primary"], yeo_networks=17
+    )
     atlas_name = atlas.name
 
     fc_matrices = {}
     for sub_id in mean_fd.index:
-        fc_path = fc_dir / make_filename(sub=sub_id, atlas=atlas_name, metric="pearson", suffix="fc")
+        fc_path = fc_dir / make_filename(
+            sub=sub_id, atlas=atlas_name, metric="pearson", suffix="fc"
+        )
         if not fc_path.exists():
-            print(f"[WARN] {fc_path} not found — skipping {sub_id} (run 20/21 first, or excluded)")
+            print(
+                f"[WARN] {fc_path} not found — skipping {sub_id} (run 20/21 first, or excluded)"
+            )
             continue
         fc_matrices[sub_id] = pd.read_csv(fc_path, sep="\t", index_col=0)
 
@@ -82,13 +92,17 @@ def run(config: dict) -> None:
     print(f"QC-FC over {n_subjects} subjects with both FC and motion data")
 
     qcfc = compute_qcfc(fc_matrices, mean_fd)
-    frac_significant = qcfc_significant_fraction(qcfc, n_subjects=n_subjects, alpha=ALPHA)
+    frac_significant = qcfc_significant_fraction(
+        qcfc, n_subjects=n_subjects, alpha=ALPHA
+    )
 
     centroids = parcel_centroids(atlas)
     distance = parcel_distance_matrix(centroids)
     distance_r, distance_p = qcfc_distance_correlation(qcfc, distance)
 
-    mean_fc_rho, mean_fc_p = mean_fc_fd_correlation(mean_fc_per_subject(fc_matrices), mean_fd)
+    mean_fc_rho, mean_fc_p = mean_fc_fd_correlation(
+        mean_fc_per_subject(fc_matrices), mean_fd
+    )
 
     out_path = qc_dir / make_filename(sub=None, task=None, desc="qcfc", suffix="matrix")
     qcfc.to_csv(out_path, sep="\t")
@@ -110,10 +124,14 @@ def run(config: dict) -> None:
 
     print(f"wrote {out_path}")
     print(f"wrote {summary_path}")
-    print(f"fraction of edges with significant (uncorrected, alpha={ALPHA}) QC-FC correlation: "
-          f"{frac_significant:.2%}")
-    print("If this fraction looks high relative to what's typically reported in the literature "
-          "(Parkes et al., 2018), consider tightening the FD threshold.")
+    print(
+        f"fraction of edges with significant (uncorrected, alpha={ALPHA}) QC-FC correlation: "
+        f"{frac_significant:.2%}"
+    )
+    print(
+        "If this fraction looks high relative to what's typically reported in the literature "
+        "(Parkes et al., 2018), consider tightening the FD threshold."
+    )
     print(
         f"QC-FC vs. inter-parcel distance: r={distance_r:.4f}, p={distance_p:.6f} "
         "(nonzero indicates residual distance-dependent motion contamination)"

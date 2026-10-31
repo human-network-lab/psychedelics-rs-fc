@@ -26,11 +26,15 @@ import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "src"))
 
-from psychedelics_rs_fc.confounds import build_spike_regressors, flagged_fraction
 from psychedelics_rs_fc.config import load_config
+from psychedelics_rs_fc.confounds import build_spike_regressors, flagged_fraction
 from psychedelics_rs_fc.denoise import clean_bold
-from psychedelics_rs_fc.io import BOLD_SUFFIX, RAW_CONFOUNDS_SUFFIX, find_subjects, make_filename
-
+from psychedelics_rs_fc.io import (
+    BOLD_SUFFIX,
+    RAW_CONFOUNDS_SUFFIX,
+    find_subjects,
+    make_filename,
+)
 
 
 def update_scrub_summary(summary_path: Path, sub_id: str, row: dict) -> None:
@@ -76,7 +80,9 @@ def run(config: dict, subject: str | None) -> None:
         regressors = pd.read_csv(regressors_path, sep="\t")
         # Drop any spike columns from a previous run of this script, so re-running
         # it (without re-running 10_confound_regression.py first) stays idempotent.
-        regressors = regressors.loc[:, ~regressors.columns.str.startswith("motion_outlier_")]
+        regressors = regressors.loc[
+            :, ~regressors.columns.str.startswith("motion_outlier_")
+        ]
         fd = pd.read_csv(raw_confounds_path, sep="\t")["framewise_displacement"]
         spikes = build_spike_regressors(fd, fd_threshold=fd_threshold)
 
@@ -105,7 +111,9 @@ def run(config: dict, subject: str | None) -> None:
             )
             continue
 
-        cleaned_img = clean_bold(bold_path, full_regressors, low_pass=bandpass_high, t_r=t_r)
+        cleaned_img = clean_bold(
+            bold_path, full_regressors, low_pass=bandpass_high, t_r=t_r
+        )
         out_path = cleaned_dir / make_filename(
             sub=sub_id, desc="cleaned", suffix="bold", ext="nii.gz"
         )
@@ -119,7 +127,9 @@ def main() -> None:
     parser = argparse.ArgumentParser(
         description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
     )
-    parser.add_argument("--subject", metavar="sub-XX", help="Process a single subject only")
+    parser.add_argument(
+        "--subject", metavar="sub-XX", help="Process a single subject only"
+    )
     args = parser.parse_args()
 
     run(load_config(), args.subject)

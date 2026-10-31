@@ -29,9 +29,14 @@ import pandas as pd
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "src"))
 
 from psychedelics_rs_fc.config import load_config
-from psychedelics_rs_fc.io import BOLD_SUFFIX, MASK_SUFFIX, RAW_CONFOUNDS_SUFFIX, find_subjects, make_filename
+from psychedelics_rs_fc.io import (
+    BOLD_SUFFIX,
+    MASK_SUFFIX,
+    RAW_CONFOUNDS_SUFFIX,
+    find_subjects,
+    make_filename,
+)
 from psychedelics_rs_fc.plotting import plot_denoising_diagnostics
-
 
 
 def run(config: dict, subject: str | None) -> None:
@@ -62,7 +67,9 @@ def run(config: dict, subject: str | None) -> None:
             )
             continue
 
-        fd = pd.read_csv(raw_confounds_path, sep="\t")["framewise_displacement"].fillna(0)
+        fd = pd.read_csv(raw_confounds_path, sep="\t")["framewise_displacement"].fillna(
+            0
+        )
 
         fig = plot_denoising_diagnostics(
             raw_bold_path,
@@ -73,7 +80,9 @@ def run(config: dict, subject: str | None) -> None:
             fd_threshold=fd_threshold,
             title=f"{sub_id} denoising QC",
         )
-        out_path = qc_plots_dir / make_filename(sub=sub_id, desc="denoising", suffix="qc", ext="png")
+        out_path = qc_plots_dir / make_filename(
+            sub=sub_id, desc="denoising", suffix="qc", ext="png"
+        )
         fig.savefig(out_path, dpi=120)
         plt.close(fig)
         print(f"{sub_id}: wrote {out_path}")
@@ -83,7 +92,9 @@ def main() -> None:
     parser = argparse.ArgumentParser(
         description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
     )
-    parser.add_argument("--subject", metavar="sub-XX", help="Process a single subject only")
+    parser.add_argument(
+        "--subject", metavar="sub-XX", help="Process a single subject only"
+    )
     args = parser.parse_args()
 
     run(load_config(), args.subject)

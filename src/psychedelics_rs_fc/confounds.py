@@ -18,7 +18,9 @@ import pandas as pd
 from nilearn.interfaces.fmriprep import load_confounds
 
 
-def build_confound_regressors(bold_path: Path | str, n_compcor: int = 5) -> pd.DataFrame:
+def build_confound_regressors(
+    bold_path: Path | str, n_compcor: int = 5
+) -> pd.DataFrame:
     """Build the confound regressor matrix for one subject's rest-run BOLD file.
 
     Parameters

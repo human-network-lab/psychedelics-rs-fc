@@ -20,8 +20,12 @@ def fake_fmriprep_func(tmp_path):
     func_dir = tmp_path / "sub-01" / "func"
     func_dir.mkdir(parents=True)
 
-    bold_path = func_dir / "sub-01_task-rest_space-MNI152NLin2009cAsym_desc-preproc_bold.nii.gz"
-    img = nib.Nifti1Image(np.random.rand(4, 4, 4, N_SCANS).astype("float32"), affine=np.eye(4))
+    bold_path = (
+        func_dir / "sub-01_task-rest_space-MNI152NLin2009cAsym_desc-preproc_bold.nii.gz"
+    )
+    img = nib.Nifti1Image(
+        np.random.rand(4, 4, 4, N_SCANS).astype("float32"), affine=np.eye(4)
+    )
     nib.save(img, bold_path)
 
     rng = np.random.default_rng(0)
@@ -43,12 +47,22 @@ def fake_fmriprep_func(tmp_path):
 
     confounds_df = pd.DataFrame(cols)
     confounds_df.to_csv(
-        func_dir / "sub-01_task-rest_desc-confounds_timeseries.tsv", sep="\t", index=False
+        func_dir / "sub-01_task-rest_desc-confounds_timeseries.tsv",
+        sep="\t",
+        index=False,
     )
 
-    meta = {c: {"Method": "aCompCor", "Mask": "WM"} for c in cols if c.startswith("w_comp_cor")}
+    meta = {
+        c: {"Method": "aCompCor", "Mask": "WM"}
+        for c in cols
+        if c.startswith("w_comp_cor")
+    }
     meta.update(
-        {c: {"Method": "aCompCor", "Mask": "CSF"} for c in cols if c.startswith("c_comp_cor")}
+        {
+            c: {"Method": "aCompCor", "Mask": "CSF"}
+            for c in cols
+            if c.startswith("c_comp_cor")
+        }
     )
     meta.update(
         {
@@ -57,7 +71,9 @@ def fake_fmriprep_func(tmp_path):
             if c.startswith("a_comp_cor")
         }
     )
-    (func_dir / "sub-01_task-rest_desc-confounds_timeseries.json").write_text(json.dumps(meta))
+    (func_dir / "sub-01_task-rest_desc-confounds_timeseries.json").write_text(
+        json.dumps(meta)
+    )
 
     return bold_path
 
@@ -76,10 +92,14 @@ def test_build_confound_regressors_selects_expected_columns(fake_fmriprep_func):
 
     assert {f"w_comp_cor_{i:02d}" for i in range(5)}.issubset(confounds.columns)
     assert {f"c_comp_cor_{i:02d}" for i in range(5)}.issubset(confounds.columns)
-    assert not any(c.startswith("w_comp_cor_0") and int(c[-2:]) >= 5 for c in confounds.columns)
+    assert not any(
+        c.startswith("w_comp_cor_0") and int(c[-2:]) >= 5 for c in confounds.columns
+    )
 
     assert not any(c.startswith("a_comp_cor") for c in confounds.columns)
-    assert not any(c in ("framewise_displacement", "std_dvars", "dvars") for c in confounds.columns)
+    assert not any(
+        c in ("framewise_displacement", "std_dvars", "dvars") for c in confounds.columns
+    )
 
     assert any(c.startswith("cosine") for c in confounds.columns)
 
@@ -92,7 +112,9 @@ def test_spike_regressors_flags_fd_and_subsequent_volume():
     spikes = build_spike_regressors(fd, fd_threshold=0.5)
 
     assert spikes.shape == (10, 4)
-    flagged_volumes = {int(np.flatnonzero(spikes[col].to_numpy())[0]) for col in spikes.columns}
+    flagged_volumes = {
+        int(np.flatnonzero(spikes[col].to_numpy())[0]) for col in spikes.columns
+    }
     assert flagged_volumes == {2, 3, 4, 5}
     assert (spikes.sum(axis=0) == 1).all()
 
@@ -102,7 +124,9 @@ def test_spike_regressors_dedupes_overlapping_flags():
 
     spikes = build_spike_regressors(fd, fd_threshold=0.5)
 
-    flagged_volumes = {int(np.flatnonzero(spikes[col].to_numpy())[0]) for col in spikes.columns}
+    flagged_volumes = {
+        int(np.flatnonzero(spikes[col].to_numpy())[0]) for col in spikes.columns
+    }
     assert flagged_volumes == {1, 2, 3}
     assert spikes.shape[1] == 3
 

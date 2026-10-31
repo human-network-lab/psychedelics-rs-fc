@@ -60,7 +60,9 @@ def compute_h1_values(
         fc = pd.read_csv(
             outputs_dir
             / "fc"
-            / make_filename(sub=sub_id, atlas=atlas_name, metric="pearson", suffix="fc"),
+            / make_filename(
+                sub=sub_id, atlas=atlas_name, metric="pearson", suffix="fc"
+            ),
             sep="\t",
             index_col=0,
         )
@@ -92,11 +94,17 @@ def run(config: dict) -> None:
         pd.read_csv(outputs_dir / "qc" / "motion_summary.tsv", sep="\t"),
         config["subjects"]["exclude"],
     )
-    atlas = load_schaefer_atlas(n_rois=config["parcellation"]["n_parcels_primary"], yeo_networks=17)
+    atlas = load_schaefer_atlas(
+        n_rois=config["parcellation"]["n_parcels_primary"], yeo_networks=17
+    )
 
-    values = compute_h1_values(cohort["sub"].tolist(), outputs_dir, atlas.name, atlas.labels[1:])
+    values = compute_h1_values(
+        cohort["sub"].tolist(), outputs_dir, atlas.name, atlas.labels[1:]
+    )
     values.to_csv(
-        out_dir / make_filename(task=None, desc="h1", suffix="values"), sep="\t", index=False
+        out_dir / make_filename(task=None, desc="h1", suffix="values"),
+        sep="\t",
+        index=False,
     )
 
     family = compare_family(

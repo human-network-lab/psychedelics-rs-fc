@@ -23,8 +23,12 @@ def test_clean_participants_drops_non_participant_rows_and_maps_values():
                 Gender="Female (nie wchodzi do analizy)",
                 Age="24(nie)",
             ),  # flagged exclusion, dirty Group value
-            _raw_row(Sub_id="64 (przerwane)", Age=24),  # discontinued mid-scan, Group left blank
-            _raw_row(Sub_id=67, Group="Non-users", Gender="Male", Age=24),  # int Sub_id, not str
+            _raw_row(
+                Sub_id="64 (przerwane)", Age=24
+            ),  # discontinued mid-scan, Group left blank
+            _raw_row(
+                Sub_id=67, Group="Non-users", Gender="Male", Age=24
+            ),  # int Sub_id, not str
             _raw_row(Sub_id="03", Group="Users", Gender="Male", Age=33),
         ]
     )
@@ -59,7 +63,10 @@ def _participants():
 
 def _motion():
     return pd.DataFrame(
-        {"sub": ["sub-04", "sub-03", "sub-02", "sub-01"], "mean_fd": [0.1, 0.2, 0.3, 0.4]}
+        {
+            "sub": ["sub-04", "sub-03", "sub-02", "sub-01"],
+            "mean_fd": [0.1, 0.2, 0.3, 0.4],
+        }
     )
 
 
