@@ -93,11 +93,16 @@ exists for the scripts that need seed FC rather than the full FC matrix.
 
 ## 6. Coding standards
 
+- Format and lint with `ruff` — `ruff format` then `ruff check` before a PR
+- NumPy-style docstring + type hints on every `src/` function
 - New functions in `src/` → matching test in `tests/`
 - No hardcoded paths — all paths via `config/config.yaml`
+- No f-string filenames — build them with `make_filename` (`src/psychedelics_rs_fc/io.py`)
 - No data files committed (`.gitignore` covers common formats)
 - `notebooks/` = exploration only; clean up into `src/` before a PR
 - Follow naming conventions in `docs/naming.md` strictly
+
+Full code style guide (function anatomy, docstrings, line length): `docs/style.md`.
 
 ## 7. Using Claude
 

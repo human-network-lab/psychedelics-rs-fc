@@ -36,6 +36,15 @@ Never commit data files. Never hardcode absolute paths.
 - Tests: `pytest tests/`
 - Linting: `ruff check src/`
 
+## Code style
+
+Defined in `docs/style.md`. Summary:
+- Format + lint with `ruff` (88-char lines, double quotes, ruff-ordered imports)
+- NumPy-style docstring + type hints on every `src/` function (`x | None`, not `Optional`)
+- Functions are `snake_case`, verb-first, short and single-purpose; fail loudly with `raise`
+- No hardcoded paths; no f-string filenames — use `make_filename` from `io.py`
+- Prefer maintained libraries over reimplementing
+
 ## Naming conventions
 
 Defined in `docs/naming.md`. Summary:
