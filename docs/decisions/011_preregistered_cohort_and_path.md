@@ -32,12 +32,43 @@ sensitivity analysis.
 Results: `docs/analysis_log.md`, entries of 2026-10-30 (primary) and
 2026-10-29 (N=62).
 
-## Status: as preregistered, with one point to state in Methods
+## Status: deviation from the registered text — tightening stops at FD 0.3 mm
 
-After tightening, the QC-FC criterion is still significant (N=64, ρ = 0.33,
-p = 0.009). The preregistration names no step beyond the tightened
-threshold; mean FD is a covariate in every confirmatory model, and the
-edge-wise QC-FC fraction falls from 14.1 % (N=67, FD 0.5) to 9.6 %.
+PI decision, 2026-10-31. The registered form on OSF
+([28mjc](https://osf.io/28mjc), analysis plan, motion QC item 1) tightens the
+FD threshold "iteratively until QC–FC is non-significant"; the local
+`preregistration/preregistration_amendment.md` (§4.1) says only "If
+significant, tighten FD threshold." The primary analysis stops at FD 0.3 mm
+(N=64), the first tightening step.
+
+| FD (mm) | N (users / non-users) | ρ (mean FC, mean FD) | p | QC-FC edges | Welch p |
+|---|---|---|---|---|---|
+| 0.5 | 67 (33 / 34) | 0.39 | 0.001 | 14.1 % | |
+| 0.3 | 64 (32 / 32) | 0.33 | 0.009 | 9.6 % | 0.58 |
+| 0.2 | 57 (28 / 29) | 0.32 | 0.016 | 6.1 % | 0.70 |
+
+FD 0.15 would leave N=34 and FD 0.1 N=6 (> 30 % rule only).
+
+Reasons: the criterion stops responding to the threshold after 0.3 mm
+(ρ 0.33 → 0.32) while each further step removes participants, so the
+iteration does not reach a non-significant criterion before the sample is
+lost. Groups do not differ in motion (Welch p = 0.58), mean FD is a
+covariate in every confirmatory model, and the edge-wise QC-FC fraction
+falls from 14.1 % to 9.6 %. The remaining mean FC–mean FD association is
+expected without GSR (decision 001).
+
+Timing: the iterative clause was found when the registered form was
+checked on 2026-10-30, after the confirmatory analyses at FD 0.3 mm had
+been run; the FD 0.2 run is QC only (`docs/analysis_log.md`).
+
+Methods / deviations table (draft):
+
+> The registered rule tightens the FD threshold iteratively until the
+> QC–FC criterion is non-significant. The criterion did not change beyond
+> FD 0.3 mm (ρ = 0.33 at 0.3 mm, 0.32 at 0.2 mm, where 10 participants
+> exceeded the 30 % rule; FD 0.15 mm would leave N = 34), so tightening
+> stopped at 0.3 mm. This was decided after the confirmatory analyses at
+> FD 0.3 mm had been run.
 
 ## Rationale
 
