@@ -101,3 +101,12 @@ def test_plot_h3_figure_returns_figure():
     )
     effects.loc["amygdala", "amygdala"] = np.nan
     assert isinstance(report.plot_h3_figure(values, stats, effects), Figure)
+
+
+def test_significance_stars():
+    assert [report.significance_stars(p) for p in (0.2, 0.04, 0.009, 0.0001)] == [
+        "",
+        "*",
+        "**",
+        "***",
+    ]

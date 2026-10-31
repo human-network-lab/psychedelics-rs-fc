@@ -199,6 +199,71 @@ def results_table(
     return pd.DataFrame(rows)
 
 
+def significance_stars(p: float) -> str:
+    """Asterisks for an FDR-corrected p: * < .05, ** < .01, *** < .001; else ''."""
+    return "***" if p < 0.001 else "**" if p < 0.01 else "*" if p < 0.05 else ""
+
+
+def raincloud(
+    ax, data: pd.DataFrame, outcome: str, p_fdr: float | None = None, seed: int = 0
+) -> None:
+    """Raincloud plot of one outcome by group (Allen et al., 2019).
+
+    For each group: a half violin (kernel density) to the right, the
+    participants as jittered points to the left, and the mean with its 95% CI
+    between them. With ``p_fdr`` below .05 a bracket with asterisks is drawn
+    over the two groups.
+    """
+    from scipy.stats import gaussian_kde
+
+    rng = np.random.default_rng(seed)
+    tops = []
+    for x, group in enumerate(GROUP_ORDER):
+        values = data.loc[data["group"] == group, outcome].dropna().to_numpy()
+        color = GROUP_COLORS[group]
+        grid = np.linspace(values.min(), values.max(), 200)
+        density = gaussian_kde(values)(grid)
+        density = 0.32 * density / density.max()
+        ax.fill_betweenx(
+            grid, x + 0.04, x + 0.04 + density, color=color, alpha=0.35, lw=0
+        )
+        ax.plot(x + 0.04 + density, grid, color=color, lw=0.9)
+        ax.scatter(
+            x - 0.2 + rng.uniform(-0.07, 0.07, len(values)),
+            values,
+            s=9,
+            color=color,
+            alpha=0.7,
+            linewidths=0,
+        )
+        ci = 1.96 * values.std(ddof=1) / np.sqrt(len(values))
+        ax.errorbar(
+            x - 0.04,
+            values.mean(),
+            yerr=ci,
+            fmt="o",
+            color=INK,
+            ms=3.5,
+            lw=1.3,
+            capsize=0,
+        )
+        tops.append(values.max())
+    ax.set_xticks([0, 1], [GROUP_LABELS[g] for g in GROUP_ORDER])
+    ax.set_xlim(-0.45, 1.45)
+    low, high = data[outcome].min(), data[outcome].max()
+    if low < 0 < high:
+        ax.axhline(0, color=GRID, lw=0.8, zorder=0)
+    stars = significance_stars(p_fdr) if p_fdr is not None else ""
+    span = high - low
+    if stars:
+        y = max(tops) + 0.08 * span
+        ax.plot(
+            [0, 0, 1, 1], [y - 0.03 * span, y, y, y - 0.03 * span], color=INK, lw=0.9
+        )
+        ax.text(0.5, y, stars, ha="center", va="bottom", fontsize=10, color=INK)
+    ax.set_ylim(low - 0.05 * span, high + 0.22 * span)
+
+
 def plot_group_values(
     data: pd.DataFrame,
     outcomes: list[str],
@@ -207,16 +272,17 @@ def plot_group_values(
     ylabel: str = "Mean Fisher-z FC",
     ncols: int | None = None,
 ) -> Figure:
-    """One panel per outcome: individual values per group with mean ± 95% CI.
+    """One raincloud panel per outcome (`raincloud`), scales not shared.
 
     Parameters
     ----------
     data : pd.DataFrame
         One row per subject with ``group`` and every outcome column.
     outcomes : list of str
-        Columns to plot, one panel each (scales differ, so axes are not shared).
+        Columns to plot, one panel each.
     stats : pd.DataFrame, optional
-        Stats indexed by outcome; adds ``d`` and FDR-corrected p to the title.
+        Stats indexed by outcome; adds Cohen's d to the title and asterisks
+        for the FDR-corrected ANCOVA p.
     """
     labels = labels or OUTCOME_LABELS
     ncols = ncols or len(outcomes)
@@ -224,41 +290,14 @@ def plot_group_values(
     fig, axes = plt.subplots(
         nrows, ncols, figsize=(2.0 * ncols, 2.8 * nrows), squeeze=False
     )
-    rng = np.random.default_rng(0)
     for ax, outcome in zip(axes.flat, outcomes, strict=False):
-        for x, group in enumerate(GROUP_ORDER):
-            values = data.loc[data["group"] == group, outcome].dropna().to_numpy()
-            jitter = rng.uniform(-0.12, 0.12, size=len(values))
-            ax.scatter(
-                x + jitter,
-                values,
-                s=14,
-                color=GROUP_COLORS[group],
-                alpha=0.55,
-                linewidths=0,
-            )
-            mean = values.mean()
-            ci = 1.96 * values.std(ddof=1) / np.sqrt(len(values))
-            ax.errorbar(
-                x + 0.3,
-                mean,
-                yerr=ci,
-                fmt="o",
-                color=INK,
-                markersize=4,
-                capsize=0,
-                lw=1.5,
-            )
-        ax.set_xticks([0, 1], [GROUP_LABELS[g] for g in GROUP_ORDER])
-        ax.set_xlim(-0.5, 1.6)
-        title = labels.get(outcome, outcome)
+        p_fdr, title = None, labels.get(outcome, outcome)
         if stats is not None and outcome in stats.index:
             row = stats.loc[outcome]
-            title += f"\nd = {row['cohens_d']:.2f}\np FDR = {row['ancova_p_fdr']:.3f}"
+            p_fdr = row["ancova_p_fdr"]
+            title += f"\nd = {row['cohens_d']:.2f}"
+        raincloud(ax, data, outcome, p_fdr)
         ax.set_title(title, loc="left")
-        low, high = data[outcome].min(), data[outcome].max()
-        if low < 0 < high:
-            ax.axhline(0, color=GRID, lw=0.8, zorder=0)
     for ax in axes.flat[len(outcomes) :]:
         ax.set_visible(False)
     for row_axes in axes:
@@ -561,42 +600,26 @@ def plot_h3_figure(
 ) -> Figure:
     """Figure 3: H3 seed connectivity by group and effect sizes per target.
 
-    (a) For each seed, individual mean seed-to-target FC per group with group
-    mean and 95% CI; titles give Cohen's d and FDR-corrected p (bold when
-    p FDR < .05). (b) Descriptive Cohen's d for every seed-target pair.
+    (a) For each seed, the H3 outcome (mean FC with the seven target regions)
+    as a raincloud per group, with Cohen's d in the title and asterisks for the
+    FDR-corrected p. (b) Descriptive Cohen's d for every seed-target pair,
+    spanning the same width as (a).
     """
-    fig = plt.figure(figsize=(7.2, 5.4))
+    left, right = 0.08, 0.99
+    fig = plt.figure(figsize=(7.2, 5.6))
     top = fig.add_gridspec(
-        1, len(H3_SEEDS), left=0.07, right=0.99, top=0.84, bottom=0.56, wspace=0.42
+        1, len(H3_SEEDS), left=left, right=right, top=0.85, bottom=0.57, wspace=0.45
     )
-    rng = np.random.default_rng(0)
     for k, seed in enumerate(H3_SEEDS):
         ax = fig.add_subplot(top[0, k])
-        for x, group in enumerate(GROUP_ORDER):
-            v = values.loc[values["group"] == group, seed].dropna().to_numpy()
-            ax.scatter(
-                x + rng.uniform(-0.13, 0.13, len(v)),
-                v,
-                s=10,
-                color=GROUP_COLORS[group],
-                alpha=0.6,
-                linewidths=0,
-            )
-            ci = 1.96 * v.std(ddof=1) / np.sqrt(len(v))
-            ax.errorbar(x + 0.32, v.mean(), yerr=ci, fmt="o", color=INK, ms=3.5, lw=1.4)
-        ax.set_xticks([0, 1], ["Non-\nusers", "Users"])
-        ax.set_xlim(-0.45, 1.6)
         row = stats.loc[seed]
-        significant = row["ancova_p_fdr"] < 0.05
-        ax.set_title(
-            f"{seed}\nd = {row['cohens_d']:.2f}\np FDR = {row['ancova_p_fdr']:.3f}",
-            fontsize=8,
-            fontweight="bold" if significant else "normal",
-        )
+        raincloud(ax, values, seed, row["ancova_p_fdr"])
+        ax.set_xticks([0, 1], ["Non-\nusers", "Users"])
+        ax.set_title(f"{seed}\nd = {row['cohens_d']:.2f}", fontsize=8)
         ax.tick_params(labelsize=7)
         if k == 0:
-            ax.set_ylabel("Seed–target FC (Fisher z)", fontsize=8)
-    bottom = fig.add_gridspec(1, 1, left=0.13, right=0.86, top=0.37, bottom=0.1)
+            ax.set_ylabel("Mean FC with targets (Fisher z)", fontsize=8)
+    bottom = fig.add_gridspec(1, 1, left=left, right=right - 0.1, top=0.38, bottom=0.1)
     ax = fig.add_subplot(bottom[0, 0])
     grid = effects.to_numpy(dtype=float)
     image = ax.imshow(
@@ -613,17 +636,24 @@ def plot_h3_figure(
     ax.set_yticks(range(grid.shape[0]), effects.index, fontsize=8)
     ax.tick_params(length=0)
     ax.spines[:].set_visible(False)
-    colorbar = fig.colorbar(image, ax=ax, fraction=0.035, pad=0.02)
+    cax = fig.add_axes([right - 0.085, 0.1, 0.012, 0.28])
+    colorbar = fig.colorbar(image, cax=cax)
     colorbar.set_label("Cohen's d", fontsize=8)
     colorbar.set_ticks([-0.8, -0.4, 0, 0.4, 0.8])
     colorbar.ax.tick_params(labelsize=7)
     fig.text(0.01, 0.97, "a", fontsize=10, fontweight="bold", va="top")
-    fig.text(0.04, 0.97, "Seed-to-target connectivity by group", fontsize=9, va="top")
-    fig.text(0.01, 0.44, "b", fontsize=10, fontweight="bold", va="top")
     fig.text(
         0.04,
-        0.44,
-        "Group difference per target region (descriptive)",
+        0.97,
+        "Seed connectivity with the target regions (mean of the seven targets)",
+        fontsize=9,
+        va="top",
+    )
+    fig.text(0.01, 0.45, "b", fontsize=10, fontweight="bold", va="top")
+    fig.text(
+        0.04,
+        0.45,
+        "Group difference for each target region (descriptive)",
         fontsize=9,
         va="top",
     )
