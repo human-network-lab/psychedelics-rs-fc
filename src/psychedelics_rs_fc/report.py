@@ -90,6 +90,8 @@ def set_style() -> None:
             "mathtext.rm": "Helvetica",
             "mathtext.it": "Helvetica:italic",
             "mathtext.bf": "Helvetica:bold",
+            "mathtext.cal": "Helvetica",  # no lookup of a cursive face
+            "mathtext.sf": "Helvetica",
             "ps.fonttype": 42,
             "savefig.dpi": 300,
             "font.size": 9,
