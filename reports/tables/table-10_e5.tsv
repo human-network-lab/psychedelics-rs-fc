@@ -1,0 +1,7 @@
+Test	Tail	Users M	Non-users M	d [95% CI]	ANCOVA p	p FDR	perm. p	BF01	TOST p
+Mean of three Girn pairs	two	0.025	0.017	0.11 [-0.39, 0.61]	0.769	0.769	0.773	3.58	0.064
+DN_A–VIS_B	two	0.072	0.056	0.13 [-0.37, 0.63]	0.649	0.649	0.645	3.47	0.074
+DN_A–SMN_B	two	-0.038	-0.059	0.19 [-0.32, 0.69]	0.520	0.649	0.523	3.10	0.106
+FPN_A–SMN_B	two	0.042	0.053	-0.11 [-0.61, 0.39]	0.504	0.649	0.506	3.60	0.062
+Transmodal × unimodal	two	0.016	0.008	0.12 [-0.38, 0.62]	0.801	0.979	0.797	3.56	0.066
+Transmodal × unimodal + DAN	two	0.019	0.014	0.07 [-0.43, 0.57]	0.979	0.979	0.978	3.78	0.046

@@ -6,12 +6,14 @@
 #   make wholebrain   H3 seed-to-voxel maps (descriptive, §3 H3)
 #   make exploratory  E1-E5 (exploratory, §4.5)
 #   make qc-plots     optional visual QC (carpet plots, QC-FC, motion matching)
+#   make notebooks    results notebooks 01-10 -> reports/figures, reports/tables
+#   make kernel       register the Jupyter kernel the notebooks use (once)
 #   make test         unit tests and lint
 
 PYTHON ?= python
 S := scripts
 
-.PHONY: all setup preprocessing fc qc confirmatory robustness wholebrain exploratory qc-plots test
+.PHONY: all setup preprocessing fc qc confirmatory robustness wholebrain exploratory qc-plots notebooks kernel test
 
 all: setup preprocessing fc qc confirmatory
 
@@ -63,6 +65,12 @@ qc-plots:
 	$(PYTHON) $(S)/30_qc/36_plot_qcfc_diagnostics.py
 	$(PYTHON) $(S)/30_qc/37_plot_motion_match_diagnostics.py
 	$(PYTHON) $(S)/30_qc/38_build_carpet_plot_viewer.py
+
+notebooks:
+	$(PYTHON) -m jupyter nbconvert --to notebook --execute --inplace notebooks/[0-9][0-9]_*.ipynb
+
+kernel:
+	$(PYTHON) -m ipykernel install --user --name psychedelics-rs-fc --display-name "Python (psychedelics-rs-fc)"
 
 test:
 	ruff check src/ scripts/ tests/

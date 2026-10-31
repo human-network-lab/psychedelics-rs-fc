@@ -118,7 +118,10 @@ never overwritten.
 fig-[NN]_[short-description].[ext]
 ```
 
-Numbering matches figure order in the manuscript draft.
+Numbering follows the results notebook that writes the figure (`fig-05b_…`
+comes from `notebooks/05_…`); it is renumbered to the manuscript order when
+the draft exists. Tables: `table-[NN]_[short-description].tsv` in
+`reports/tables/`, same numbering.
 Example: `fig-01_within-dmn-fc-comparison.svg`
 
 ---
