@@ -2,14 +2,305 @@
 
 \subsection{Preregistration}
 
+The study is a preregistered secondary analysis of the resting-state data
+of \citet{orlowski2026}, whose original registration (OSF CQUJR;
+\citealp{orlowski2024prereg}) contained a brief plan for resting-state
+connectivity. The present analysis plan, an amendment that operationalised
+those hypotheses and added H4 after the mega-analysis of \citet{girn2026},
+was registered separately on 24 June 2026 (OSF 28mjc,
+\url{https://osf.io/28mjc}), before any connectivity metric had been
+computed. The registered form is the preregistration; it is mirrored
+verbatim in the analysis repository, and every point at which the analysis
+departs from or goes beyond its text is listed in Supplementary
+Table~\tbd{S1}, with the deviations in \cref{tab:deviations}.
+
+\begin{table*}
+\caption{Deviations from the registered analysis plan (OSF 28mjc).}
+\label{tab:deviations}
+\small
+\begin{tabular}{@{}p{0.26\textwidth}p{0.30\textwidth}p{0.40\textwidth}@{}}
+\toprule
+Registered & Done & Why \\
+\midrule
+QC--FC check: tighten the FD threshold iteratively until the correlation
+between mean connectivity and mean FD is non-significant &
+Tightened once, from 0.5 to 0.3~mm ($N = 64$), for the spike regressors
+and the 30\% rule &
+The correlation no longer responded ($\rho = 0.33$ at 0.3~mm, $0.32$ at
+0.2~mm with $N = 57$; 0.15~mm would leave $N = 34$); decided after the
+confirmatory analyses at 0.3~mm had been run \\
+\addlinespace
+H3 whole-brain maps with FSL randomise (5,000 permutations, TFCE) &
+nilearn permuted OLS with the same permutations and TFCE &
+FSL was not part of the analysis environment; the analysis is descriptive
+\\
+\addlinespace
+H3: amygdala listed as seed and as target &
+Amygdala seed tested against the other six targets; voxels shared by a
+seed and a target assigned to the seed &
+A region cannot be correlated with itself, and shared voxels would
+correlate a signal with itself; decided before the H3 results \\
+\addlinespace
+Exploratory stratification of users by primary substance (if subgroup
+$N \ge 10$) &
+Not run &
+The primary substance was not recorded: the survey asked about classic
+psychedelics as one category \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+At registration, fMRIPrep had been run on the full dataset, so
+framewise-displacement traces and carpet plots had been seen; no
+connectivity matrix, seed map or group comparison had been computed. Group
+membership was known to the analysts and no blinding was applied; instead,
+the hypotheses, parcellation, seed definitions, covariates, correction
+scheme, test, Bayesian and equivalence reporting and motion-handling rules
+were fixed in the registered text. Where that text left an implementation
+choice open (for example, which Schaefer parcels form a seed), the choice
+was made and recorded in the repository before the corresponding group
+result was computed (\cref{sec:fc}).
+
 \subsection{Participants}
+
+Participants were the 67 adults of the \citet{orlowski2026} fMRI study,
+recruited in Krak\'ow, Poland, through an online survey (2,573
+respondents) distributed by the Centre for Brain Research of the
+Jagiellonian University and Polish harm-reduction organisations.
+Psychedelic users had taken classic psychedelics (LSD, psilocybin
+mushrooms, DMT, changa, mescaline or ayahuasca) on at least ten occasions
+and had abstained from them for at least 30 days before scanning; non-users
+had never taken one but were willing to. Exclusion criteria were a current
+or past psychiatric or neurological diagnosis, a history of substance
+dependence, current psychoactive medication, MRI contraindications and
+left-handedness. The groups were matched on age, sex, education,
+settlement size, alcohol and cannabis use (AUDIT-C, CUDIT-R), lifetime and
+past-year use of other psychoactive substances, and lifetime meditation
+practice. Of 69 participants scanned, two were excluded by the original
+team (one discontinued the session, one disclosed non-compliance with the
+inclusion criteria), leaving 33 users and 34 non-users. The study was
+approved by the ethics committee of SWPS University (13/2020);
+participants gave written informed consent and were paid.
+
+Behavioural variables for the exploratory analyses came from the
+questionnaire table of \citet{orlowski2026} (OSF 46gmu): the lifetime and
+past-year number of psychedelic experiences, lifetime meditation in hours
+(from the duration, frequency and session length of practice) and, for
+users, the two subscales of the Psychological Insight Questionnaire
+\citep{davis2021}, avoidance and maladaptive patterns (AMP) and goals and
+adaptive patterns (GAP). The survey recorded classic psychedelics as one
+category, so the primary substance of each user is not known and the
+registered stratification by substance could not be run
+(\cref{tab:deviations}).
 
 \subsection{MRI acquisition and preprocessing}
 
+Data were acquired on a 3T Siemens Magnetom Prisma with a 64-channel head
+coil at the Centre for Brain Research, Jagiellonian University
+\citep{orlowski2026}. A T1-weighted MPRAGE (0.9~mm isotropic, TR 2300~ms,
+TE 2.32~ms, TI 900~ms, flip angle $8^\circ$, GRAPPA 2) was followed by a
+10-minute resting-state run (500 volumes) and then by the emotional face
+task analysed by \citet{orlowski2026}. Functional images used the CMRR
+multiband echo-planar sequence: 42 axial slices, 3~mm isotropic voxels, TR
+1200~ms, TE 27~ms, flip angle $75^\circ$, multiband factor 2, GRAPPA 2,
+anterior-to-posterior phase encoding, with a reverse-phase-encoded
+acquisition for distortion correction. \tbd{Instructions during rest (eyes
+open with fixation or closed) to be confirmed with the data collectors.}
+
+Preprocessing used fMRIPrep 24.0.1 \citep{esteban2019}: intensity
+correction, skull stripping, tissue segmentation and nonlinear
+normalisation of the anatomical image; slice-timing and head-motion
+correction, susceptibility distortion correction from the
+reverse-phase-encoded images, boundary-based coregistration and a single
+resampling into MNI152NLin2009cAsym space at the native 3~mm resolution.
+Denoising was done in nilearn \citep{abraham2014} as one regression per
+participant, with 24 head-motion parameters (six rigid-body parameters,
+their temporal derivatives and the squares of both), the first five
+anatomical CompCor components of white matter and of cerebrospinal fluid
+\citep{behzadi2007}, the cosine drift regressors of fMRIPrep (128~s
+cutoff, the high-pass side of the registered 0.008--0.1~Hz band) and one
+spike regressor for every flagged volume \citep{power2014}; the low-pass
+filter at 0.1~Hz (Butterworth) was applied in the same step, and the data
+were linearly detrended. Volumes were flagged when framewise displacement
+(FD) exceeded the threshold, together with the following volume; the
+registered threshold was 0.5~mm, and the primary analysis uses 0.3~mm,
+where the registered motion check led (below). No global signal regression
+was applied, as registered: psychedelic exposure may alter the global
+signal through 5-HT$_{2\mathrm{A}}$ receptors, so removing it could remove
+part of a group difference. No spatial smoothing was applied before the
+parcel and seed analyses; the seed-to-voxel maps were smoothed at 6~mm
+FWHM at the group stage.
+
+Three registered motion checks preceded the hypothesis tests, after the
+exclusion of participants with more than 30\% of volumes flagged. The
+first correlated each participant's mean connectivity (the mean of the
+Fisher-$z$ matrix) with their mean FD across participants (Spearman); a
+significant correlation tightened the FD threshold. The second compared
+mean FD between groups (Welch's $t$-test), with iterative exclusion of the
+highest-motion participants of the higher-motion group had the groups
+differed. The third reported the edge-wise QC--FC diagnostic
+\citep{ciric2017,parkes2018}: the share of edges whose connectivity
+correlated with mean FD across participants (Spearman, $p < 0.05$
+uncorrected) and the Pearson correlation of these edge-wise correlations
+with the Euclidean distance between parcel centroids. The number of
+flagged volumes per group is reported as the loss of temporal degrees of
+freedom. The first check was significant at FD 0.5~mm and remained so at
+0.3~mm; the registered rule tightens the threshold until the correlation
+is non-significant, and tightening stopped at 0.3~mm because the
+correlation no longer responded ($\rho = 0.33$ at 0.3~mm, $0.32$ at
+0.2~mm, where ten participants exceeded the 30\% rule; 0.15~mm would have
+left 34 participants) while each step removed participants. This was
+decided after the confirmatory analyses at 0.3~mm had been run; mean FD is
+a covariate in every model (\cref{tab:deviations}).
+
 \subsection{Functional connectivity}
+\label{sec:fc}
+
+Cortical parcels were the 200 parcels of the Schaefer atlas in its
+17-network version \citep{schaefer2018,yeo2011}, fetched at 2~mm through
+nilearn and resampled to the BOLD grid. The mean time series of each
+parcel was correlated with every other (Pearson) and Fisher-$z$
+transformed, giving one $200 \times 200$ matrix per participant. H1a was
+the mean over all distinct parcel pairs of the default-mode subnetwork A
+(DN\_A; the DefaultA parcels). H1b was the Fisher-$z$ correlation between
+the mPFC signal, the mean time series of the six DefaultA\_PFCm parcels,
+and the PCC signal, the mean of the four DefaultA\_pCunPCC parcels. For
+H2, each parcel took the label it carries in the Schaefer 7-network atlas,
+giving 46 default mode (DMN), 30 control (CON) and 22 salience/ventral
+attention (SN) parcels; H2a and H2b were the mean Fisher $z$ over all
+DMN--CON and DMN--SN parcel pairs. The registered text can also be read as
+collapsing the 17-network names into their 7-network families, which
+assigns 31 parcels differently; this labelling was run as a sensitivity
+analysis with its own FDR family.
+
+The H3 seeds were the bilateral amygdala, dorsal anterior cingulate cortex
+(dACC), dorsolateral prefrontal cortex (DLPFC), mPFC and PCC. The amygdala
+came from the Harvard--Oxford subcortical atlas
+\citep{frazier2005,desikan2006,makris2006} at 50\% probability, left and
+right merged. The cortical seeds were sets of Schaefer parcels, the
+registered network restricted to the named region: dACC, the four
+SalVentAttnA\_FrMed parcels; DLPFC, the nine ContA\_PFCl, ContB\_PFCl and
+ContB\_PFCld parcels; mPFC and PCC as in H1b. Target regions were the
+seven regions of interest of \citet{orlowski2026}, from the
+Harvard--Oxford cortical atlas at 50\%: anterior cingulate gyrus, frontal
+medial cortex, frontal pole, middle frontal gyrus, fusiform cortex (the
+four fusiform labels combined), parahippocampal gyrus (anterior and
+posterior divisions) and the amygdala. Every region's signal was the mean
+over its voxels on the 3~mm BOLD grid. Seeds and targets overlap (the
+mPFC, PCC, dACC and DLPFC parcels lie partly inside the anterior
+cingulate, frontal pole and middle frontal gyrus labels), so voxels shared
+by a seed and a target were assigned to the seed, which keeps each seed
+identical across hypotheses; the overlap-included version was run as a
+sensitivity analysis. The amygdala seed, listed in the registration as
+seed and target, was correlated with the six remaining targets. The H3
+outcome for a seed was the mean Fisher $z$ over its targets.
+
+The H4 seeds were the bilateral caudate, putamen and thalamus from the
+same subcortical atlas; their mean signals were correlated with the time
+series of each of the 15 somatomotor-B (SomMotB; SMN\_B) parcels, and the
+outcome was the mean Fisher $z$ over these parcels. For the registered
+parcellation robustness check, H3 and H4 were recomputed with the Schaefer
+400-parcel atlas, the cortical seeds and networks defined by the same
+label rules, and with the 264 regions of \citet{power2011} as 5~mm
+spheres, each sphere assigned to the Schaefer parcel containing its centre,
+a cortical seed being the spheres inside its parcels (the
+subcortical seeds are atlas-defined and identical across versions). For
+the registered descriptive whole-brain maps, each H3 seed signal was
+correlated with every voxel of the group brain mask (the intersection of
+the participants' fMRIPrep masks), the Fisher-$z$ maps were smoothed at
+6~mm FWHM, and the group model of the hypothesis tests was fitted with
+permutation inference and threshold-free cluster enhancement
+\citep{smith2009,winkler2014}, 5,000 permutations and family-wise error
+control from the maximum statistic, implemented in nilearn (the
+registration named FSL randomise; \cref{tab:deviations}).
 
 \subsection{Statistical analysis}
 
+Every confirmatory outcome was tested with the same registered model: an
+ordinary-least-squares ANCOVA, outcome $\sim$ group $+$ age $+$ sex $+$
+mean FD, with the $t$ test of the group coefficient as the confirmatory
+decision. Tests were two-tailed except H4a and H4b, one-tailed for higher
+coupling in users, the direction of the acute effect without global signal
+regression in \citet{girn2026}; H4c was registered as a null-replication
+test with the Bayes factor as its primary quantity. $p$ values were
+corrected with the Benjamini--Hochberg procedure \citep{benjamini1995}
+within each family, \{H1a, H1b\}, \{H2a, H2b\}, the five H3 seeds and
+\{H4a, H4b, H4c\}, and not across families, which concern distinct
+networks and structures \citep{rothman1990,rubin2021}; sensitivity
+variants were corrected within their own copy of the family. A permutation
+test of the same group coefficient, shuffling the group labels with the
+covariates fixed (10,000 permutations, seed 42; \citealp{winkler2014}),
+was reported next to each ANCOVA.
+
+Each test was also reported with Cohen's $d$ (users minus non-users,
+pooled SD) and its 95\% confidence interval; a Jeffreys--Zellner--Siow
+Bayes factor \citep{rouder2009} for the group difference, integrated
+numerically over Cauchy priors of scale 0.3, 0.5, $\sqrt{2}/2$ and 1 on
+the standardised effect, with $\sqrt{2}/2$ reported in the text and the
+half-Cauchy on $\delta > 0$ for the one-tailed tests \citep{morey2014};
+and two one-sided tests (TOST) of equivalence within $\pm 0.5$ pooled SD
+\citep{lakens2017}. The effect size, Bayes factors and TOST use the
+unadjusted group difference; only the ANCOVA and permutation $p$ are
+covariate-adjusted. By the registered interpretation rule, a corrected
+$p < 0.05$ in the direction of the acute literature counts as persistence
+of the acute signature and the opposite direction as a compensatory or
+rebound effect; $\mathrm{BF}_{01} > 3$ is moderate and $> 10$ strong
+evidence against a trait-level effect, below 3 inconclusive; and a
+significant TOST (both one-sided tests at $\alpha = 0.05$) means that the
+effect is smaller than $d = 0.5$. With $N = 67$ fixed by the dataset, the
+registered power was 56\% for $d = 0.5$ and 86\% for $d = 0.7$ (two-tailed
+$\alpha = 0.05$), the smallest effect detectable with 80\% power being
+$d \approx 0.70$.
+
+Registered sensitivity analyses re-ran all confirmatory models with
+lifetime meditation hours as an additional covariate and checked for
+influential observations, participants whose internally studentised
+ANCOVA residual exceeded 3.5 in absolute value, which would have triggered
+a rerun without them. Three cohort variants, not registered, are reported
+alongside: the full sample at the first-pass threshold ($N = 67$, FD
+0.5~mm) and a cohort without the five participants flagged by a visual
+review of carpet plots for mean FD above 0.2~mm or a single-volume FD
+above 5~mm, at FD 0.5 and 0.3~mm ($N = 62$); the review preceded any group
+result, and three of the five are also removed by the registered rule at
+0.3~mm. Analyses were run in Python 3.11 with nilearn 0.14.1, SciPy 1.17,
+statsmodels 0.15, pingouin 0.7 and bctpy 0.6.1; the environment
+specification, the code and the derived results are in the analysis
+repository (Data and code availability).
+
 \subsection{Exploratory analyses}
 
+Six registered exploratory analyses used the primary cohort and, for group
+comparisons, the confirmatory model, with FDR within each analysis and no
+correction across them. E1 computed graph measures on the weighted
+positive graph of each participant (negative edges and the diagonal set to
+zero): the modularity $Q$ of a consensus partition from 100 Louvain runs
+\citep{blondel2008,lancichinetti2012}, global efficiency with edge lengths
+$1/w$, mean node strength, and the mean participation coefficient over the
+a priori 17-network partition, with the Brain Connectivity Toolbox
+\citep{rubinov2010}; the same measures at 10\% edge density were a
+sensitivity analysis. E2 compared the participation coefficient averaged
+over the DN\_A parcels and over all default-network parcels. E5 compared
+the between-network connectivity of the pairs in which \citet{girn2026}
+found the acute transmodal--unimodal effect, DN\_A--VIS\_B, DN\_A--SMN\_B
+and FPN\_A--SMN\_B (their mean as the primary outcome, then each pair),
+and a broader set, the four default and control subnetworks against the
+four visual and somatomotor subnetworks, with and without the dorsal
+attention subnetworks on the unimodal side. E6 repeated H4c for the
+ventral (VA, VLa, VLP, VPL) and dorsal (AV, MD, pulvinar) nucleus groups
+of the registered thalamic atlas \citep{saranathan2021}, with masks
+resampled to the BOLD grid by coverage, and, as an added analysis, for the
+corresponding groups of the Tian S3 parcellation \citep{tian2020} used by
+\citet{girn2026}.
+
+E3 (users) and E4 (full sample) correlated the registered connectivity
+indices (H1a, H2a, H2b, H4a, H4b, H4c) with lifetime psychedelic
+experiences and meditation hours and, in E3, with the two PIQ scales:
+Spearman's $\rho$ as registered, and a partial Spearman's $\rho$
+controlling for age, sex and mean FD, with FDR over all pairs of each
+analysis.
+
 \subsection{Deviations from the preregistration}
+
+Four analyses depart from the registered text (\cref{tab:deviations}).
+Implementation choices the registered text left open, and analyses added
+beyond it, are listed in Supplementary Table~\tbd{S1}.
