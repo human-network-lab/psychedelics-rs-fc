@@ -12,6 +12,7 @@ manuscript.
 | 1 | QC-FC criterion: tighten FD iteratively until mean FC–mean FD correlation is non-significant | Tightened once, 0.5 → 0.3 mm (N=64), for both the spike regressors and the > 30 % rule; stopped there | Criterion unchanged by further tightening (ρ 0.33 at 0.3 mm, 0.32 at 0.2 mm with N=57; 0.15 mm would leave N=34); decided after the confirmatory analyses at 0.3 mm had been run | 011 |
 | 2 | H3 whole-brain maps with FSL randomise (5,000 permutations, TFCE) | nilearn `non_parametric_inference`, same permutations and TFCE | Python pipeline; descriptive analysis | 012 |
 | 3 | H3: amygdala listed as seed and as target | Amygdala seed tested against the other six targets; seed voxels removed from overlapping targets | Seed–target identity (r = 1) and shared voxels; recorded before the H3 results | 010 |
+| 4 | Exploratory stratification of users by primary substance (if subgroup N ≥ 10); primary substance also listed among the psychedelic-experience measures | Not run | Primary substance was not collected: the survey asked about classic psychedelics (LSD, psilocybin, DMT, changa, mescaline, ayahuasca) as one category, and there are no recruitment notes on it (data collectors, 2026-11-01) | — |
 
 ## Operationalisation (registered text leaves it open)
 
@@ -41,9 +42,3 @@ manuscript.
 | H3 with overlapping target voxels included | 010 |
 | H3 per-target effect sizes (descriptive, notebook 05) | — |
 | E6 with the Tian S3 thalamic parcellation, as in Girn et al. (2026) | 014 |
-
-## Registered, not yet run
-
-| Analysis | Waiting for |
-|---|---|
-| Stratification of users by primary substance (if subgroup N ≥ 10) | Primary substance per participant: not in the available data (Orłowski et al., OSF 46gmu) |

@@ -19,6 +19,15 @@ before then use the old numbers:
 
 ---
 
+## 2026-11-01 — Stratification by primary substance: not possible
+
+The data collectors (Orłowski et al.) confirmed that primary substance was
+not recorded: the survey asked how often participants had taken classic
+psychedelics (LSD, psilocybin, DMT, changa, mescaline, ayahuasca) as one
+category, and there are no recruitment notes on it. The registered
+stratification (§2.3, exploratory, "if subgroup N ≥ 10") therefore cannot be
+run; it is deviation 4 in `docs/deviations.md`.
+
 ## 2026-10-31 — E6: ventral and dorsal thalamus to SMN_B (N=64, EXPLORATORY)
 
 Script 55; decision 014. Saranathan et al. (2021) atlas as registered
