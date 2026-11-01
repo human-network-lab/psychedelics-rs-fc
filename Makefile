@@ -39,6 +39,7 @@ qc:
 	$(PYTHON) $(S)/30_qc/30_motion_summary.py
 	$(PYTHON) $(S)/30_qc/31_qcfc_correlation.py
 	$(PYTHON) $(S)/30_qc/32_motion_match_groups.py
+	$(PYTHON) $(S)/30_qc/33_effective_dof.py
 
 hypotheses:
 	$(PYTHON) $(S)/40_confirmatory/40_h1_within_dmn.py

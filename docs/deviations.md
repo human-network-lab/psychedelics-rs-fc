@@ -42,3 +42,4 @@ manuscript.
 | H3 with overlapping target voxels included | 010 |
 | H3 per-target effect sizes (descriptive, notebook 05) | — |
 | E6 with the Tian S3 thalamic parcellation, as in Girn et al. (2026) | 014 |
+| Effective temporal degrees of freedom per participant (descriptive QC, notebook 02, Table 2b) | — |

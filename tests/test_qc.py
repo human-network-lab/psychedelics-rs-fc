@@ -6,6 +6,7 @@ from scipy import stats
 
 from psychedelics_rs_fc.qc import (
     compute_qcfc,
+    effective_temporal_dof,
     max_framewise_displacement,
     mean_fc_fd_correlation,
     mean_fc_per_subject,
@@ -268,3 +269,25 @@ def test_mean_fc_fd_correlation_rejects_missing_fd():
         mean_fc_fd_correlation(
             pd.Series({"sub-01": 0.3, "sub-02": 0.4}), pd.Series({"sub-01": 0.1})
         )
+
+
+def test_effective_temporal_dof_white_noise_without_filter():
+    # only detrending (constant + linear) -> about n - 2 degrees of freedom
+    confounds = pd.DataFrame({"zero": np.zeros(400)})
+    dof = effective_temporal_dof(confounds, low_pass=None, t_r=1.0, seed=0)
+    assert 360 < dof < 440
+
+
+def test_effective_temporal_dof_drops_with_low_pass_and_spike_regressors():
+    n = 500
+    base = pd.DataFrame({"zero": np.zeros(n)})
+    spikes = pd.DataFrame(
+        {f"s{k}": (np.arange(n) == k * 5).astype(float) for k in range(80)}
+    )
+    filtered = effective_temporal_dof(base, low_pass=0.1, t_r=1.2, seed=0)
+    with_spikes = effective_temporal_dof(
+        pd.concat([base, spikes], axis=1), low_pass=0.1, t_r=1.2, seed=0
+    )
+    # passband 0-0.1 Hz of a 0.417 Hz Nyquist: roughly a quarter of the samples
+    assert 0.15 * n < filtered < 0.35 * n
+    assert with_spikes < 0.8 * filtered
