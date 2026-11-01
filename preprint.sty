@@ -18,6 +18,26 @@
 % DOIs as ordinary coloured links (REVTeX draws its own boxed link otherwise).
 \AtBeginDocument{\renewcommand*{\doi}[1]{\href{https://doi.org/#1}{doi:{\urlstyle{same}\nolinkurl{#1}}}}}
 
+% Open points: \tbd{S3} prints the placeholder as ⟦S3⟧ (stmaryrd brackets),
+% so it survives into the built PDF on purpose until the point is settled.
+\RequirePackage{stmaryrd}
+\newcommand{\tbd}[1]{\ensuremath{\llbracket}#1\ensuremath{\rrbracket}}
+
+% No vertical stretching of columns on pages shared with a full-page float.
+\raggedbottom
+
+% Floats: full-width figures and tables may share a page with text (REVTeX
+% otherwise fills whole pages with floats and pushes text past them), and
+% \FloatBarrier (main.tex) keeps each section's floats inside that section.
+\RequirePackage{placeins}
+\renewcommand{\topfraction}{0.9}
+\renewcommand{\dbltopfraction}{0.9}
+\renewcommand{\textfraction}{0.07}
+\renewcommand{\floatpagefraction}{0.7}
+\renewcommand{\dblfloatpagefraction}{0.7}
+\setcounter{topnumber}{3}
+\setcounter{dbltopnumber}{3}
+
 \graphicspath{{figures/}}
 \bibliographystyle{unsrtnat}
 
