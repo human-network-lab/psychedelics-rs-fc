@@ -102,16 +102,17 @@ survey data.
 Primary cohort (FD 0.3, N=64, 32/32). Operationalisation in decision 014;
 scripts 50–54 (`make exploratory`). Group comparisons with the confirmatory
 machinery (ANCOVA with age, sex, mean FD; permutation; d; JZS BF; TOST),
-two-tailed, FDR within each family. BF₀₁ at r = 0.707. E6 not run (atlas
-access, decision 014).
+two-tailed, FDR within each family. BF₀₁ at r = 0.707. E6 was not run at
+the time of this entry (atlas access, decision 014); it was run later the
+same day (entry "E6").
 
 **E1 — graph measures** (weighted positive graph; 10 % density in brackets).
 
 | Measure | users / non-users | d [95% CI] | ANCOVA p | p FDR | BF₀₁ | TOST p |
 |---|---|---|---|---|---|---|
-| modularity Q | 0.288 / 0.277 | 0.23 [−0.27, 0.74] | 0.204 (0.251) | 0.817 (0.708) | 2.71 (2.74) | 0.145 |
+| modularity Q | 0.288 / 0.277 | 0.23 [−0.27, 0.73] | 0.204 (0.251) | 0.817 (0.708) | 2.71 (2.74) | 0.145 |
 | global efficiency | 0.310 / 0.304 | 0.17 [−0.33, 0.67] | 0.639 (0.549) | 0.852 (0.708) | 3.23 (3.06) | 0.095 |
-| mean strength | 37.1 / 35.6 | 0.18 [−0.33, 0.68] | 0.617 (0.708) | 0.852 (0.708) | 3.18 (3.40) | 0.100 |
+| mean strength | 37.1 / 35.6 | 0.18 [−0.32, 0.68] | 0.617 (0.708) | 0.852 (0.708) | 3.18 (3.40) | 0.100 |
 | participation | 0.879 / 0.878 | 0.08 [−0.42, 0.58] | 0.944 (0.415) | 0.944 (0.708) | 3.75 (2.83) | 0.049 |
 
 **E2 — DMN participation coefficient.**
