@@ -266,8 +266,8 @@ def plot_design_figure(surface_name: str = "pial") -> plt.Figure:
     """Figure 1: the networks and regions of H1-H4.
 
     Rows: H1 (DN_A with the mPFC and PCC seeds of H1b), H2 (Yeo 7-network
-    DMN, CON, SN), H3 (cortical seeds over the light pink Harvard-Oxford
-    targets on the surface, amygdala seed on a coronal slice),
+    DMN, CON, SN), H3 (cortical seeds on the surface, amygdala seed on a
+    coronal slice; the targets are shown in Figure 3b),
     H4 (SMN_B on the lateral surface, it has no medial parcels; caudate,
     putamen and thalamus on an axial slice).
     ``plot_surface_regions(outlined=...)`` can still outline the H3 targets.
@@ -275,8 +275,6 @@ def plot_design_figure(surface_name: str = "pial") -> plt.Figure:
     from psychedelics_rs_fc.parcellation import load_schaefer_atlas
     from psychedelics_rs_fc.seeds import (
         CORTICAL_SEEDS,
-        H3_CORTICAL_TARGETS,
-        HO_CORTICAL,
         HO_SUBCORTICAL,
         SUBCORTICAL_SEEDS,
         bilateral,
@@ -287,7 +285,6 @@ def plot_design_figure(surface_name: str = "pial") -> plt.Figure:
     with contextlib.redirect_stdout(io.StringIO()):
         atlas17 = load_schaefer_atlas(n_rois=200, yeo_networks=17)
         atlas7 = load_schaefer_atlas(n_rois=200, yeo_networks=7)
-        targets = load_harvard_oxford_regions(HO_CORTICAL, H3_CORTICAL_TARGETS)
         subcortical = load_harvard_oxford_regions(
             HO_SUBCORTICAL, bilateral(SUBCORTICAL_SEEDS)
         )
@@ -324,13 +321,8 @@ def plot_design_figure(surface_name: str = "pial") -> plt.Figure:
         ("b", "H2: DMN between-network connectivity", net7, None, None),
         (
             "c",
-            "H3: Emotional-processing seeds and their targets",
-            {
-                "H3 targets": parcel_mask(
-                    targets, list(range(1, len(H3_CORTICAL_TARGETS) + 1))
-                )
-            }
-            | {s: seeds[s] for s in ("mPFC", "PCC", "dACC", "DLPFC")},
+            "H3: Emotional-processing seeds",
+            {s: seeds[s] for s in ("mPFC", "PCC", "dACC", "DLPFC")},
             None,
             ({"amygdala": sub["amygdala"]}, "y", -4, None),
         ),
