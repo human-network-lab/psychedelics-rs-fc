@@ -12,6 +12,7 @@ ends differ from the group colours.
 
 from __future__ import annotations
 
+import logging
 from pathlib import Path
 
 import matplotlib.pyplot as plt
@@ -83,6 +84,8 @@ def output_dir(config: dict | None = None) -> Path:
 
 def set_style() -> None:
     """Matplotlib defaults shared by every figure: small type, recessive axes."""
+    # fontTools warns about the macOS Helvetica tables when embedding it in PDF
+    logging.getLogger("fontTools").setLevel(logging.ERROR)
     plt.rcParams.update(
         {
             "figure.dpi": 110,
@@ -114,14 +117,17 @@ def set_style() -> None:
     )
 
 
+# No creation date in the files, so re-running a notebook changes nothing.
+NO_DATE = {"svg": {"Date": None}, "png": {"Date": None}, "pdf": {"CreationDate": None}}
+
+
 def save_figure(fig: Figure, name: str) -> list[Path]:
-    """Write ``reports/figures/<name>.svg`` and ``.png``; return both paths."""
+    """Write ``reports/figures/<name>`` as SVG, PNG and PDF; return the paths."""
     out_dir = repo_root() / "reports" / "figures"
     out_dir.mkdir(parents=True, exist_ok=True)
-    paths = [out_dir / f"{name}.{ext}" for ext in ("svg", "png")]
+    paths = [out_dir / f"{name}.{ext}" for ext in NO_DATE]
     for path in paths:
-        # no creation date in the file, so re-running a notebook changes nothing
-        fig.savefig(path, bbox_inches="tight", metadata={"Date": None})
+        fig.savefig(path, bbox_inches="tight", metadata=NO_DATE[path.suffix[1:]])
     return paths
 
 
