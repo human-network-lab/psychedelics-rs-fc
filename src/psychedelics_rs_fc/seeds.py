@@ -477,10 +477,15 @@ def masks_on_grid(
 ) -> np.ndarray:
     """Integer labels of several masks on a coarser grid (value k + 1 = mask k).
 
-    Each mask is resampled linearly, so a voxel's value is the fraction of it
-    covered by the mask; a voxel goes to the mask covering it most, if that
-    fraction is at least ``min_fraction``. Small nuclei therefore keep their
-    voxels better than with nearest-neighbour resampling.
+    Each binary mask is resampled with trilinear interpolation, i.e. sampled
+    at the centre of every target voxel from the nearest source voxels; a
+    voxel goes to the mask with the highest interpolated value, if that value
+    is at least ``min_fraction``. This is not an average over the target
+    voxel's volume: from a 0.5 mm atlas to the 3 mm BOLD grid it behaves
+    almost like nearest-neighbour sampling. Checked for the Saranathan groups
+    (2026-10-31): vTHA 155 / dTHA 263 voxels, against 151 / 237 when each
+    voxel's true coverage (block average) is thresholded at 0.5; 93-97 % of
+    the voxels are shared.
     """
     fractions = np.stack(
         [
