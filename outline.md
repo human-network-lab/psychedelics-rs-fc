@@ -40,7 +40,7 @@ Order: Introduction, Results, Discussion, Methods (Betzel preprint style).
    7. Robustness — one paragraph (`table-07`).
    8. Exploratory E1–E6 — text only.
 4. **Discussion** (about 5 paragraphs): summary; what the nulls allow us to say (MDE d ≈ 0.70, TOST, BF, EEG); H3 and its limits; acute signature vs trait; limitations (cross-sectional, self-selection, primary substance unknown, no GSR, residual QC-FC, deviations).
-5. **Methods**: preregistration and timeline; participants; acquisition and fMRIPrep; denoising; parcellation, networks, seeds; FC indices H1–H4; statistics (ANCOVA, permutations, d, BF, TOST, FDR families); exploratory analyses in brief; deviations table (three deviations, `docs/deviations.md`).
+5. **Methods**: preregistration and timeline; participants; acquisition and fMRIPrep; denoising; parcellation, networks, seeds; FC indices H1–H4; statistics (ANCOVA, permutations, d, BF, TOST, FDR families); exploratory analyses in brief; deviations table (`docs/deviations.md` on `origin/main` of the analysis repo; deviation 4 = stratification by primary substance not run, because the primary substance was not collected — confirmed by the Orłowski team 2026-11-01, kfinc/psychedelics-rs-fc#12).
 6. **Statements**: data and code availability.
 
 ## Supplementary Information
