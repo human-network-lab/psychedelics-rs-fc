@@ -1,0 +1,9 @@
+# Sensitivity variant: decision 009 cohort (N=62) at FD 0.3 mm (docs/decisions/011).
+# Inherits config/config.yaml; denoising and FC are those of the primary run.
+# Run: make sensitivity-fd03
+base: config/config.yaml
+paths:
+  outputs: outputs_fd03/
+  upstream: outputs/
+subjects:
+  exclude: [sub-06, sub-21, sub-27, sub-45, sub-57]   # motion review, decision 009

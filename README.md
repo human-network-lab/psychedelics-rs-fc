@@ -36,14 +36,18 @@ pip install -e ".[dev]"
 cp config/config.template.yaml config/config.yaml   # fill in your local paths
 make test                                            # unit tests and lint
 make all                                             # full preregistered pipeline
-make exploratory                                     # E1-E5
+make robustness wholebrain                           # Schaefer 400 / Power 264; seed-to-voxel maps
+make exploratory                                     # E1-E6
+make sensitivity                                     # motion-path variants (config/variants/)
 make kernel notebooks                                # results notebooks and figures
 ```
 
 Scripts in `scripts/` are numbered in run order and grouped by stage
 (`00_setup`, `10_preprocessing`, `20_fc`, `30_qc`, `40_confirmatory`,
-`50_exploratory`); `make robustness`, `make wholebrain` and `make qc-plots`
-run the remaining steps. `environment.lock.yml` records the exact package
+`50_exploratory`); `make qc-plots` adds optional visual QC. The
+sensitivity variants (`config/variants/*.yaml`) inherit `config/config.yaml`
+and change only the FD threshold, the exclusion list and the output folder
+(decision 011). `environment.lock.yml` records the exact package
 versions used for the reported results. Setup details and conventions:
 `CONTRIBUTING.md`.
 
@@ -68,9 +72,10 @@ in the folder set as `paths.atlases` in `config/config.yaml`:
 ## Results notebooks
 
 `notebooks/00` draws the main-text figures (study design, all confirmatory
-tests); `notebooks/01–10` present every result as in the manuscript: sample, motion
-QC, H1–H4, sensitivity analyses and the exploratory analyses E1–E5. They only
-read what the scripts wrote to `outputs/` (nothing is recomputed), run in
+tests); `notebooks/01–11` present every result as in the manuscript: sample, motion
+QC, H1–H4, sensitivity analyses and the exploratory analyses E1–E6. They only
+read what the scripts wrote to `outputs/` and the variant folders `outputs_*/`
+(nothing is recomputed), run in
 under a minute (`make notebooks`, after `make kernel` once) and write the
 figures to `reports/figures/` (SVG, PNG, PDF) and the tables to `reports/tables/`.
 The executed notebooks are committed, so the results can be read on GitHub

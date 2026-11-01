@@ -2,11 +2,12 @@
 # Copy to config.yaml and fill in your paths. Never commit config.yaml.
 # The values below are the PRIMARY analysis: the preregistered motion path
 # (docs/decisions/011) — FD 0.3 mm, exclusion only by the >30% flagged-volume rule, N=64.
-# Sensitivity runs use copies of this file selected with PSYCHEDELICS_RS_FC_CONFIG=<path>,
-# each with its own paths.outputs (docs/decisions/011 lists them):
-#   FD 0.5, subjects.exclude: []                       -> N=67 (first pass; QC-FC criterion)
-#   FD 0.5, subjects.exclude: decision 009 list below  -> N=62
-#   FD 0.3, subjects.exclude: decision 009 list below  -> N=62
+# Sensitivity runs are the committed variants in config/variants/ (make sensitivity):
+# each inherits config.yaml (`base:`) and overrides a few keys (docs/decisions/011):
+#   n67.yaml   FD 0.5, subjects.exclude: []                    -> N=67 (first pass; QC-FC criterion)
+#   fd05.yaml  FD 0.5, subjects.exclude: decision 009 list     -> N=62
+#   fd03.yaml  FD 0.3, subjects.exclude: decision 009 list     -> N=62
+#   fd02.yaml  FD 0.2, subjects.exclude: []                    -> N=57 (QC only)
 #
 # [doc] marks keys the code does not read: they record the preregistered
 # value next to the settings that implement it (on a section: the whole section).
@@ -19,6 +20,7 @@ paths:
   fmriprep:     /path/to/fmriprep/derivatives   # fill in your local path
   atlases:      /path/to/atlases                 # saranathan2021/, tian2020/ (E6); Schaefer and HO come from nilearn
   outputs:      outputs/                         # relative to repo root
+  upstream:     null                             # variants only: folder whose denoising and FC a run reuses (linked by 03_link_upstream.py)
   figures:      reports/figures/                 # [doc]
 
 subjects:

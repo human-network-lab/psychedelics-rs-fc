@@ -19,7 +19,7 @@ scripts/                numbered in run order; folders are stages (see Makefile)
   40_confirmatory/      H1–H4 (preregistered — locked)
   50_exploratory/       E1–E6 (exploratory)
 src/                    reusable library (fc, qc, stats, seeds, parcellation, io)
-notebooks/              results as in the manuscript (01-10; archive/: earlier QC review)
+notebooks/              results as in the manuscript (00-11; archive/: earlier QC review)
 reports/                figures and tables written by the notebooks
 tests/                  pytest unit tests
 docs/decisions/         analysis decision log

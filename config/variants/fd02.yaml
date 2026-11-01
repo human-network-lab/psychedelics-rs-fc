@@ -1,0 +1,8 @@
+# QC only: registered QC-FC rule continued one step, FD 0.2 mm, N=57
+# (docs/decisions/011, notebook 02). Inherits config/config.yaml.
+# Run: make sensitivity-fd02
+base: config/config.yaml
+paths:
+  outputs: outputs_fd02/
+preprocessing:
+  fd_threshold: 0.2

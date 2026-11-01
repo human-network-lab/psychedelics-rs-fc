@@ -79,3 +79,59 @@ def make_filename(
     if suffix:
         name = f"{name}_{suffix}"
     return f"{name}.{ext}"
+
+
+# Folders that depend only on the FD threshold (denoising, timeseries, FC);
+# a variant with the same threshold as another run reuses them.
+UPSTREAM_FOLDERS = (
+    "confounds",
+    "cleaned",
+    "timeseries",
+    "fc",
+    "seed_timeseries",
+    "seed_fc",
+)
+
+
+def link_upstream(outputs_dir: Path, upstream_dir: Path) -> list[Path]:
+    """Symlink the threshold-dependent folders of ``upstream_dir`` into ``outputs_dir``.
+
+    Parameters
+    ----------
+    outputs_dir : Path
+        Output folder of the variant (created if missing).
+    upstream_dir : Path
+        Output folder of a run with the same FD threshold.
+
+    Returns
+    -------
+    list of Path
+        The links, one per folder in `UPSTREAM_FOLDERS`.
+
+    Raises
+    ------
+    FileNotFoundError
+        If an upstream folder does not exist.
+    FileExistsError
+        If ``outputs_dir`` already holds a real folder (not a link) of that name.
+    ValueError
+        If the two folders are not siblings (links are relative, ``../<upstream>``).
+    """
+    if outputs_dir.absolute().parent != upstream_dir.absolute().parent:
+        raise ValueError(f"{outputs_dir} and {upstream_dir} must share a parent folder")
+    outputs_dir.mkdir(parents=True, exist_ok=True)
+    links = []
+    for name in UPSTREAM_FOLDERS:
+        source = upstream_dir / name
+        if not source.is_dir():
+            raise FileNotFoundError(
+                f"{source} not found — run the upstream pipeline first"
+            )
+        link = outputs_dir / name
+        if link.exists() and not link.is_symlink():
+            raise FileExistsError(f"{link} is a real folder, not a link — not replaced")
+        if link.is_symlink():
+            link.unlink()
+        link.symlink_to(Path("..") / upstream_dir.name / name)
+        links.append(link)
+    return links

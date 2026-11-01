@@ -1,4 +1,11 @@
-from psychedelics_rs_fc.io import find_subjects, make_filename
+import pytest
+
+from psychedelics_rs_fc.io import (
+    UPSTREAM_FOLDERS,
+    find_subjects,
+    link_upstream,
+    make_filename,
+)
 
 
 def test_confound_regressors_filename():
@@ -73,3 +80,34 @@ def test_find_subjects_lists_sorted_subject_folders(tmp_path):
 
 def test_find_subjects_single_subject(tmp_path):
     assert find_subjects(tmp_path, "sub-07") == [tmp_path / "sub-07"]
+
+
+def test_link_upstream_links_every_folder(tmp_path):
+    upstream = tmp_path / "outputs_fd05"
+    for name in UPSTREAM_FOLDERS:
+        (upstream / name).mkdir(parents=True)
+    (upstream / "fc" / "x.tsv").write_text("1")
+    variant = tmp_path / "outputs_n67"
+
+    links = link_upstream(variant, upstream)
+    link_upstream(variant, upstream)  # idempotent
+
+    assert [link.name for link in links] == list(UPSTREAM_FOLDERS)
+    assert all(link.is_symlink() for link in links)
+    assert (variant / "fc" / "x.tsv").read_text() == "1"
+
+
+def test_link_upstream_refuses_to_replace_a_real_folder(tmp_path):
+    upstream = tmp_path / "outputs"
+    for name in UPSTREAM_FOLDERS:
+        (upstream / name).mkdir(parents=True)
+    variant = tmp_path / "outputs_fd03"
+    (variant / "confounds").mkdir(parents=True)
+
+    with pytest.raises(FileExistsError):
+        link_upstream(variant, upstream)
+
+
+def test_link_upstream_missing_source_raises(tmp_path):
+    with pytest.raises(FileNotFoundError):
+        link_upstream(tmp_path / "variant", tmp_path / "missing")

@@ -57,7 +57,9 @@ results next to the primary ones.
 - `scripts/30_qc/31_qcfc_correlation.py` → literal criterion
   (`qc.mean_fc_per_subject`, `qc.mean_fc_fd_correlation`) written to
   `qcfc_summary.tsv` next to the edge-wise metrics.
-- Sensitivity run: `config/config_fd03.yaml` is `config.yaml` with
+- Sensitivity run (as set up in October; since 2026-11-01 the variants are
+  committed in `config/variants/` and run with `make sensitivity`, see
+  decision 011): `config/config_fd03.yaml` is `config.yaml` with
   `preprocessing.fd_threshold: 0.3` and `paths.outputs: outputs_fd03/`
   (both ignored by git). `config.load_config` reads the
   `PSYCHEDELICS_RS_FC_CONFIG` environment variable when set, so the whole

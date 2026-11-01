@@ -5,15 +5,21 @@
 #   make robustness   H3-H4 with Schaefer 400 and Power 264 (§4.2)
 #   make wholebrain   H3 seed-to-voxel maps (descriptive, §3 H3)
 #   make exploratory  E1-E6 (exploratory, §4.5)
+#   make sensitivity  motion-path variants in config/variants/ (decisions 009, 011)
 #   make qc-plots     optional visual QC (carpet plots, QC-FC, motion matching)
-#   make notebooks    results notebooks 01-10 -> reports/figures, reports/tables
+#   make notebooks    results notebooks 00-11 -> reports/figures, reports/tables
 #   make kernel       register the Jupyter kernel the notebooks use (once)
 #   make test         unit tests and lint
+#
+# Order for the full set of results read by the notebooks:
+#   make all robustness wholebrain exploratory sensitivity notebooks
 
 PYTHON ?= python
 S := scripts
 
-.PHONY: all setup preprocessing fc qc confirmatory robustness wholebrain exploratory qc-plots notebooks kernel test
+.PHONY: all setup preprocessing fc qc hypotheses confirmatory robustness wholebrain exploratory \
+	sensitivity sensitivity-fd05 sensitivity-n67 sensitivity-fd03 sensitivity-fd02 \
+	qc-plots notebooks kernel test
 
 all: setup preprocessing fc qc confirmatory
 
@@ -34,11 +40,13 @@ qc:
 	$(PYTHON) $(S)/30_qc/31_qcfc_correlation.py
 	$(PYTHON) $(S)/30_qc/32_motion_match_groups.py
 
-confirmatory:
+hypotheses:
 	$(PYTHON) $(S)/40_confirmatory/40_h1_within_dmn.py
 	$(PYTHON) $(S)/40_confirmatory/41_h2_dmn_between_network.py
 	$(PYTHON) $(S)/40_confirmatory/42_h3_seed_emotional.py
 	$(PYTHON) $(S)/40_confirmatory/43_h4_subcortical.py
+
+confirmatory: hypotheses
 	$(PYTHON) $(S)/40_confirmatory/45_sensitivity_meditation.py
 	$(PYTHON) $(S)/40_confirmatory/46_sensitivity_influential.py
 
@@ -61,6 +69,30 @@ exploratory:
 	$(PYTHON) $(S)/50_exploratory/53_e4_bb_full.py
 	$(PYTHON) $(S)/50_exploratory/54_e5_transmodal_unimodal.py
 	$(PYTHON) $(S)/50_exploratory/55_e6_thalamic_nuclei.py
+
+# Sensitivity variants (config/variants/*.yaml inherit config/config.yaml).
+# fd05 and fd02 denoise at their own FD threshold; n67 reuses fd05's denoising
+# and FC, fd03 reuses the primary run's (paths.upstream, 03_link_upstream.py).
+V := config/variants
+
+sensitivity: sensitivity-fd05 sensitivity-n67 sensitivity-fd03 sensitivity-fd02
+
+sensitivity-fd05:
+	PSYCHEDELICS_RS_FC_CONFIG=$(V)/fd05.yaml $(MAKE) preprocessing fc qc hypotheses
+
+sensitivity-n67: sensitivity-fd05
+	PSYCHEDELICS_RS_FC_CONFIG=$(V)/n67.yaml $(PYTHON) $(S)/00_setup/03_link_upstream.py
+	PSYCHEDELICS_RS_FC_CONFIG=$(V)/n67.yaml $(MAKE) qc hypotheses
+
+sensitivity-fd03:
+	PSYCHEDELICS_RS_FC_CONFIG=$(V)/fd03.yaml $(PYTHON) $(S)/00_setup/03_link_upstream.py
+	PSYCHEDELICS_RS_FC_CONFIG=$(V)/fd03.yaml $(MAKE) qc hypotheses
+
+sensitivity-fd02:
+	PSYCHEDELICS_RS_FC_CONFIG=$(V)/fd02.yaml $(MAKE) preprocessing
+	PSYCHEDELICS_RS_FC_CONFIG=$(V)/fd02.yaml $(PYTHON) $(S)/20_fc/20_parcel_timeseries.py
+	PSYCHEDELICS_RS_FC_CONFIG=$(V)/fd02.yaml $(PYTHON) $(S)/20_fc/21_fc_matrix.py
+	PSYCHEDELICS_RS_FC_CONFIG=$(V)/fd02.yaml $(MAKE) qc
 
 qc-plots:
 	$(PYTHON) $(S)/30_qc/35_plot_denoising_diagnostics.py

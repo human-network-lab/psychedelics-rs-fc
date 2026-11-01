@@ -1,0 +1,12 @@
+# Sensitivity variant: preregistered cohort at FD 0.5 mm, first pass of the
+# preregistered motion path, N=67 (docs/decisions/011). Inherits config/config.yaml;
+# denoising and FC are those of fd05 (same FD threshold).
+# Run: make sensitivity-n67
+base: config/config.yaml
+paths:
+  outputs: outputs_n67/
+  upstream: outputs_fd05/
+subjects:
+  exclude: []
+preprocessing:
+  fd_threshold: 0.5
