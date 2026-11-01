@@ -1,0 +1,10 @@
+# Sensitivity variant: decision 009 cohort (N=62) at FD 0.5 mm — the primary
+# analysis until 2026-10-30 (docs/decisions/009, 011). Inherits config/config.yaml.
+# Run: make sensitivity-fd05
+base: config/config.yaml
+paths:
+  outputs: outputs_fd05/
+subjects:
+  exclude: [sub-06, sub-21, sub-27, sub-45, sub-57]   # motion review, decision 009
+preprocessing:
+  fd_threshold: 0.5

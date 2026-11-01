@@ -94,21 +94,16 @@ BOLD) and, since 2026-10-30, at the cohort level by
 `participants.build_analysis_cohort` and scripts 31–32 (column `excluded`
 of `motion_summary.tsv`).
 
-Sensitivity variants are copies of the config with their own
-`subjects.exclude`, `preprocessing.fd_threshold` and `paths.outputs`,
-selected with `PSYCHEDELICS_RS_FC_CONFIG` (local names: `config_n67.yaml`,
-`config_fd05.yaml`, `config_fd03.yaml`). Denoising, timeseries and FC
-depend only on the FD threshold, so a variant that shares the threshold
-with another links those folders and recomputes only scripts 30–32 and
-40–43:
-
-```bash
-export PSYCHEDELICS_RS_FC_CONFIG=config/config_n67.yaml
-python scripts/30_qc/30_motion_summary.py
-python scripts/30_qc/31_qcfc_correlation.py
-python scripts/30_qc/32_motion_match_groups.py
-python scripts/40_confirmatory/40_h1_within_dmn.py   # then 41, 42, 43
-```
+Sensitivity variants are committed in `config/variants/` (`fd05.yaml`,
+`n67.yaml`, `fd03.yaml`, `fd02.yaml`, since 2026-11-01; before that they
+were local, git-ignored copies `config_*.yaml` with the same values). Each
+inherits `config/config.yaml` through `base:` and overrides only
+`subjects.exclude`, `preprocessing.fd_threshold` and `paths.outputs`.
+Denoising, timeseries and FC depend only on the FD threshold, so a variant
+that shares the threshold with another run sets `paths.upstream`; script
+`00_setup/03_link_upstream.py` links those folders and only scripts 30–32
+and 40–43 are recomputed. `make sensitivity` runs all four
+(`make sensitivity-n67` etc. for one).
 
 Folder history: until 2026-10-30 `outputs/` held the FD 0.5 / N=62
 analysis; it is now `outputs_fd05/`, and log entries before 2026-10-30 that
