@@ -55,7 +55,7 @@ Order: Introduction, Results, Discussion, Methods (Betzel preprint style).
 - Bayes factors for r ∈ {0.3, 0.5, √2/2, 1.0}.
 - Exploratory E1–E6 (`fig-08` – `fig-11`, tables 08–11).
 - COBIDAS checklist.
-- `fig-05b_h3-targets` duplicates Fig. 3b; probably not used.
+- `fig-05b_h3-targets`: the per-target d of Fig. 3b as a table (Fig. 3b now shows them on the brain).
 
 ## Open (Karolina)
 
