@@ -46,6 +46,13 @@
   \setlength{\bibsep}{3pt plus 1pt minus 0.5pt}%
 }
 
+% Captions: the label ("FIG. 3." / "TABLE II.") in bold, the text as before.
+\def\fnum@figure{\textbf{\figurename~\thefigure}}
+\def\fnum@table{\textbf{\tablename~\thetable}}
+\def\@caption@fignum@sep{\textbf{.}\ }
+% "FIGURE" like "TABLE" (the class says "FIG."); set after the class has set its own.
+\AtBeginDocument{\renewcommand\figurename{FIGURE}}
+
 \graphicspath{{figures/}}
 \bibliographystyle{unsrtnat}
 
