@@ -53,6 +53,17 @@
 % "FIGURE" like "TABLE" (the class says "FIG."); set after the class has set its own.
 \AtBeginDocument{\renewcommand\figurename{FIGURE}}
 
+% Page number: bottom centre on every page, the first one included
+% (REVTeX puts it in the top right corner and leaves it off the title page).
+\def\ps@titlepage{%
+  \def\@oddhead{}\let\@evenhead\@oddhead
+  \def\@oddfoot{\hfil\thepage\hfil}\let\@evenfoot\@oddfoot
+}
+\AtBeginDocument{%
+  \def\@oddhead{}\let\@evenhead\@oddhead
+  \def\@oddfoot{\hfil\thepage\hfil}\let\@evenfoot\@oddfoot
+}
+
 \graphicspath{{figures/}}
 \bibliographystyle{unsrtnat}
 
