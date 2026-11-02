@@ -2,7 +2,8 @@
 
 \subsection{Sample and head motion}
 
-Of the 67 participants with usable data (33 psychedelic users, 34 non-users;
+We first asked whether the two groups were comparable and whether head
+motion could confound a group comparison of connectivity. Of the 67 participants with usable data (33 psychedelic users, 34 non-users;
 Methods), 64 entered the analysis. The preregistered motion path excludes a participant
 when more than 30\% of their volumes are flagged for framewise displacement
 (FD) above the threshold; at FD 0.3~mm, the threshold the quality-control
@@ -47,7 +48,9 @@ PIQ GAP & 4.52 (0.85) & --- & \\
 \end{tabular}
 \end{table}
 
-Head motion was related to connectivity in the full sample. At the
+Motion during scanning can substantially distort estimates of functional
+connectivity and, with them, group comparisons
+\citep{power2012,parkes2018}. Head motion was related to connectivity in the full sample. At the
 registered first-pass threshold of FD 0.5~mm ($N = 67$), participants' mean
 connectivity correlated with their mean FD (Spearman $\rho = 0.39$,
 $p = 0.001$), the registered trigger for a tighter threshold. At FD 0.3~mm
@@ -154,6 +157,9 @@ H4c thalamus--SMN\_B & two & 0.094 & 0.097 & $-$0.02 [$-$0.52, 0.48] & 0.977 & 0
 \end{tabular}
 \end{table*}
 
+H1 asked whether coupling within the default mode network differs in
+users, over the whole of DN\_A and, separately, between the two parcels of
+its midline core; the registration made no directional prediction.
 Within-DMN connectivity (H1) did not differ between groups. Mean
 connectivity within DN\_A was higher in users by $d = 0.40$ (95\% CI $-0.11$
 to $0.90$; $p_\mathrm{FDR} = 0.163$), and mPFC--PCC connectivity by
@@ -162,7 +168,9 @@ conclusive: the Bayes factors ($\mathrm{BF}_{01} = 1.36$ and $2.10$)
 favoured neither hypothesis, and neither effect was equivalent to zero
 within $d = \pm 0.5$ (TOST $p = 0.34$ and $0.22$).
 
-For H2, DMN--CON connectivity was higher in users by $d = 0.34$ ($-0.16$ to
+H2 asked the same of the coupling between the default mode network and the
+control and salience networks, again without a directional prediction. For
+H2, DMN--CON connectivity was higher in users by $d = 0.34$ ($-0.16$ to
 $0.85$; $p_\mathrm{FDR} = 0.322$; $\mathrm{BF}_{01} = 1.76$), an
 inconclusive result, and DMN--SN connectivity differed by $d = 0.16$
 ($-0.34$ to $0.66$; $p_\mathrm{FDR} = 0.620$), with moderate evidence for no
@@ -185,13 +193,21 @@ registered null-replication test, differed by $d = -0.02$ ($-0.52$ to
 $0.48$; $p_\mathrm{FDR} = 0.977$), with moderate evidence for the null
 ($\mathrm{BF}_{01} = 3.91$) and equivalence (TOST $p = 0.029$).
 
+In sum, none of the tests of within-DMN, DMN between-network or
+subcortical--sensorimotor connectivity separated the groups, and for the two
+directional tests the data favoured the absence of the predicted increase
+($\mathrm{BF}_{01} = 8.08$ and $4.66$).
+
 \subsection{Seed-based connectivity of emotional-processing regions}
 
-H3 tested, for each of five seeds, the bilateral amygdala, the dorsal
-anterior cingulate cortex (dACC), the dorsolateral prefrontal cortex
-(DLPFC), the mPFC and the PCC, its mean connectivity with seven target
-regions of the Harvard--Oxford atlas implicated in emotional processing (six
-for the amygdala seed, which is not correlated with itself). Three seeds
+H3 moved from networks to individual regions and, like H1 and H2, made no
+directional prediction. Its outcome is the mean Fisher-$z$ correlation
+between a seed and its targets, so higher values mean stronger coupling.
+The seeds were the bilateral amygdala, the dorsal anterior cingulate cortex
+(dACC), the dorsolateral prefrontal cortex (DLPFC), the mPFC and the PCC,
+each correlated with seven target regions of the Harvard--Oxford atlas
+implicated in emotional processing (six for the amygdala seed, which is not
+correlated with itself). Three seeds
 were more strongly coupled with their targets in users than in non-users
 (\cref{fig:h3}a): the amygdala ($d = 0.58$, 95\% CI $0.07$ to $1.09$;
 $p_\mathrm{FDR} = 0.045$), the mPFC ($d = 0.68$, $0.17$ to $1.19$;
@@ -242,11 +258,19 @@ seeds passed FDR correction ($p_\mathrm{FDR} = 0.045$ each; Supplementary
 Table~\tbd{S4}). Whole-brain seed-to-voxel maps, the registered descriptive
 supplement, contained no voxel surviving family-wise error correction for
 any seed (smallest corrected $p = 0.20$, for the mPFC seed, peaking in the
-left temporo-occipital fusiform cortex; Supplementary Fig.~\tbd{S6}).
+left temporo-occipital fusiform cortex; Supplementary Fig.~\tbd{S6}). In sum,
+three of the five seeds, the amygdala, mPFC and PCC, were more strongly
+coupled with their targets in users, by a moderate effect
+($d = 0.58$--$0.68$) spread over several targets; the voxelwise maps did not
+localise it to any site.
 
 \subsection{Sensitivity and robustness}
 
-The conclusions for H1, H2 and H4 were the same in every registered
+We asked how far these results depend on analytic choices. The registered
+checks added lifetime meditation hours as a covariate, repeated H3 and H4
+with two other parcellations and looked for influential observations; we
+added variants with other motion thresholds and exclusions (Methods). The
+conclusions for H1, H2 and H4 were the same in every registered
 sensitivity and robustness analysis (Supplementary Table~\tbd{S6} and
 Fig.~\tbd{S7}). For H3, the amygdala, mPFC and PCC effects kept their
 direction and most of their size in every variant ($d = 0.46$--$0.76$), and
@@ -262,10 +286,17 @@ at FD 0.5 and 0.3~mm) gave $p_\mathrm{FDR} = 0.054$--$0.058$, and the Power
 most of the size ($d = 0.46$--$0.58$) but not the FDR verdict
 ($p_\mathrm{FDR} = 0.112$). No participant was an influential observation
 under the registered criterion (largest standardised residual 3.25, below
-3.5), so no model was rerun.
+3.5), so no model was rerun. Taken together, no variant changed the
+conclusions for H1, H2 or H4, and the H3 effect kept its direction and most
+of its size in all six variants while passing the correction in three of
+them.
 
 \subsection{Exploratory analyses}
 
+The exploratory analyses extended the comparison to the global organisation
+of the network, to the transmodal--unimodal coupling that marks the acute
+state and to the thalamic nuclei, and asked whether connectivity scales with
+the amount of psychedelic experience; they carry no confirmatory inference.
 None of the exploratory group comparisons (E1, E2, E5, E6), run with the
 same model and reported in Supplementary Tables~\tbd{S8--S11}, showed a
 difference. Graph measures of the whole-brain network (E1) did not differ:
@@ -299,3 +330,6 @@ psychedelic experiences and meditation hours were all $|\rho| \le 0.20$
 ($p_\mathrm{FDR} \ge 0.85$; $\ge 0.75$ for the partial correlations). The registered stratification of users by
 primary substance could not be run, because the primary substance was not
 recorded (Methods).
+
+In sum, no exploratory measure separated the groups, and connectivity did not
+vary with lifetime psychedelic experience after correction.
