@@ -2,8 +2,8 @@
 
 \subsection{Sample and head motion}
 
-Of the 67 participants scanned (33 psychedelic users, 34 non-users), 64
-entered the analysis. The preregistered motion path excludes a participant
+Of the 67 participants with usable data (33 psychedelic users, 34 non-users;
+Methods), 64 entered the analysis. The preregistered motion path excludes a participant
 when more than 30\% of their volumes are flagged for framewise displacement
 (FD) above the threshold; at FD 0.3~mm, the threshold the quality-control
 path led to (next paragraph), three participants crossed this rule (two
@@ -35,6 +35,7 @@ $N$ & 32 & 32 & \\
 Age, years & 28.8 (5.1) & 29.0 (7.5) & 0.892 \\
 Sex, F / M & 18 / 14 & 18 / 14 & 1.000 \\
 Mean FD, mm & 0.114 (0.045) & 0.109 (0.024) & 0.584 \\
+Flagged volumes, $n$ & 12.6 (24.9) & 9.7 (19.0) & 0.602 \\
 Flagged volumes, \% & 2.5 (5.0) & 1.9 (3.8) & 0.602 \\
 Psychedelic experiences & & & \\
 \quad lifetime & 19.0 (14.8) & 0 & \\
@@ -52,8 +53,8 @@ connectivity correlated with their mean FD (Spearman $\rho = 0.39$,
 $p = 0.001$), the registered trigger for a tighter threshold. At FD 0.3~mm
 the correlation weakened but remained ($\rho = 0.33$, $p = 0.009$,
 $N = 64$), the share of edges whose connectivity correlated with motion
-(QC--FC) fell from 14.1\% to 9.6\%, and this edge-wise relation did not
-depend on the distance between nodes ($r = -0.035$). Tightening stopped at
+(QC--FC) fell from 14.1\% to 9.6\%, and this edge-wise relation depended
+only weakly on the distance between nodes ($r = -0.035$). Tightening stopped at
 0.3~mm, a deviation from the registered rule described in Methods
 (Supplementary Table~\tbd{S3} gives the path down to FD 0.2~mm); mean FD is
 a covariate in every model below.
@@ -75,9 +76,9 @@ interval (CI), a permutation $p$, a Bayes factor for the null
 effect of interest of $d = 0.5$. \Cref{fig:overview} and
 \cref{tab:confirmatory} show all twelve tests. Three passed FDR correction,
 all in H3 and all with higher connectivity in users; five gave moderate
-evidence for the absence of a group difference ($\mathrm{BF}_{01} > 3$),
-three of them also equivalent to zero within $d = \pm 0.5$; no effect
-exceeded $d = 0.68$.
+evidence against the tested effect ($\mathrm{BF}_{01} > 3$; for the two
+one-tailed tests, against increased coupling in users), three of them also
+equivalent to zero within $d = \pm 0.5$; no effect exceeded $d = 0.68$.
 
 \begin{figure*}
 \includegraphics[width=\textwidth]{fig-00a_study-design}
@@ -229,10 +230,12 @@ Supplementary Fig.~\tbd{S}.}
 The three effects are not confined to one target. Unadjusted group
 differences for each seed--target pair (\cref{fig:h3}b; descriptive, no
 test per pair) were positive for every target of the amygdala, mPFC and PCC
-seeds except amygdala--parahippocampal gyrus ($d = -0.04$), and largest for
-mPFC--fusiform gyrus ($d = 0.58$), PCC--parahippocampal gyrus ($0.55$) and
-amygdala--frontal pole ($0.50$); the dACC seed had differences of both
-signs. The mPFC and PCC outcomes were strongly correlated across
+seeds except amygdala--parahippocampal gyrus ($d = -0.04$), and, among
+these three seeds, largest for mPFC--fusiform gyrus ($d = 0.58$),
+PCC--parahippocampal gyrus ($0.55$) and amygdala--frontal pole ($0.50$); the
+largest single pair, DLPFC--amygdala ($0.62$), belongs to the DLPFC seed,
+whose mean over targets did not pass correction, and the dACC seed had
+differences of both signs. The mPFC and PCC outcomes were strongly correlated across
 participants ($r = 0.89$), so they carry largely the same information. With
 overlapping voxels kept in both the seed and the target, the same three
 seeds passed FDR correction ($p_\mathrm{FDR} = 0.045$ each; Supplementary
@@ -287,11 +290,12 @@ Connectivity did not scale with psychedelic experience. Within users (E3;
 $N = 32$), none of the 24 Spearman correlations between the six registered
 connectivity indices and lifetime psychedelic experiences, the two
 Psychological Insight Questionnaire scales or meditation hours survived FDR
-correction (smallest $p_\mathrm{FDR} = 0.598$); the largest was a negative
+correction (smallest $p_\mathrm{FDR} = 0.598$; $0.289$ for the partial
+correlations controlling for age, sex and mean FD); the largest was a negative
 correlation between thalamus--SMN\_B connectivity and the questionnaire's
 goals-and-adaptive-patterns scale ($\rho = -0.40$, uncorrected $p = 0.025$).
 In the full sample (E4; $N = 64$), the correlations with lifetime
 psychedelic experiences and meditation hours were all $|\rho| \le 0.20$
-($p_\mathrm{FDR} \ge 0.85$). The registered stratification of users by
+($p_\mathrm{FDR} \ge 0.85$; $\ge 0.75$ for the partial correlations). The registered stratification of users by
 primary substance could not be run, because the primary substance was not
 recorded (Methods).
