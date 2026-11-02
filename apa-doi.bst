@@ -215,21 +215,30 @@ FUNCTION {format.names}
   s num.names$ 'numnames :=
   numnames 'namesleft :=
     { namesleft #0 > }
-    { s nameptr "{vv~}{ll}{, jj}{, f.}" format.name$ 't :=   % last name first
-      nameptr #1 >
-        { namesleft #1 >
-            { ", " * t * }
-            { t "others" =
-                { " et~al." * }
-                { ", \& " * t * }
+    { numnames #20 > nameptr #20 = and
+        % APA 7: more than 20 authors -> first 19, an ellipsis, the last author
+        { s numnames "{vv~}{ll}{, jj}{, f.}" format.name$ 't :=
+          ", \ldots{} " * t *
+          numnames #1 + 'nameptr :=
+          #0 'namesleft :=
+        }
+        { s nameptr "{vv~}{ll}{, jj}{, f.}" format.name$ 't :=   % last name first
+          nameptr #1 >
+            { namesleft #1 >
+                { ", " * t * }
+                { t "others" =
+                    { " et~al." * }
+                    { ", \& " * t * }
+                  if$
+                }
               if$
             }
+            't
           if$
+          nameptr #1 + 'nameptr :=
+          namesleft #1 - 'namesleft :=
         }
-        't
       if$
-      nameptr #1 + 'nameptr :=
-      namesleft #1 - 'namesleft :=
     }
   while$
 }

@@ -38,6 +38,14 @@
 \setcounter{topnumber}{3}
 \setcounter{dbltopnumber}{3}
 
+% Reference list (author-year): hanging indent and a little air between
+% entries. REVTeX/APS sets \bibsep to zero in its own hook, which runs before
+% this file is read, so the values are set at the start of the document.
+\AtBeginDocument{%
+  \setlength{\bibhang}{1.6em}%
+  \setlength{\bibsep}{3pt plus 1pt minus 0.5pt}%
+}
+
 \graphicspath{{figures/}}
 \bibliographystyle{unsrtnat}
 

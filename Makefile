@@ -1,7 +1,7 @@
 ANALYSIS ?= ../psychedelics-rs-fc
 LATEXMK = latexmk -pdf -interaction=nonstopmode -halt-on-error
 
-main.pdf: main.tex preprint.sty references.bib $(wildcard sections/*.tex figures/*)
+main.pdf: main.tex preprint.sty apa-doi.bst references.bib $(wildcard sections/*.tex figures/*)
 	$(LATEXMK) main.tex
 
 watch:  ## rebuild on every save
