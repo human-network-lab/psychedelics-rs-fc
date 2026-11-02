@@ -64,6 +64,15 @@
   \def\@oddfoot{\hfil\thepage\hfil}\let\@evenfoot\@oddfoot
 }
 
+% Abstract heading (the reprint style prints none): centred bold capitals,
+% like the section headings.
+\def\frontmatter@abstractheading{%
+  \begingroup
+   \centering\normalsize\bfseries ABSTRACT\par
+   \vskip 0.4\baselineskip
+  \endgroup
+}
+
 \graphicspath{{figures/}}
 \bibliographystyle{unsrtnat}
 
