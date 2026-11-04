@@ -68,8 +68,8 @@ result was computed (\cref{sec:fc}).
 \subsection{Participants}
 
 Participants were the 67 adults of the \citet{orlowski2026} fMRI study,
-recruited in Krak\'ow, Poland, through an online survey (2,573
-respondents) distributed by the Centre for Brain Research of the
+scanned in Krak\'ow, Poland, and recruited through an online survey
+(2,573 respondents) distributed by the Centre for Brain Research of the
 Jagiellonian University and Polish harm-reduction organisations.
 Psychedelic users had taken classic psychedelics (LSD, psilocybin
 mushrooms, DMT, changa, mescaline or ayahuasca) on at least ten occasions
@@ -80,9 +80,10 @@ dependence, current psychoactive medication, MRI contraindications and
 left-handedness. The groups were matched on age, sex, education,
 settlement size, alcohol and cannabis use (AUDIT-C, CUDIT-R), lifetime and
 past-year use of other psychoactive substances, and lifetime meditation
-practice. Of 69 participants scanned, two were excluded by the original
-team (one discontinued the session, one disclosed non-compliance with the
-inclusion criteria), leaving 33 users and 34 non-users. The study was
+practice. Of 69 participants scanned (34 users, 35 non-users), two were excluded by
+the original team, one from each group (one discontinued the session, one
+disclosed non-compliance with the inclusion criteria), leaving 33 users and
+34 non-users. The study was
 approved by the ethics committee of SWPS University (13/2020);
 participants gave written informed consent and were paid.
 
@@ -163,7 +164,9 @@ a covariate in every model (\cref{tab:deviations}).
 
 Cortical parcels were the 200 parcels of the Schaefer atlas in its
 17-network version \citep{schaefer2018,yeo2011}, fetched at 2~mm through
-nilearn and resampled to the BOLD grid. The mean time series of each
+nilearn in the FSL MNI152NLin6Asym space, as is the Harvard--Oxford atlas
+below, and resampled to the BOLD grid by nearest-neighbour interpolation on
+the image affines, without a template-to-template warp. The mean time series of each
 parcel was correlated with every other (Pearson) and Fisher-$z$
 transformed, giving one $200 \times 200$ matrix per participant. H1a was
 the mean over all distinct parcel pairs of the default-mode subnetwork A
@@ -193,7 +196,8 @@ four fusiform labels combined), parahippocampal gyrus (anterior and
 posterior divisions) and the amygdala. Every region's signal was the mean
 over its voxels on the 3~mm BOLD grid. Seeds and targets overlap (the
 mPFC, PCC, dACC and DLPFC parcels lie partly inside the anterior
-cingulate, frontal pole and middle frontal gyrus labels), so voxels shared
+cingulate, frontal medial cortex, frontal pole and middle frontal gyrus
+labels), so voxels shared
 by a seed and a target were assigned to the seed, which keeps each seed
 identical across hypotheses; the overlap-included version was run as a
 sensitivity analysis. The amygdala seed, listed in the registration as
@@ -216,8 +220,8 @@ the registered descriptive whole-brain maps, each H3 seed signal was
 correlated with every voxel of the group brain mask (the intersection of
 the participants' fMRIPrep masks), the Fisher-$z$ maps were smoothed at
 6~mm FWHM, and the group model of the hypothesis tests was fitted with
-permutation inference and threshold-free cluster enhancement
-\citep{smith2009,winkler2014}, 5,000 permutations and family-wise error
+permutation inference (Freedman--Lane) and threshold-free cluster
+enhancement \citep{smith2009,winkler2014}, 5,000 permutations and family-wise error
 control from the maximum statistic, implemented in nilearn (the
 registration named FSL randomise; \cref{tab:deviations}).
 
@@ -266,8 +270,8 @@ ANCOVA residual exceeded 3.5 in absolute value, which would have triggered
 a rerun without them. Three cohort variants, not registered, are reported
 alongside: the full sample at the first-pass threshold ($N = 67$, FD
 0.5~mm) and a cohort without the five participants flagged by a visual
-review of carpet plots for mean FD above 0.2~mm or a single-volume FD
-above 5~mm, at FD 0.5 and 0.3~mm ($N = 62$); the review preceded any group
+review of carpet plots for mean FD $\ge 0.2$~mm or a single-volume FD
+$\ge 5$~mm, at FD 0.5 and 0.3~mm ($N = 62$); the review preceded any group
 result, and three of the five are also removed by the registered rule at
 0.3~mm. Analyses were run in Python 3.11 with nilearn 0.14.1, SciPy 1.17,
 statsmodels 0.15, pingouin 0.7 and bctpy 0.6.1; the environment
@@ -286,7 +290,8 @@ $1/w$, mean node strength, and the mean participation coefficient over the
 a priori 17-network partition, with the Brain Connectivity Toolbox
 \citep{rubinov2010}; the same measures at 10\% edge density were a
 sensitivity analysis. E2 compared the participation coefficient averaged
-over the DN\_A parcels and over all default-network parcels. E5 compared
+over the DN\_A parcels and over the Default A, B and C parcels (37
+parcels). E5 compared
 the between-network connectivity of the pairs in which \citet{girn2026}
 found the acute transmodal--unimodal effect, DN\_A--VIS\_B, DN\_A--SMN\_B
 and FPN\_A--SMN\_B (VIS\_B, the peripheral visual network; FPN\_A, control
