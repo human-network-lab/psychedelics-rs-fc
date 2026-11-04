@@ -1,67 +1,162 @@
 \section{Exploratory analyses}
 
+The registered exploratory analyses E1--E6 used the primary cohort ($N =
+64$; 32 users in E3) and, for group comparisons, the confirmatory model;
+FDR was applied within each analysis and not across them, and none of the
+results is a confirmatory test.
+
 \begin{table}
-\caption{\tbd{E1--E2 graph measures (positive weighted graph and 10\% density)}}
+\caption{E1--E2, graph measures (Schaefer 200). Primary: weighted graph of
+positive Fisher-$z$ edges (negative edges and the diagonal set to zero);
+sensitivity: the same graph thresholded to the strongest 10\% of edges.
+Modularity $Q$ of the consensus partition of 100 Louvain runs; global
+efficiency with edge lengths $1/w$; mean node strength; participation
+coefficient over the a priori 17-network partition, averaged over all nodes
+(E1) or over the DN\_A and all default-network parcels (E2). FDR over the
+four E1 measures and over the two E2 measures, within each graph. Columns
+as in \cref{tab:s-alternative}.}
 \label{tab:s-e1e2}
-\centering\tbd{table from outputs/}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lrrlrrrrrr@{}}
+\toprule
+& \multicolumn{2}{c}{$M$} & & & & & & & \\
+\cmidrule(lr){2-3}
+Measure & users & non-users & $d$ [95\% CI] & $t$ & $p$ & $p_\mathrm{FDR}$ &
+$p_\mathrm{perm}$ & BF$_{01}$ & TOST $p$ \\
+\midrule
+\sitable{e1e2}
+\end{tabular}
 \end{table}
 
 \begin{figure}
 \centering
-\includegraphics[width=\textwidth]{fig-08_e1-e2-graph}
-\caption{\tbd{E1--E2}}
+\includegraphics[width=0.8\textwidth]{fig-08_e1-e2-graph}
+\caption{E1--E2, graph measures of the primary weighted positive graph by
+group. Plots as in \cref{fig:s-h1}; statistics in \cref{tab:s-e1e2}.}
 \label{fig:s-e1e2}
 \end{figure}
 
 \begin{table}
-\caption{\tbd{E3 brain--behaviour, users}}
+\caption{E3, associations between connectivity and behaviour within users
+($N = 32$). Connectivity indices: the registered H1a, H2a, H2b, H4a, H4b
+and H4c outcomes. Behaviour: lifetime number of psychedelic experiences,
+the avoidance and maladaptive patterns (AMP) and goals and adaptive
+patterns (GAP) scales of the Psychological Insight Questionnaire (PIQ), and
+lifetime meditation hours. $\rho$: Spearman correlation (registered);
+partial $\rho$: Spearman correlation controlling for age, sex and mean FD.
+FDR over all 24 pairs.}
 \label{tab:s-e3}
-\centering\tbd{table from outputs/}
+\footnotesize
+\begin{tabular}{@{}llrrrrrr@{}}
+\toprule
+& & \multicolumn{3}{c}{Spearman} & \multicolumn{3}{c}{Partial Spearman} \\
+\cmidrule(lr){3-5}\cmidrule(lr){6-8}
+Connectivity & Behaviour & $\rho$ & $p$ & $p_\mathrm{FDR}$ & $\rho$ & $p$ &
+$p_\mathrm{FDR}$ \\
+\midrule
+\sitable{e3}
+\end{tabular}
 \end{table}
 
 \begin{figure}
 \centering
-\includegraphics[width=\textwidth]{fig-09a_e3-users}
-\caption{\tbd{E3}}
+\includegraphics[width=0.75\textwidth]{fig-09a_e3-users}
+\caption{E3, Spearman correlations between the registered connectivity
+indices and behaviour within users ($N = 32$); values in
+\cref{tab:s-e3}. No correlation survives FDR correction.}
 \label{fig:s-e3}
 \end{figure}
 
 \begin{table}
-\caption{\tbd{E4 brain--behaviour, full sample}}
+\caption{E4, associations between connectivity and behaviour in the full
+sample ($N = 64$). Lifetime psychedelic experiences are zero for every
+non-user, so this correlation combines the group difference with any
+dose-dependence among users. Columns as in \cref{tab:s-e3}; FDR over all 12
+pairs.}
 \label{tab:s-e4}
-\centering\tbd{table from outputs/}
+\footnotesize
+\begin{tabular}{@{}llrrrrrr@{}}
+\toprule
+& & \multicolumn{3}{c}{Spearman} & \multicolumn{3}{c}{Partial Spearman} \\
+\cmidrule(lr){3-5}\cmidrule(lr){6-8}
+Connectivity & Behaviour & $\rho$ & $p$ & $p_\mathrm{FDR}$ & $\rho$ & $p$ &
+$p_\mathrm{FDR}$ \\
+\midrule
+\sitable{e4}
+\end{tabular}
 \end{table}
 
 \begin{figure}
 \centering
-\includegraphics[width=\textwidth]{fig-09b_e4-full}
-\caption{\tbd{E4}}
+\includegraphics[width=0.5\textwidth]{fig-09b_e4-full}
+\caption{E4, Spearman correlations between the registered connectivity
+indices and behaviour in the full sample ($N = 64$); values in
+\cref{tab:s-e4}. No correlation survives FDR correction.}
 \label{fig:s-e4}
 \end{figure}
 
 \begin{table}
-\caption{\tbd{E5 transmodal--unimodal FC}}
+\caption{E5, transmodal--unimodal connectivity: the network pairs in which
+\citet{girn2026} found the acute increase (17-network labels of the
+Schaefer 200 atlas; DN\_A, default A; FPN\_A, control A; VIS\_B,
+peripheral visual; SMN\_B, somatomotor B). Primary outcome: the mean of
+the three pairs. Broad sets: the default and control subnetworks (DN\_A,
+DN\_B, FPN\_A, FPN\_B) against the visual and somatomotor subnetworks
+(VIS\_A, VIS\_B, SMN\_A, SMN\_B), with and without the dorsal attention
+subnetworks on the unimodal side. Columns as in \cref{tab:s-alternative}.}
 \label{tab:s-e5}
-\centering\tbd{table from outputs/}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lrrlrrrrrr@{}}
+\toprule
+& \multicolumn{2}{c}{$M$} & & & & & & & \\
+\cmidrule(lr){2-3}
+Outcome & users & non-users & $d$ [95\% CI] & $t$ & $p$ & $p_\mathrm{FDR}$ &
+$p_\mathrm{perm}$ & BF$_{01}$ & TOST $p$ \\
+\midrule
+\sitable{e5}
+\end{tabular}
 \end{table}
 
 \begin{figure}
 \centering
 \includegraphics[width=\textwidth]{fig-10_e5-transmodal}
-\caption{\tbd{E5}}
+\caption{E5, transmodal--unimodal connectivity by group: the mean of the
+three pairs and each pair (mean Fisher-$z$ connectivity over all parcel
+pairs between the two networks). Plots as in \cref{fig:s-h1}; statistics
+in \cref{tab:s-e5}.}
 \label{fig:s-e5}
 \end{figure}
 
 \begin{table}
-\caption{\tbd{E6 thalamic nuclei, Saranathan and Tian S3}}
+\caption{E6, connectivity of ventral (vTHA) and dorsal (dTHA) thalamic
+nuclei with SMN\_B, computed as H4c. Registered atlas
+\citep{saranathan2021}: vTHA = VA, VLa, VLP, VPL; dTHA = AV, MD, pulvinar.
+Added analysis: the corresponding groups of the Tian S3 parcellation
+\citep{tian2020}, as used by \citet{girn2026}. FDR over the two nucleus
+groups within each atlas; two-tailed. Columns as in
+\cref{tab:s-alternative}.}
 \label{tab:s-e6}
-\centering\tbd{table from outputs/}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lrrlrrrrrr@{}}
+\toprule
+& \multicolumn{2}{c}{$M$} & & & & & & & \\
+\cmidrule(lr){2-3}
+Outcome & users & non-users & $d$ [95\% CI] & $t$ & $p$ & $p_\mathrm{FDR}$ &
+$p_\mathrm{perm}$ & BF$_{01}$ & TOST $p$ \\
+\midrule
+\sitable{e6}
+\end{tabular}
 \end{table}
 
 \begin{figure}
 \centering
 \includegraphics[width=\textwidth]{fig-11_e6-thalamic-nuclei}
-\caption{\tbd{E6}}
+\caption{E6, thalamic nuclei to SMN\_B by group, in the Saranathan atlas
+(left) and the Tian S3 parcellation (right). Plots as in \cref{fig:s-h1};
+statistics in \cref{tab:s-e6}.}
 \label{fig:s-e6}
 \end{figure}
 

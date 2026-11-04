@@ -75,7 +75,7 @@ would let the main text use `\cref` instead of fixed numbers):
 | Schaefer 400 and Power 264 in full | Table S9 | `tab:s-atlases` |
 | Influential observations | Table S10 | `tab:s-influential` |
 | E1–E2, E3, E4, E5, E6 | Tables S11–S15, Figs. S8–S12 | `tab:s-e1e2` … `tab:s-e6` |
-| COBIDAS checklist | not yet placed | |
+| COBIDAS checklist (where each item is reported) | Table S16 | `tab:s-cobidas` |
 
 ## Open (Karolina)
 

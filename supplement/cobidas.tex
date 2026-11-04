@@ -1,0 +1,79 @@
+\section{Reporting checklist}
+
+\begingroup
+\renewcommand{\arraystretch}{1.15}
+\begin{table}
+\caption{Where the items of the COBIDAS reporting recommendations for MRI
+\citep{nichols2017} are reported, by the seven domains of the COBIDAS MRI
+report. Main: sections, tables and figures of the main text; S: this
+Supplementary Information.}
+\label{tab:s-cobidas}
+\small
+\begin{tabular}{@{}p{0.2\textwidth}p{0.42\textwidth}p{0.32\textwidth}@{}}
+\toprule
+Domain & Item & Reported in \\
+\midrule
+Experimental design & Design: cross-sectional, two groups, one 10-minute
+resting-state run & Main, Methods (Preregistration; MRI acquisition and
+preprocessing) \\
+& Participants: recruitment, inclusion and exclusion criteria, matching,
+exclusions by the original team, ethics & Main, Methods (Participants) \\
+& Sample characteristics by group & Main, Table~1 \\
+& Sample size and power & Main, Methods (Statistical analysis) \\
+& Resting-state instructions (eyes open or closed) & Main, Methods (MRI
+acquisition and preprocessing), \tbd{to be confirmed with the data
+collectors} \\
+\addlinespace
+Acquisition & Scanner, head coil, anatomical and functional sequences
+(voxel size, TR, TE, flip angle, slices, multiband and GRAPPA factors,
+phase encoding, field-map acquisition) & Main, Methods (MRI acquisition and
+preprocessing) \\
+\addlinespace
+Preprocessing & Software and versions (fMRIPrep, nilearn, SciPy,
+statsmodels, pingouin, bctpy) & Main, Methods (MRI acquisition and
+preprocessing; Statistical analysis) \\
+& Steps and their order; template space and resolution; confound model;
+filtering; no global signal regression; smoothing & Main, Methods (MRI
+acquisition and preprocessing) \\
+& Motion quality control and exclusions along the registered path &
+Main, Methods; \cref{tab:s-motion}, \cref{fig:s-motion} \\
+& Implementation choices the registered text left open &
+\cref{tab:s-operationalisation} \\
+\addlinespace
+Statistical modelling and inference & Parcellations, networks, seeds and
+targets & Main, Methods (Functional connectivity), Fig.~1;
+\cref{tab:s-regions} \\
+& Connectivity measure (Pearson correlation, Fisher $z$) and outcome
+definitions & Main, Methods (Functional connectivity) \\
+& Group model, covariates, tails, permutation scheme, effect sizes, Bayes
+factors, equivalence tests & Main, Methods (Statistical analysis) \\
+& Multiple comparisons: FDR families; TFCE for the whole-brain maps & Main,
+Methods (Statistical analysis); \cref{tab:s-wholebrain} \\
+& Sensitivity and robustness analyses & Main, Methods (Statistical
+analysis); \cref{tab:s-sensitivity,tab:s-atlases,tab:s-influential} \\
+& Exploratory analyses & Main, Methods (Exploratory analyses);
+\cref{tab:s-e1e2,tab:s-e3,tab:s-e4,tab:s-e5,tab:s-e6} \\
+\addlinespace
+Results & Every confirmatory test with effect size, confidence interval,
+corrected and uncorrected $p$, Bayes factor and equivalence test, whatever
+its outcome & Main, Table~2, Fig.~2; \cref{tab:s-confirmatory} \\
+& Alternative specifications & \cref{tab:s-alternative} \\
+& Whole-brain maps: thresholds, peaks and their coordinates &
+\cref{fig:s-wholebrain}, \cref{tab:s-wholebrain} \\
+\addlinespace
+Data sharing & Code, decision record and software environment & Main, Data
+and code availability \\
+& Images and derived data & Main, Data and code availability,
+\tbd{deposit to be completed} \\
+\addlinespace
+Reproducibility & Preregistration (OSF 28mjc) and its relation to the
+original registration (OSF CQUJR) & Main, Methods (Preregistration) \\
+& Deviations from the preregistration & Main, Table~3 \\
+& Commands that regenerate every table and figure from the preprocessed
+data & Main, Data and code availability \\
+\bottomrule
+\end{tabular}
+\end{table}
+\endgroup
+
+\FloatBarrier

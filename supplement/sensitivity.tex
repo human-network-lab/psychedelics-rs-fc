@@ -1,28 +1,82 @@
 \section{Sensitivity and robustness}
 
 \begin{table}
-\caption{\tbd{FDR-corrected p per test and variant}}
+\caption{FDR-corrected ANCOVA $p$ of every confirmatory test in the primary
+analysis and its variants; bold, $p_\mathrm{FDR} < 0.05$. Primary: FD
+0.3~mm, $N = 64$. + meditation: the registered sensitivity model with
+lifetime meditation hours as an additional covariate. $N = 67$: the full
+sample at the registered first-pass threshold (FD 0.5~mm). $N = 62$: the
+cohort without the five participants flagged by visual review for mean FD
+above 0.2~mm or a single-volume FD above 5~mm, at FD 0.5 and 0.3~mm (not
+registered). Schaefer 400 and Power 264: the registered parcellation
+robustness check, H3 and H4 only (\cref{tab:s-atlases}). FDR within the
+hypothesis family as in the primary analysis; $^\dagger$one-tailed. The
+influential-observation check flagged no participant
+(\cref{tab:s-influential}), so its results equal the primary analysis.}
 \label{tab:s-sensitivity}
-\centering\tbd{table from outputs/}
+\footnotesize
+\begin{tabular}{@{}lrrrrrrr@{}}
+\toprule
+& & & \multicolumn{3}{c}{Cohort} & \multicolumn{2}{c}{Parcellation} \\
+\cmidrule(lr){4-6}\cmidrule(lr){7-8}
+Test & Primary & + meditation & $N = 67$, FD 0.5 & $N = 62$, FD 0.5 &
+$N = 62$, FD 0.3 & Schaefer 400 & Power 264 \\
+\midrule
+\sitable{sensitivity}
+\end{tabular}
 \end{table}
 
 \begin{figure}
 \centering
 \includegraphics[height=0.85\textheight]{fig-07_sensitivity-forest}
-\caption{\tbd{Effect sizes per test and variant}}
+\caption{Effect sizes of the confirmatory tests across the variants of
+\cref{tab:s-sensitivity}: Cohen's $d$ (users $-$ non-users) with its 95\%
+confidence interval, one symbol per variant; filled symbols, $p_\mathrm{FDR}
+< 0.05$. Dashed lines at $d = \pm 0.5$, the smallest effect size of interest.
+Schaefer 400 and Power 264 apply to H3 and H4 only; the amygdala, caudate,
+putamen and thalamus seeds are the same in every parcellation.}
 \label{fig:s-sensitivity}
 \end{figure}
 
 \begin{table}
-\caption{\tbd{H3 and H4 with Schaefer 400 and Power 264}}
+\caption{H3 and H4 with the two registered robustness parcellations ($N =
+64$); columns as in \cref{tab:s-alternative}, FDR within each family and
+parcellation. Schaefer 400: cortical seeds and SMN\_B defined by the label
+rules of the primary analysis on the 400-parcel atlas. Power 264: 5~mm
+spheres of the 264 regions of \citet{power2011}, a cortical seed being the
+spheres whose centres lie in its Schaefer 200 parcels. The amygdala,
+caudate, putamen and thalamus seeds come from the Harvard--Oxford atlas in
+every version, so the amygdala row repeats the primary values; only its
+$p_\mathrm{FDR}$ changes with the rest of the family. $^\dagger$One-tailed,
+with the one-sided Bayes factor.}
 \label{tab:s-atlases}
-\centering\tbd{table from outputs/}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lrrlrrrrrr@{}}
+\toprule
+& \multicolumn{2}{c}{$M$} & & & & & & & \\
+\cmidrule(lr){2-3}
+Test & users & non-users & $d$ [95\% CI] & $t$ & $p$ & $p_\mathrm{FDR}$ &
+$p_\mathrm{perm}$ & BF$_{01}$ & TOST $p$ \\
+\midrule
+\sitable{atlases}
+\end{tabular}
 \end{table}
 
 \begin{table}
-\caption{\tbd{Influential observations: largest standardised residual per outcome}}
+\caption{Registered check for influential observations ($N = 64$). For each
+confirmatory outcome, the largest internally studentised residual of the
+ANCOVA (group, age, sex, mean FD) and the participant it belongs to;
+flagged: participants with $|z| > 3.5$, who would have been removed and the
+test rerun. No participant was flagged for any outcome.}
 \label{tab:s-influential}
-\centering\tbd{table from outputs/}
+\small
+\begin{tabular}{@{}lrlr@{}}
+\toprule
+Test & Largest $z$ & Participant & Flagged \\
+\midrule
+\sitable{influential}
+\end{tabular}
 \end{table}
 
 \FloatBarrier
