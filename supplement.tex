@@ -13,6 +13,9 @@
 \makeatletter
 \renewcommand{\fps@table}{!htbp}
 \renewcommand{\fps@figure}{!htbp}
+% Generated table bodies (supplement/tables/, make si-tables); the primitive
+% \@@input works where LaTeX's \input cannot, at the start of a table row.
+\newcommand{\sitable}[1]{\@@input supplement/tables/#1.tex }
 \makeatother
 \renewcommand{\thesection}{S\arabic{section}}
 

@@ -1,42 +1,103 @@
 \section{Confirmatory tests in full}
 
 \begin{table}
-\caption{\tbd{All 12 confirmatory tests, Bayes factors for r = 0.3, 0.5, 0.707, 1}}
+\caption{All registered confirmatory tests in the primary analysis (FD
+0.3~mm, $N = 64$; 32 users, 32 non-users). $M$: mean outcome per group
+(Fisher $z$). $d$: Cohen's $d$ (users $-$ non-users, pooled SD) with its 95\%
+confidence interval, on the unadjusted group difference. $t$ (59 degrees of
+freedom) and $p$: group coefficient of the ANCOVA with age, sex and mean FD;
+$p_\mathrm{FDR}$: Benjamini--Hochberg within the hypothesis family (\{H1a,
+H1b\}, \{H2a, H2b\}, the five H3 seeds, \{H4a, H4b, H4c\}), the confirmatory
+decision. $p_\mathrm{perm}$: permutation test of the same coefficient (10,000
+permutations), uncorrected. BF$_{01}$: Jeffreys--Zellner--Siow Bayes factor
+for the null at the four registered prior scales $r$; the main text reports
+$r = \sqrt{2}/2$. TOST $p$: the larger of the two one-sided tests of
+equivalence within $d = \pm 0.5$. $^\dagger$One-tailed test for higher
+coupling in users, with the one-sided Bayes factor (half-Cauchy prior on
+$\delta > 0$).}
 \label{tab:s-confirmatory}
-\centering\tbd{table from outputs/}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lrrlrrrrrrrrr@{}}
+\toprule
+& \multicolumn{2}{c}{$M$} & & & & & & \multicolumn{4}{c}{BF$_{01}$, $r =$} & \\
+\cmidrule(lr){2-3}\cmidrule(lr){9-12}
+Test & users & non-users & $d$ [95\% CI] & $t$ & $p$ & $p_\mathrm{FDR}$ &
+$p_\mathrm{perm}$ & 0.3 & 0.5 & $\sqrt{2}/2$ & 1 & TOST $p$ \\
+\midrule
+\sitable{confirmatory}
+\end{tabular}
 \end{table}
 
 \begin{table}
-\caption{\tbd{Alternative specifications: H2 collapsed labels, H3 overlap included, H4a/b two-tailed}}
+\caption{Alternative specifications of the confirmatory tests, each corrected
+within its own copy of the family; columns as in \cref{tab:s-confirmatory},
+with BF$_{01}$ at $r = \sqrt{2}/2$. H2: each parcel labelled by the 7-network
+family of its 17-network name instead of its label in the 7-network atlas.
+H3: voxels shared by a seed and a target kept in both regions; the amygdala
+seed shares no voxel with its six targets, so its row equals the primary
+test. H4: H4a and H4b two-tailed, with two-sided Bayes factors; H4c is
+two-tailed in both versions and equals the primary test.}
 \label{tab:s-alternative}
-\centering\tbd{table from outputs/}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lrrlrrrrrr@{}}
+\toprule
+& \multicolumn{2}{c}{$M$} & & & & & & & \\
+\cmidrule(lr){2-3}
+Test & users & non-users & $d$ [95\% CI] & $t$ & $p$ & $p_\mathrm{FDR}$ &
+$p_\mathrm{perm}$ & BF$_{01}$ & TOST $p$ \\
+\midrule
+\sitable{alternative}
+\end{tabular}
 \end{table}
 
 \begin{figure}
 \centering
-\includegraphics[width=\textwidth]{fig-03_h1-within-dmn}
-\caption{\tbd{H1 within-DMN}}
+\includegraphics[width=0.6\textwidth]{fig-03_h1-within-dmn}
+\caption{H1, within-default-mode connectivity ($N = 64$). Left, H1a: mean
+Fisher-$z$ connectivity over all pairs of DN\_A parcels. Right, H1b:
+Fisher-$z$ correlation between the mPFC and PCC signals. Boxes: interquartile
+range with the median; whiskers to 1.5 times the interquartile range; points:
+participants. Above each panel: Cohen's $d$ (users $-$ non-users); an
+asterisk would mark an FDR-corrected ANCOVA $p < 0.05$ (age, sex, mean FD).
+Statistics in \cref{tab:s-confirmatory}.}
 \label{fig:s-h1}
 \end{figure}
 
 \begin{figure}
 \centering
-\includegraphics[width=\textwidth]{fig-04_h2-dmn-between}
-\caption{\tbd{H2 DMN between-network}}
+\includegraphics[width=0.6\textwidth]{fig-04_h2-dmn-between}
+\caption{H2, connectivity of the default mode network with the control
+network (H2a, left) and the salience/ventral attention network (H2b, right):
+mean Fisher-$z$ connectivity over all parcel pairs between the two networks,
+with the Schaefer 7-network atlas labels. Plots as in \cref{fig:s-h1};
+statistics in \cref{tab:s-confirmatory}, the collapsed 17-network labelling
+in \cref{tab:s-alternative}.}
 \label{fig:s-h2}
 \end{figure}
 
 \begin{figure}
 \centering
 \includegraphics[width=\textwidth]{fig-05_h3-seed-emotional}
-\caption{\tbd{H3 seed-based FC}}
+\caption{H3, seed-based connectivity of emotional-processing regions: for
+each seed, the mean Fisher-$z$ connectivity with its Harvard--Oxford target
+regions (seven; six for the amygdala seed), with shared voxels assigned to
+the seed. Plots as in \cref{fig:s-h1}; $*$ FDR-corrected ANCOVA $p < 0.05$
+within the five seeds. Statistics in \cref{tab:s-confirmatory}, the
+per-target effects in \cref{tab:s-h3targets}.}
 \label{fig:s-h3}
 \end{figure}
 
 \begin{figure}
 \centering
-\includegraphics[width=\textwidth]{fig-06_h4-subcortical}
-\caption{\tbd{H4 subcortical--sensorimotor}}
+\includegraphics[width=0.8\textwidth]{fig-06_h4-subcortical}
+\caption{H4, subcortical--sensorimotor connectivity: mean Fisher-$z$
+connectivity between the caudate (H4a), putamen (H4b) and thalamus (H4c) and
+the 15 SMN\_B parcels. Plots as in \cref{fig:s-h1}. H4a and H4b were tested
+one-tailed for higher coupling in users; statistics in
+\cref{tab:s-confirmatory}, the two-tailed versions in
+\cref{tab:s-alternative}.}
 \label{fig:s-h4}
 \end{figure}
 
