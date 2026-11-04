@@ -1,0 +1,40 @@
+% Supplementary Information for main.tex (OSF 28mjc; github.com/kfinc/psychedelics-rs-fc).
+% `make supplement.pdf` builds it; numbers come from the analysis repository's
+% outputs/ and reports/tables/ only. Labels are tab:s-* and fig:s-*.
+\documentclass[aps, pre, reprint, a4paper, superscriptaddress, nofootinbib,
+  amsmath, amssymb]{revtex4-2}
+\usepackage{preprint}
+
+\setcitestyle{authoryear,round,semicolon,aysep={,},yysep={,}}
+\bibliographystyle{apa-doi}
+
+% Sections S1, S2, ...; floats may sit right under a heading (the SI is
+% mostly floats, so the default top/page placement leaves pages empty).
+\makeatletter
+\renewcommand{\fps@table}{!htbp}
+\renewcommand{\fps@figure}{!htbp}
+\makeatother
+\renewcommand{\thesection}{S\arabic{section}}
+
+\begin{document}
+
+\title{Supplementary Information: Resting-state functional connectivity in
+naturalistic psychedelic users}
+
+\date{\today}
+
+\onecolumngrid  % the SI is mostly full-width tables and figures
+\maketitle
+\beginsupplement
+
+\input{supplement/operationalisation}
+\input{supplement/regions}
+\input{supplement/motion}
+\input{supplement/confirmatory}
+\input{supplement/h3}
+\input{supplement/sensitivity}
+\input{supplement/exploratory}
+
+\bibliography{references}
+
+\end{document}

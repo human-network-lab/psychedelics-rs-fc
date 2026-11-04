@@ -1,8 +1,13 @@
 ANALYSIS ?= ../psychedelics-rs-fc
 LATEXMK = latexmk -pdf -interaction=nonstopmode -halt-on-error
 
+all: main.pdf supplement.pdf
+
 main.pdf: main.tex preprint.sty apa-doi.bst references.bib $(wildcard sections/*.tex figures/*)
 	$(LATEXMK) main.tex
+
+supplement.pdf: supplement.tex preprint.sty apa-doi.bst references.bib $(wildcard supplement/*.tex figures/*)
+	$(LATEXMK) supplement.tex
 
 watch:  ## rebuild on every save
 	$(LATEXMK) -pvc main.tex
@@ -13,4 +18,4 @@ figures:  ## copy the PDF figures from the analysis repository
 clean:
 	latexmk -C
 
-.PHONY: figures watch clean
+.PHONY: all figures watch clean

@@ -57,6 +57,26 @@ Order: Introduction, Results, Discussion, Methods (Betzel preprint style).
 - COBIDAS checklist.
 - `fig-05b_h3-targets`: the per-target d of Fig. 3b as a table (Fig. 3b now shows them on the brain).
 
+SI numbering as built in `supplement.tex` (2026-11-04; labels `tab:s-*`,
+`fig:s-*`, so `xr-hyper` with `\externaldocument{supplement}` in `main.tex`
+would let the main text use `\cref` instead of fixed numbers):
+
+| Item | Number | Label |
+|---|---|---|
+| Implementation choices and added analyses | Table S1 | `tab:s-operationalisation` |
+| Seeds, targets, overlap | Table S2 | `tab:s-regions` |
+| Motion QC path, FD 0.5 / 0.3 / 0.2 mm | Table S3, Fig. S1 | `tab:s-motion`, `fig:s-motion` |
+| All 12 confirmatory tests, BF for four r | Table S4 | `tab:s-confirmatory` |
+| H2 collapsed labels, H3 overlap included, H4a/b two-tailed | Table S5 | `tab:s-alternative` |
+| Per-hypothesis figures H1–H4 | Figs. S2–S5 | `fig:s-h1` … `fig:s-h4` |
+| H3 per-target d (values of Fig. 3b) | Table S6 | `tab:s-h3targets` |
+| H3 seed-to-voxel map (mPFC); peaks per seed | Fig. S6, Table S7 | `fig:s-wholebrain`, `tab:s-wholebrain` |
+| p FDR per test and variant; forest plot | Table S8, Fig. S7 | `tab:s-sensitivity`, `fig:s-sensitivity` |
+| Schaefer 400 and Power 264 in full | Table S9 | `tab:s-atlases` |
+| Influential observations | Table S10 | `tab:s-influential` |
+| E1–E2, E3, E4, E5, E6 | Tables S11–S15, Figs. S8–S12 | `tab:s-e1e2` … `tab:s-e6` |
+| COBIDAS checklist | not yet placed | |
+
 ## Open (Karolina)
 
 - Final title (working title = the registered one).
