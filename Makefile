@@ -12,10 +12,13 @@ supplement.pdf: supplement.tex preprint.sty apa-doi.bst references.bib $(wildcar
 watch:  ## rebuild on every save
 	$(LATEXMK) -pvc main.tex
 
+si-tables:  ## regenerate the SI tables from the analysis outputs
+	python3 supplement/make_tables.py $(ANALYSIS)
+
 figures:  ## copy the PDF figures from the analysis repository
 	cp $(ANALYSIS)/reports/figures/*.pdf figures/
 
 clean:
 	latexmk -C
 
-.PHONY: all figures watch clean
+.PHONY: all si-tables figures watch clean
