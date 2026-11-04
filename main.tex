@@ -2,7 +2,12 @@
 % (OSF 28mjc). `make` builds main.pdf; `make figures` copies the figures.
 \documentclass[aps, pre, reprint, a4paper, superscriptaddress, nofootinbib,
   amsmath, amssymb]{revtex4-2}
+% Labels of the Supplementary Information (tab:s-*, fig:s-*) from
+% supplement.aux, so the main text cites SI items with \cref; xr-hyper is
+% loaded before hyperref (in preprint.sty). Build the SI first (make).
+\usepackage{xr-hyper}
 \usepackage{preprint}
+\externaldocument{supplement}
 
 % APA citations: (Author et al., Year) in round brackets; apa-doi.bst is
 % apalike.bst with APA author lists, italic volume and DOI links.
