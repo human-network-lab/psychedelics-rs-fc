@@ -381,12 +381,17 @@ def e6_table(analysis: Path) -> str:
 
 
 FC_LABEL = {"h1a": "H1a within-DN\\_A", "h2a": "H2a DMN--CON", "h2b": "H2b DMN--SN",
-            "h4a": "H4a caudate--SMN\\_B", "h4b": "H4b putamen--SMN\\_B", "h4c": "H4c thalamus--SMN\\_B"}
+            "h4a": "H4a caudate--SMN\\_B", "h4b": "H4b putamen--SMN\\_B", "h4c": "H4c thalamus--SMN\\_B",
+            "h1b": "H1b mPFC--PCC", "amygdala": "H3 amygdala", "dACC": "H3 dACC",
+            "DLPFC": "H3 DLPFC", "mPFC": "H3 mPFC", "PCC": "H3 PCC", "e5": "E5 mean of three pairs"}
 BEHAVIOUR_LABEL = {"lifetime_psychedelics": "Lifetime psychedelic use", "piq_amp": "PIQ AMP",
-                   "piq_gap": "PIQ GAP", "meditation_hours": "Lifetime meditation (h)"}
+                   "piq_gap": "PIQ GAP", "meditation_hours": "Lifetime meditation (h)",
+                   "pers_pos": "PERS-S positive", "pers_neg": "PERS-S negative"}
+# Plan-list and PERS-S families of E3-E4 (analysis repo, decision 016): users, then full sample
+EXTENDED = {"plan": ("e3plan", "e4plan"), "pers": ("e3pers", "e4pers")}
 
 
-def correlation_table(analysis: Path, sub: str, name: str) -> str:
+def correlation_rows(analysis: Path, sub: str, name: str) -> list[str]:
     lines, previous = [], None
     for r in read_tsv(analysis / EXPL / sub / f"group_desc-{name}_stats.tsv"):
         if previous is not None and r["fc"] != previous:
@@ -398,6 +403,23 @@ def correlation_table(analysis: Path, sub: str, name: str) -> str:
             num(float(r["partial_rho"])), fmt_p(float(r["partial_p"])), fmt_p(float(r["partial_p_fdr"])),
         ]) + r" \\")
         previous = r["fc"]
+    return lines
+
+
+def correlation_table(analysis: Path, sub: str, name: str) -> str:
+    return "\n".join(correlation_rows(analysis, sub, name)) + "\n\\bottomrule\n"
+
+
+def extended_table(analysis: Path, kind: str) -> str:
+    """Users (E3 family) and full sample (E4 family) of one decision-016 analysis."""
+    users, full = EXTENDED[kind]
+    lines = []
+    for heading, sub, name in (("Within users ($N = 32$)", "e3_bb_users", users),
+                               ("Full sample ($N = 64$)", "e4_bb_full", full)):
+        if lines:
+            lines.append("\\addlinespace")
+        lines.append(f"\\multicolumn{{8}}{{@{{}}l}}{{\\textit{{{heading}}}}} \\\\")
+        lines.extend(correlation_rows(analysis, sub, name))
     return "\n".join(lines) + "\n\\bottomrule\n"
 
 
@@ -452,6 +474,8 @@ def main() -> None:
         "e1e2": e1e2_table,
         "e3": lambda a: correlation_table(a, "e3_bb_users", "e3"),
         "e4": lambda a: correlation_table(a, "e4_bb_full", "e4"),
+        "e3e4plan": lambda a: extended_table(a, "plan"),
+        "e3e4pers": lambda a: extended_table(a, "pers"),
         "e5": e5_table,
         "e6": e6_table,
     }
