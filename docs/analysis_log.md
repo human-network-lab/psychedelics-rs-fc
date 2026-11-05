@@ -29,12 +29,13 @@ registered E3 and E4 files are byte-identical to the previous run.
   p_FDR 0.790; partial 0.747). The H3 seeds do not scale with lifetime
   psychedelic experiences within users (ρ 0.09 amygdala, 0.26 mPFC, 0.22
   PCC, all p > 0.15).
-- `e4plan` (N=64; same inputs × lifetime use, meditation hours; 14 pairs):
-  nothing passes FDR. Lifetime use correlates with mPFC (ρ = 0.34,
-  p = 0.006, p_FDR = 0.056), PCC (0.33, 0.008, 0.056) and amygdala (0.29,
-  0.022, 0.104); with lifetime use 0 for every non-user, these mirror the
-  H3 group difference rather than a dose–response, which the users-only
-  correlations do not show.
+- `e4plan` (N=64; same inputs × lifetime meditation hours; 7 pairs, after
+  the addendum to decision 016): nothing passes FDR (p_FDR 0.888). The
+  first run also had lifetime use (14 pairs): mPFC ρ = 0.34 (p = 0.006,
+  p_FDR = 0.056), PCC 0.33 (0.008, 0.056), amygdala 0.29 (0.022, 0.104).
+  With lifetime use 0 for every non-user these restate the H3 group
+  difference, and the users-only correlations show no dose–response, so
+  lifetime use was dropped from this family (addendum, same day).
 - `e3pers` (users, N=32; five H3 seeds × PERS-S positive and negative;
   10 pairs): nothing passes FDR; largest mPFC–positive ρ = 0.31 (p = 0.090)
   and amygdala–positive partial ρ = 0.34 (p = 0.074), p_FDR ≥ 0.43.

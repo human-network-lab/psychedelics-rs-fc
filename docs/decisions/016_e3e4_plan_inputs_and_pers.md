@@ -64,6 +64,19 @@ registered families as before (`group_desc-e3_stats.tsv`,
 `group_desc-e4plan_stats.tsv`, `group_desc-e4pers_stats.tsv`).
 `participants.load_behaviour` reads `PERS_Pos` and `PERS_Neg`.
 
+## Addendum (2026-11-05, after the first run)
+
+`e4plan` drops lifetime psychedelic experiences and keeps lifetime
+meditation hours only (7 pairs). Lifetime use is 0 for every non-user, so
+its full-sample correlation restates the group difference already tested in
+H1–H4 together with the within-user ranking already tested in `e3plan`; it
+answers no question of its own. The dose-dependence test is the within-user
+correlation (`e3plan`). The reason is the design, not the result, but the
+change was made after the first run had shown that these were the
+smallest p values of the family (H3 mPFC, PCC and amygdala, p_FDR
+0.056–0.104), so it removes apparent effects rather than adding them. The
+registered E4 keeps lifetime use, as registered. Nothing else changes.
+
 ## References
 
 Orłowski, P., Domagalik, A., & Bola, M. (2025). Investigating emotional

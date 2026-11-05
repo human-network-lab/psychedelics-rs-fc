@@ -11,7 +11,9 @@ Spearman's rho (registered) and partial Spearman's rho controlling for age, sex
 and mean FD; FDR across all 6 x 2 pairs. Exploratory: no confirmatory inference.
 
 Two further families, each with its own FDR, as in E3 (docs/decisions/016):
-    e4plan  h1b, the five H3 seeds, e5 x the same behaviour: 7 x 2 pairs
+    e4plan  h1b, the five H3 seeds, e5 x lifetime meditation hours: 7 pairs;
+            lifetime use is left out, being 0 for every non-user (the
+            dose-dependence test is e3plan, within users)
     e4pers  the five H3 seeds x PERS-S positive and negative reactivity: 5 x 2
             pairs; group is not a covariate, as in E4
 
@@ -43,6 +45,7 @@ from psychedelics_rs_fc.config import load_config
 from psychedelics_rs_fc.stats import correlate_family
 
 BEHAVIOUR = ["lifetime_psychedelics", "meditation_hours"]
+PLAN_BEHAVIOUR = ["meditation_hours"]  # decision 016, addendum
 
 # Inputs and covariates are those of E3 (same file loader).
 _spec = importlib.util.spec_from_file_location(
@@ -66,7 +69,7 @@ def run(config: dict) -> None:
     plan = e3.load_bb_data(config, outputs_dir, e3.PLAN_INPUTS)
     print(f"full sample, plan inputs and PERS-S: N={len(plan)}")
     e3.write_family(
-        correlate_family(plan, e3.PLAN_COLUMNS, BEHAVIOUR, e3.COVARIATES),
+        correlate_family(plan, e3.PLAN_COLUMNS, PLAN_BEHAVIOUR, e3.COVARIATES),
         out_dir,
         "e4plan",
     )
