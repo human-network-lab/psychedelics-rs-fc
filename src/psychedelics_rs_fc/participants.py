@@ -35,6 +35,8 @@ BEHAVIOUR_COLUMNS = {
     "Meditation_index": "meditation_hours",
     "PIQ_AMP": "piq_amp",
     "PIQ_GAP": "piq_gap",
+    "PERS_Pos": "pers_pos",
+    "PERS_Neg": "pers_neg",
 }
 
 
