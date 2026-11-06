@@ -30,14 +30,16 @@ naturalistic psychedelic users}
 \onecolumngrid  % the SI is mostly full-width tables and figures
 \beginsupplement
 
+% From S2 on, each section starts on a new page, so that no heading is left
+% at the foot of a page while its first table or figure moves to the next.
 \input{supplement/operationalisation}
-\input{supplement/regions}
-\input{supplement/motion}
-\input{supplement/confirmatory}
-\input{supplement/h3}
-\input{supplement/sensitivity}
-\input{supplement/exploratory}
-\input{supplement/cobidas}
+\clearpage\input{supplement/regions}
+\clearpage\input{supplement/motion}
+\clearpage\input{supplement/confirmatory}
+\clearpage\input{supplement/h3}
+\clearpage\input{supplement/sensitivity}
+\clearpage\input{supplement/exploratory}
+\clearpage\input{supplement/cobidas}
 
 \bibliography{references}
 
