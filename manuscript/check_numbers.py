@@ -1,8 +1,9 @@
-"""Check that Results, Discussion and Methods quote no hand-typed result.
+"""Check that the text of the article and the SI quotes no hand-typed result.
 
 Usage: python3 check_numbers.py  (`make check-numbers`; also run in CI)
 
-Every decimal number in these sections must be a macro of numbers.tex
+Every decimal number in Results, Discussion, Methods and the SI text
+(supplement/*.tex; the table bodies are generated) must be a macro of numbers.tex
 (make_numbers.py) or one of the design constants below: thresholds, priors,
 acquisition parameters and software versions, which the analysis sets rather
 than finds. Each macro of numbers.tex must also be used, so the file holds no
@@ -15,7 +16,8 @@ import sys
 from pathlib import Path
 
 HERE = Path(__file__).parent
-SECTIONS = ("results", "discussion", "methods")
+FILES = [HERE / "sections" / f"{name}.tex" for name in ("results", "discussion", "methods")]
+FILES += sorted((HERE / "supplement").glob("*.tex"))
 
 CONSTANTS = {
     "0.05",  # alpha
@@ -29,16 +31,16 @@ CONSTANTS = {
     "3.11", "1.17", "0.15",  # Python, SciPy, statsmodels versions
 }
 DECIMAL = re.compile(r"(?<![\w.])\d+\.\d+(?![\w.])")
-WIDTH = re.compile(r"\d*\.\d+\\(?:textwidth|columnwidth|linewidth)")
+LAYOUT = re.compile(r"\d*\.\d+\\(?:textwidth|columnwidth|linewidth|textheight)|\\arraystretch\}\{\d*\.\d+\}")
 COMMENT = re.compile(r"(?<!\\)%.*")
 MACRO_USE = re.compile(r"\\([A-Za-z]+)")
 
 
 def hand_typed(text: str) -> list[tuple[int, str]]:
-    """Decimal numbers outside comments and layout widths that are not constants."""
+    """Decimal numbers outside comments and layout lengths that are not constants."""
     found = []
     for i, line in enumerate(text.splitlines(), 1):
-        line = WIDTH.sub("", COMMENT.sub("", line))
+        line = LAYOUT.sub("", COMMENT.sub("", line))
         found += [(i, m.group()) for m in DECIMAL.finditer(line) if m.group() not in CONSTANTS]
     return found
 
@@ -46,9 +48,9 @@ def hand_typed(text: str) -> list[tuple[int, str]]:
 def main() -> None:
     problems = []
     used = set()
-    for name in SECTIONS:
-        text = (HERE / "sections" / f"{name}.tex").read_text()
-        problems += [f"sections/{name}.tex:{i}: {number}" for i, number in hand_typed(text)]
+    for path in FILES:
+        text = path.read_text()
+        problems += [f"{path.relative_to(HERE)}:{i}: {number}" for i, number in hand_typed(text)]
         used |= set(MACRO_USE.findall(COMMENT.sub("", text)))
     defined = re.findall(r"\\newcommand\{\\([A-Za-z]+)\}", (HERE / "numbers.tex").read_text())
     problems += [f"numbers.tex: \\{name} is not used in the text" for name in defined if name not in used]
