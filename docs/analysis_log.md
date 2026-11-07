@@ -19,6 +19,24 @@ before then use the old numbers:
 
 ---
 
+## 2026-11-07 — Rerun from scratch: every result reproduced
+
+Commit `57461e3` plus the exploratory order fix below, fresh outputs folder
+(`outputs_rerun/`, config inheriting `config/config.yaml`):
+`make all robustness wholebrain exploratory`, about 2 h. Every TSV and NIfTI
+result was compared with `outputs/` (cleaned data and confounds checked
+through what they produce): 2593 files, all identical (largest absolute
+difference 0.0). `config/participants.tsv` was rebuilt byte-identical. The
+one file without a counterpart, `qc/effective_dof.tsv`, comes from the
+unmerged branch `feat/effective-dof` (PR #15). The variants that reuse the
+primary denoising (fd03, nosdc; n67 on `outputs_fd05/`) were rerun through
+`qc hypotheses` into new folders: 24 files each, all identical. fd05 and fd02
+(own denoising) were not rerun.
+
+The `exploratory` target ran E5 (script 54) after E3 and E4 (52, 53), which
+read the E5 values since decision 016; this worked only while an earlier E5
+output existed. Script 54 now runs before 52.
+
 ## 2026-11-07 — Sensitivity: without the two runs lacking distortion correction (N=62)
 
 Decision 017; `make sensitivity-nosdc` (`config/variants/nosdc.yaml`,
