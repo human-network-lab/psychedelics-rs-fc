@@ -31,7 +31,8 @@ run (MNI152NLin2009cAsym, native 3 mm resolution). They are not in this
 repository; the resting-state images are available from the authors on
 reasonable request. The behavioural table used in E3–E4 and Table 1
 (`participants_data_final.csv`) is public on OSF (https://osf.io/46gmu).
-Paths to both are set in `config/config.yaml`.
+Paths to both are set in `config/config.yaml`. What the derivatives record
+about the fMRIPrep run is summarised in `docs/fmriprep.md`.
 
 ## Running the analysis
 
