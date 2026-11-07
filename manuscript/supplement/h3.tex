@@ -1,0 +1,56 @@
+\section{H3 in detail}
+
+\begin{table}
+\caption{Group differences in H3 connectivity for each seed--target pair
+(primary analysis, $N = 64$): unadjusted Cohen's $d$ (users $-$ non-users,
+pooled SD) of the Fisher-$z$ connectivity between the seed and the target,
+with voxels shared by a seed and a target assigned to the seed. Descriptive;
+no test per pair. The H3 outcome of each seed (\cref{tab:s-confirmatory}) is
+the mean over its targets, and these values are shown on the brain in Fig.~3b
+of the main text. Targets as in \cref{tab:s-regions}c; the amygdala seed is
+not correlated with the amygdala target.}
+\label{tab:s-h3targets}
+\small
+\begin{tabular}{@{}lrrrrrrr@{}}
+\toprule
+Seed & ACC & FMC & Frontal pole & MFG & Fusiform & Parahippocampal & Amygdala \\
+\midrule
+\sitable{h3targets}
+\end{tabular}
+\end{table}
+
+\begin{figure}
+\centering
+\includegraphics[width=0.85\textwidth]{fig-05c_h3-wholebrain-mpfc}
+\caption{Whole-brain seed-to-voxel map for the mPFC seed ($N = 64$), the
+registered descriptive supplement to H3: $t$ statistic of the group
+difference (users $-$ non-users) in the model of the hypothesis tests (age,
+sex, mean FD), shown at $|t| > 3$, uncorrected, for orientation only. No
+voxel survives family-wise error correction (\cref{tab:s-wholebrain}).}
+\label{fig:s-wholebrain}
+\end{figure}
+
+\begin{table}
+\caption{Whole-brain seed-to-voxel maps of the five H3 seeds ($N = 64$;
+descriptive, as registered). Each seed signal was correlated with every voxel
+of the group mask (the intersection of the participants' fMRIPrep brain
+masks, 58,503 voxels at 3~mm), the Fisher-$z$ maps were smoothed at 6~mm
+FWHM, and the group model of the hypothesis tests was fitted with permutation
+inference and threshold-free cluster enhancement (TFCE; 5,000 permutations,
+two-sided). $p_\mathrm{FWE}$: smallest family-wise-error-corrected $p$ in the
+map; voxels: number with $p_\mathrm{FWE} < 0.05$. Peak: voxel with the
+largest $|t|$, MNI coordinates in mm, and its Harvard--Oxford label at 25\%
+probability. The mask includes white matter, where four of the five peaks
+lie, the dACC peak at its border with the posterior inferior temporal
+gyrus.}
+\label{tab:s-wholebrain}
+\small
+\begin{tabular}{@{}lrrrll@{}}
+\toprule
+Seed & $p_\mathrm{FWE}$ & Voxels & Peak $t$ & Peak MNI ($x, y, z$) & Peak location \\
+\midrule
+\sitable{wholebrain}
+\end{tabular}
+\end{table}
+
+\FloatBarrier
