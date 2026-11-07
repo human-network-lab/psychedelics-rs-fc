@@ -12,6 +12,7 @@ from psychedelics_rs_fc.qc import (
     mean_fc_per_subject,
     mean_framewise_displacement,
     motion_match_groups,
+    motion_rule_exclusions,
     qcfc_distance_correlation,
     qcfc_significant_fraction,
     welch_ttest_by_group,
@@ -291,3 +292,13 @@ def test_effective_temporal_dof_drops_with_low_pass_and_spike_regressors():
     # passband 0-0.1 Hz of a 0.417 Hz Nyquist: roughly a quarter of the samples
     assert 0.15 * n < filtered < 0.35 * n
     assert with_spikes < 0.8 * filtered
+
+
+def test_motion_rule_exclusions_counts_the_following_volume():
+    # 10 volumes; FD above 0.3 at volumes 2 and 5 -> flagged 2, 3, 5, 6 (40%)
+    high = pd.Series([np.nan, 0.1, 0.4, 0.1, 0.1, 0.4, 0.1, 0.1, 0.1, 0.1])
+    low = pd.Series([np.nan] + [0.1] * 9)
+    fd = {"sub-02": high, "sub-01": low}
+    assert motion_rule_exclusions(fd, 0.3, 0.30) == ["sub-02"]
+    assert motion_rule_exclusions(fd, 0.3, 0.40) == []  # 40% is not more than 40%
+    assert motion_rule_exclusions(fd, 0.05, 0.30) == ["sub-01", "sub-02"]

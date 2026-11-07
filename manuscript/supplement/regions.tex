@@ -1,0 +1,79 @@
+\section{Seeds, targets and networks}
+
+% Parcel and voxel counts: seeds.cortical_seed_parcels and
+% 22_seed_timeseries.build_grid_regions / use_power_spheres of the analysis
+% repository run on the BOLD grid (2026-11-04; equal to decisions 010 and 013);
+% network counts from network.match_parcels / collapse_to_7networks; overlap
+% from outputs/seed_fc/group_atlas-schaefer200-17networks_desc-h3overlap_voxels.tsv;
+% Power SMN_B from outputs/timeseries/group_atlas-power264_desc-schaefer200_assignment.tsv.
+\begin{table}
+\caption{Seeds, networks and H3 target regions. (a) Seeds. A cortical seed is
+the set of Schaefer parcels with the given 17-network subnetwork and region
+names, in both hemispheres; in the Power 264 version, it is the set of 5-mm
+spheres whose centre lies in one of its Schaefer 200 parcels. Subcortical
+seeds are the left and right Harvard--Oxford subcortical labels at 50\%
+probability, merged, and are the same in all three versions. Voxels: 3-mm
+voxels on the BOLD grid. (b) Networks: number of Schaefer parcels (Power 264:
+spheres). For H2, each parcel takes its label in the Schaefer 7-network atlas
+(primary) or the 7-network family of its 17-network name (sensitivity); the
+two assign 31 of the 200 parcels differently. (c) H3 targets: Harvard--Oxford
+cortical labels at 50\% probability (amygdala: subcortical atlas) and the
+voxels each target shares with the Schaefer 200 seeds. In the primary
+analysis, shared voxels belong to the seed only (\cref{tab:s-alternative} for
+the version that keeps them in both); the amygdala seed is not correlated with
+the amygdala target. $^a$Schaefer 400 has no ContB\_PFCl parcel.}
+\label{tab:s-regions}
+\small
+\textit{(a) Seeds}\\[2pt]
+\begin{tabular}{@{}llrrrrrl@{}}
+\toprule
+& & \multicolumn{2}{c}{Schaefer 200} & \multicolumn{2}{c}{Schaefer 400} &
+\multicolumn{1}{c}{Power 264} & \\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(lr){7-7}
+Seed & Labels & parcels & voxels & parcels & voxels & spheres (voxels) & Used in \\
+\midrule
+mPFC & DefaultA\_PFCm & 6 & 1303 & 12 & 1462 & 9 (174) & H1b, H3 \\
+PCC & DefaultA\_pCunPCC & 4 & 784 & 12 & 902 & 5 (88) & H1b, H3 \\
+dACC & SalVentAttnA\_FrMed & 4 & 761 & 7 & 610 & 7 (120) & H3 \\
+DLPFC & ContA\_PFCl, ContB\_PFCl, ContB\_PFCld & 9 & 1954 & 12$^a$ & 1413 & 9 (184) & H3 \\
+Amygdala & Amygdala & & 163 & & 163 & (163) & H3 \\
+Caudate & Caudate & & 268 & & 268 & (268) & H4a \\
+Putamen & Putamen & & 450 & & 450 & (450) & H4b \\
+Thalamus & Thalamus & & 688 & & 688 & (688) & H4c \\
+\bottomrule
+\end{tabular}
+
+\vspace{8pt}
+\textit{(b) Networks}\\[2pt]
+\begin{tabular}{@{}llrrr@{}}
+\toprule
+Network & Used in & Schaefer 200 & Schaefer 400 & Power 264 \\
+\midrule
+DN\_A (DefaultA) & H1a & 14 & & \\
+DMN / CON / SN, 7-network atlas labels & H2 & 46 / 30 / 22 & & \\
+DMN / CON / SN, collapsed 17-network names & H2 sensitivity & 43 / 37 / 26 & & \\
+SMN\_B (SomMotB) & H4 targets & 15 & 31 & 16 \\
+\bottomrule
+\end{tabular}
+
+\vspace{8pt}
+\textit{(c) H3 targets and their overlap with the seeds (Schaefer 200)}\\[2pt]
+\begin{tabular}{@{}llrrrrr@{}}
+\toprule
+& & & \multicolumn{4}{c}{Voxels shared with seed} \\
+\cmidrule(l){4-7}
+Target & Harvard--Oxford labels & Voxels & mPFC & PCC & dACC & DLPFC \\
+\midrule
+ACC & Cingulate gyrus, anterior division & 462 & 120 & 15 & 105 & -- \\
+FMC & Frontal medial cortex & 160 & 38 & -- & -- & -- \\
+Frontal pole & Frontal pole & 2954 & 418 & -- & -- & 14 \\
+MFG & Middle frontal gyrus & 443 & -- & -- & -- & 348 \\
+Fusiform & Temporal fusiform, anterior and posterior; & 563 & -- & -- & -- & -- \\
+& \quad temporal occipital fusiform; occipital fusiform & & & & & \\
+Parahippocampal & Parahippocampal gyrus, anterior and posterior & 264 & -- & -- & -- & -- \\
+Amygdala & Amygdala (subcortical) & 163 & -- & -- & -- & -- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\FloatBarrier

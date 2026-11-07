@@ -88,9 +88,13 @@ SomMotA/B, DAN_A/B = DorsAttnA/B. Outcomes, following the plan:
 Ventral (vTHA) and dorsal (dTHA) thalamus to SMN_B, computed as H4c: the
 mean signal of each nucleus group is correlated with every SomMotB parcel and
 the Fisher-z values are averaged. Nucleus masks are resampled to the 3 mm
-BOLD grid by coverage (a voxel belongs to the group covering at least half of
-it; `seeds.masks_on_grid`), so small nuclei keep their voxels. FDR over
-{vTHA, dTHA} within each atlas; two-tailed.
+BOLD grid with trilinear interpolation, and a voxel goes to the group with the
+highest interpolated value if it is at least 0.5 (`seeds.masks_on_grid`).
+Interpolation samples each voxel at its centre, so from the 0.5 mm Saranathan
+maps this is close to nearest-neighbour sampling, not a coverage fraction
+(corrected 2026-11-01; the earlier wording said "by coverage"). Compared with
+true coverage ≥ 50 %: vTHA 155 vs 151 voxels, dTHA 263 vs 237, 93–97 % of
+voxels shared. FDR over {vTHA, dTHA} within each atlas; two-tailed.
 
 - **Primary, as registered: Saranathan et al. (2021)**, MNI MaxProb maps
   (MNI152 2009b, 0.5 mm; Zenodo 10.5281/zenodo.5499504, access granted

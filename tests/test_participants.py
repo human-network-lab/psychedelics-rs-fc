@@ -6,6 +6,7 @@ from psychedelics_rs_fc.participants import (
     build_analysis_cohort,
     clean_participants,
     load_behaviour,
+    sample_characteristics,
 )
 
 
@@ -112,6 +113,8 @@ def test_load_behaviour_renames_and_builds_subject_ids():
             "Meditation_index": [96.0, 0.0],
             "PIQ_AMP": [5.35, float("nan")],
             "PIQ_GAP": [5.18, float("nan")],
+            "PERS_Pos": [36.0, 35.0],
+            "PERS_Neg": [25.0, 27.0],
             "Group": ["Users", "Non-users"],
         }
     )
@@ -124,13 +127,63 @@ def test_load_behaviour_renames_and_builds_subject_ids():
         "meditation_hours",
         "piq_amp",
         "piq_gap",
+        "pers_pos",
+        "pers_neg",
     ]
+    assert list(behaviour["pers_neg"]) == [25.0, 27.0]
 
 
 def test_load_behaviour_rejects_duplicate_ids():
     raw = pd.DataFrame(
         {c: [1, 1] for c in ["Sub_id", "lt_psychedelics", "ly_psychedelics"]}
+        | {
+            c: [0.0, 0.0]
+            for c in ["Meditation_index", "PIQ_AMP", "PIQ_GAP", "PERS_Pos", "PERS_Neg"]
+        }
+    )
+    with pytest.raises(ValueError, match="duplicate"):
+        load_behaviour(raw)
+
+
+def test_load_behaviour_rejects_missing_pers():
+    raw = pd.DataFrame(
+        {c: [1, 2] for c in ["Sub_id", "lt_psychedelics", "ly_psychedelics"]}
         | {c: [0.0, 0.0] for c in ["Meditation_index", "PIQ_AMP", "PIQ_GAP"]}
     )
-    with pytest.raises(ValueError):
+    with pytest.raises(ValueError, match="PERS_Neg"):
         load_behaviour(raw)
+
+
+def test_sample_characteristics_summaries_and_tests():
+    data = pd.DataFrame(
+        {
+            "group": ["users"] * 4 + ["nonusers"] * 4,
+            "age": [20, 22, 24, 26, 30, 32, 34, 36],
+            "sex": ["F", "F", "M", "M", "F", "M", "M", "M"],
+            "mean_fd": [0.1] * 8,
+            "n_flagged": [0, 1, 2, 3] * 2,
+            "flagged_pct": [0.0, 1, 2, 3] * 2,
+            "lifetime_psychedelics": [1, 2, 3, 10, 0, 0, 0, 0],
+            "lastyear_psychedelics": [0, 1, 1, 2, 0, 0, 0, 0],
+            "meditation_hours": [0, 5, 10, 20, 0, 0, 1, 2],
+            "piq_amp": [4.0, 5, 3, 4, np.nan, np.nan, np.nan, np.nan],
+            "piq_gap": [4.0] * 4 + [np.nan] * 4,
+            "pers_pos": [30, 31, 32, 33, 30, 31, 32, 33],
+            "pers_neg": [20, 21, 22, 23, 20, 21, 22, 23],
+        }
+    )
+    table = sample_characteristics(data).set_index("variable")
+    assert table.loc["n", ["users_a", "nonusers_a"]].tolist() == [4, 4]
+    assert table.loc[
+        "sex", ["users_a", "users_b", "nonusers_a", "nonusers_b"]
+    ].tolist() == [2, 2, 1, 3]
+    assert table.loc["age", "users_a"] == 23 and table.loc[
+        "age", "users_b"
+    ] == pytest.approx(np.std([20, 22, 24, 26], ddof=1))
+    assert table.loc["lifetime_psychedelics", "users_a"] == 2.5  # median
+    assert table.loc["lifetime_psychedelics", "users_b"] == 3.0  # IQR, 1.75 to 4.75
+    assert np.isnan(table.loc["piq_amp", "nonusers_a"]) and np.isnan(
+        table.loc["piq_amp", "p"]
+    )
+    assert table.loc["age", "test"] == "welch" and 0 < table.loc["age", "p"] < 0.05
+    assert table.loc["pers_pos", "p"] == pytest.approx(1.0)

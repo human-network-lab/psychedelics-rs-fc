@@ -23,6 +23,7 @@ import statsmodels.api as sm
 from scipy import stats
 from scipy.integrate import quad
 from statsmodels.stats.multitest import multipletests
+from statsmodels.stats.power import TTestIndPower
 
 GROUP_TREATED = "users"
 GROUP_REFERENCE = "nonusers"
@@ -313,6 +314,58 @@ def tost_equivalence(
     )
     result = pg.tost(users, nonusers, bound=sesoi_d * pooled_sd, paired=False)
     return float(result["pval"].iloc[0])
+
+
+def power_two_sample(
+    d: float, n_users: int, n_nonusers: int, alpha: float = 0.05
+) -> float:
+    """Power of a two-tailed two-sample t-test to detect Cohen's ``d``.
+
+    Parameters
+    ----------
+    d : float
+        Effect size (Cohen's d).
+    n_users, n_nonusers : int
+        Group sizes.
+    alpha : float, optional
+        Two-tailed significance level (default 0.05).
+
+    Returns
+    -------
+    float
+        Power (0-1).
+    """
+    return float(
+        TTestIndPower().power(
+            effect_size=d, nobs1=n_users, ratio=n_nonusers / n_users, alpha=alpha
+        )
+    )
+
+
+def detectable_effect(
+    n_users: int, n_nonusers: int, power: float = 0.8, alpha: float = 0.05
+) -> float:
+    """Smallest Cohen's d a two-tailed two-sample t-test detects with ``power``.
+
+    Parameters
+    ----------
+    n_users, n_nonusers : int
+        Group sizes.
+    power : float, optional
+        Target power (default 0.8).
+    alpha : float, optional
+        Two-tailed significance level (default 0.05).
+
+    Returns
+    -------
+    float
+        Effect size (Cohen's d), unrounded.
+    """
+    return float(
+        TTestIndPower().solve_power(
+            nobs1=n_users, ratio=n_nonusers / n_users, alpha=alpha, power=power
+        )
+    )
 
 
 def compare_groups(

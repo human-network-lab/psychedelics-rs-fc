@@ -1,4 +1,5 @@
-"""Brain schematics of the tested networks and regions (manuscript Figure 1).
+"""Brain schematics of the tested networks and regions (manuscript Figure 1)
+and the H3 effect sizes per target on the brain (Figure 3b).
 
 Cortical networks and seeds (Schaefer 200 parcel sets) are projected to the
 full-resolution fsaverage left hemisphere and drawn on the pial surface with
@@ -15,7 +16,7 @@ import io
 import matplotlib.pyplot as plt
 import nibabel as nib
 import numpy as np
-from matplotlib.colors import ListedColormap
+from matplotlib.colors import Colormap, ListedColormap, Normalize, to_hex
 from matplotlib.patches import Patch
 from nilearn import datasets, image, plotting, surface
 
@@ -41,6 +42,7 @@ REGION_COLORS = {
     "H3 targets": "#f4bfd1",  # light pink fill under the H3 seeds
 }
 TARGET_FILL = "#d9d6cc"
+SEED_FILL = "#3d3c39"  # H3 effect maps: the seed, kept apart from the diverging scale
 MESH = "fsaverage"  # 163,842 vertices per hemisphere
 
 
@@ -158,12 +160,14 @@ def surface_images(
     surface_name: str = "pial",
     outlined: dict[str, nib.Nifti1Image] | None = None,
     views: tuple[str, ...] = ("lateral", "medial"),
+    colors: list[str] | None = None,
 ) -> list[np.ndarray]:
     """Left-hemisphere images of ``regions``, one per view (later regions on top).
 
     ``outlined`` regions get a light fill under the others and a contour on top.
+    ``colors`` (one per region) replaces the region colours.
     """
-    colors = [REGION_COLORS[name] for name in regions]
+    colors = colors or [REGION_COLORS[name] for name in regions]
     if outlined:
         regions = outlined | regions
         colors = [TARGET_FILL] * len(outlined) + colors
@@ -210,15 +214,18 @@ def slice_image(
     cut: float,
     extent: tuple[float, float, float, float] | None = None,
     rotate: bool = False,
+    colors: list[str] | None = None,
 ) -> np.ndarray:
     """One MNI152 slice with ``regions`` drawn on it.
 
     ``rotate`` turns the image 90 degrees anticlockwise, so an axial slice lies
     horizontally with anterior on the left, as in a lateral view of the left
     hemisphere. ``extent`` (x0, x1, y0, y1 in mm, in the slice's own axes) crops the
-    slice to the structures; None keeps the whole brain.
+    slice to the structures; None keeps the whole brain. ``colors`` (one per
+    region) replaces the region colours.
     """
     label_img = regions_to_label_image(list(regions.values()))
+    colors = colors or [REGION_COLORS[name] for name in regions]
 
     def draw(fig):
         display = plotting.plot_roi(
@@ -226,7 +233,7 @@ def slice_image(
             bg_img=datasets.load_mni152_template(resolution=1),
             display_mode=display_mode,
             cut_coords=[cut],
-            cmap=ListedColormap([REGION_COLORS[name] for name in regions]),
+            cmap=ListedColormap(colors),
             vmin=0.5,
             vmax=len(regions) + 0.5,
             axes=fig.add_subplot(),
@@ -259,8 +266,8 @@ def plot_design_figure(surface_name: str = "pial") -> plt.Figure:
     """Figure 1: the networks and regions of H1-H4.
 
     Rows: H1 (DN_A with the mPFC and PCC seeds of H1b), H2 (Yeo 7-network
-    DMN, CON, SN), H3 (cortical seeds over the light pink Harvard-Oxford
-    targets on the surface, amygdala seed on a coronal slice),
+    DMN, CON, SN), H3 (cortical seeds on the surface, amygdala seed on a
+    coronal slice; the targets are shown in Figure 3b),
     H4 (SMN_B on the lateral surface, it has no medial parcels; caudate,
     putamen and thalamus on an axial slice).
     ``plot_surface_regions(outlined=...)`` can still outline the H3 targets.
@@ -268,8 +275,6 @@ def plot_design_figure(surface_name: str = "pial") -> plt.Figure:
     from psychedelics_rs_fc.parcellation import load_schaefer_atlas
     from psychedelics_rs_fc.seeds import (
         CORTICAL_SEEDS,
-        H3_CORTICAL_TARGETS,
-        HO_CORTICAL,
         HO_SUBCORTICAL,
         SUBCORTICAL_SEEDS,
         bilateral,
@@ -280,7 +285,6 @@ def plot_design_figure(surface_name: str = "pial") -> plt.Figure:
     with contextlib.redirect_stdout(io.StringIO()):
         atlas17 = load_schaefer_atlas(n_rois=200, yeo_networks=17)
         atlas7 = load_schaefer_atlas(n_rois=200, yeo_networks=7)
-        targets = load_harvard_oxford_regions(HO_CORTICAL, H3_CORTICAL_TARGETS)
         subcortical = load_harvard_oxford_regions(
             HO_SUBCORTICAL, bilateral(SUBCORTICAL_SEEDS)
         )
@@ -317,13 +321,8 @@ def plot_design_figure(surface_name: str = "pial") -> plt.Figure:
         ("b", "H2: DMN between-network connectivity", net7, None, None),
         (
             "c",
-            "H3: Emotional-processing seeds and their targets",
-            {
-                "H3 targets": parcel_mask(
-                    targets, list(range(1, len(H3_CORTICAL_TARGETS) + 1))
-                )
-            }
-            | {s: seeds[s] for s in ("mPFC", "PCC", "dACC", "DLPFC")},
+            "H3: Emotional-processing seeds",
+            {s: seeds[s] for s in ("mPFC", "PCC", "dACC", "DLPFC")},
             None,
             ({"amygdala": sub["amygdala"]}, "y", -4, None),
         ),
@@ -432,3 +431,67 @@ def plot_design_figure(surface_name: str = "pial") -> plt.Figure:
             va="top",
         )
     return fig
+
+
+def effect_colors(
+    values: list[float], cmap: Colormap, vmin: float, vmax: float
+) -> list[str]:
+    """Hex colours of ``values`` on ``cmap`` between ``vmin`` and ``vmax`` (clipped)."""
+    norm = Normalize(vmin=vmin, vmax=vmax, clip=True)
+    return [to_hex(cmap(norm(value))) for value in values]
+
+
+def h3_effect_images(
+    effects, cmap: Colormap, vmin: float = -0.8, vmax: float = 0.8
+) -> dict[str, list[np.ndarray]]:
+    """Figure 3b: for each H3 seed, its targets coloured by Cohen's d.
+
+    ``effects`` holds d per seed (rows) and target (columns, the keys of
+    ``H3_CORTICAL_TARGETS`` and "amygdala"). Each seed gets the lateral and
+    medial left pial surface (cortical targets) and a coronal slice at y = -4
+    (amygdala target); the seed itself is drawn on top in ``SEED_FILL``, as in
+    the analysis, where voxels shared by a seed and a target belong to the seed.
+    """
+    from psychedelics_rs_fc.parcellation import load_schaefer_atlas
+    from psychedelics_rs_fc.seeds import (
+        CORTICAL_SEEDS,
+        H3_CORTICAL_TARGETS,
+        HO_CORTICAL,
+        HO_SUBCORTICAL,
+        bilateral,
+        load_harvard_oxford_regions,
+    )
+
+    with contextlib.redirect_stdout(io.StringIO()):
+        atlas17 = load_schaefer_atlas(n_rois=200, yeo_networks=17)
+        target_img = load_harvard_oxford_regions(HO_CORTICAL, H3_CORTICAL_TARGETS)
+        amygdala_img = load_harvard_oxford_regions(
+            HO_SUBCORTICAL, bilateral({"amygdala": "Amygdala"})
+        )
+        fsaverage = datasets.load_fsaverage(MESH)
+        shading = sulcal_shading()
+    seeds = schaefer_regions(nib.load(atlas17.maps), atlas17.labels[1:], CORTICAL_SEEDS)
+    targets = {
+        name: parcel_mask(target_img, [value])
+        for value, name in enumerate(H3_CORTICAL_TARGETS, start=1)
+    }
+    amygdala = {"amygdala": parcel_mask(amygdala_img, [1])}
+
+    images = {}
+    for seed in effects.index:
+        regions = dict(targets)
+        colors = effect_colors(
+            [effects.loc[seed, t] for t in targets], cmap, vmin, vmax
+        )
+        if seed in seeds:
+            regions[seed] = seeds[seed]
+            colors.append(SEED_FILL)
+            slice_colors = effect_colors(
+                [effects.loc[seed, "amygdala"]], cmap, vmin, vmax
+            )
+        else:  # the amygdala seed has no amygdala target
+            slice_colors = [SEED_FILL]
+        images[seed] = surface_images(regions, fsaverage, shading, colors=colors) + [
+            slice_image(amygdala, "y", -4, colors=slice_colors)
+        ]
+    return images

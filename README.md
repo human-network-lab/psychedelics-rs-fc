@@ -1,8 +1,9 @@
 # psychedelics-rs-fc
 
 Resting-state fMRI functional connectivity analysis comparing naturalistic
-psychedelic users (N=33) vs. non-users (N=34), from Orłowski et al. (2025,
-*Human Brain Mapping*).
+psychedelic users (N=33) vs. non-users (N=34), from the dataset of Orłowski et
+al. (2026, *Human Brain Mapping*). Primary analysis: N=64 (32 users, 32
+non-users) after the preregistered motion rule.
 
 Preregistration amendment: https://osf.io/28mjc (registered 2026-06-24),
 amending the original preregistration https://doi.org/10.17605/OSF.IO/CQUJR.
@@ -12,20 +13,26 @@ listed in `docs/deviations.md`.
 
 ## Status
 
-- **Preprocessing and motion QC (§4.1) — done.** Confound regression,
-  FD-based spike regression, band-pass filtering; QC-FC criterion,
-  distance dependence, between-group motion check. Primary analysis:
-  FD 0.3 mm, > 30 % flagged-volume rule, **N=64** (32 users, 32 non-users;
-  `docs/decisions/011`).
-- **Confirmatory analyses H1–H4 (§3) — done**, with permutation tests,
-  Bayes factors and equivalence tests; robustness with Schaefer 400 and
-  Power 264 (§4.2); H3 seed-to-voxel maps (descriptive).
-- **Sensitivity analyses** — N=67 (FD 0.5), N=62 (decision 009 cohort),
-  FD 0.2 (QC only); see `docs/decisions/011`.
-- **Exploratory analyses E1–E6** — not yet implemented (docstring stubs).
+Complete for the preprint. Preprocessing and motion QC (§4.1), the
+confirmatory analyses H1–H4 (§3) with permutation tests, Bayes factors and
+equivalence tests, the registered robustness (Schaefer 400, Power 264) and
+sensitivity analyses, the H3 seed-to-voxel maps, and the exploratory
+analyses E1–E6 are implemented and run. Additions beyond the registration
+(decisions 009–016) and the one registered analysis that could not be run
+(stratification by primary substance) are listed in `docs/deviations.md`.
 
 Results: `docs/analysis_log.md` (dated entries, newest first). Analysis
 choices: `docs/decisions/`.
+
+## Input data
+
+The pipeline starts from fMRIPrep 24.0.1 derivatives of the resting-state
+run (MNI152NLin2009cAsym, native 3 mm resolution). They are not in this
+repository; the resting-state images are available from the authors on
+reasonable request. The behavioural table used in E3–E4 and Table 1
+(`participants_data_final.csv`) is public on OSF (https://osf.io/46gmu).
+Paths to both are set in `config/config.yaml`. What the derivatives record
+about the fMRIPrep run is summarised in `docs/fmriprep/`.
 
 ## Running the analysis
 
@@ -48,8 +55,50 @@ Scripts in `scripts/` are numbered in run order and grouped by stage
 sensitivity variants (`config/variants/*.yaml`) inherit `config/config.yaml`
 and change only the FD threshold, the exclusion list and the output folder
 (decision 011). `environment.lock.yml` records the exact package
-versions used for the reported results. Setup details and conventions:
+versions used for the reported results (a conda export from macOS arm64);
+`constraints.txt` pins the same Python package versions for a pip install on
+any platform (`pip install -c constraints.txt -e ".[dev]"`), and the
+continuous integration tests run with them. Setup details and conventions:
 `CONTRIBUTING.md`.
+
+## Reproduce the paper
+
+Run in this order: `make all robustness wholebrain exploratory sensitivity`,
+then `make kernel notebooks`, and in `manuscript/` `make si-tables numbers
+figures` and `make`. Where each item of the article comes from:
+
+| Article | Written by | Make target |
+|---|---|---|
+| Figures 1–3 | `notebooks/00_figures_main.ipynb` → `reports/figures/fig-00a`, `fig-00b`, `fig-00c` | `notebooks` |
+| Table 1 | `scripts/60_reporting/60_sample_characteristics.py` → `outputs/reporting/sample_characteristics.tsv` → `manuscript/tables/sample.tex` | `all`, `si-tables` in `manuscript/` |
+| Table 2 (all confirmatory tests) | `scripts/40_confirmatory/40–43` → `outputs/confirmatory/*/group_desc-*_stats.tsv` → `manuscript/tables/confirmatory.tex` | `all`, `si-tables` in `manuscript/` |
+| Table 3 (deviations) | `docs/deviations.md` | — |
+| Fig. S1 (motion QC path) | `notebooks/02_motion_qc.ipynb` → `fig-02` | `notebooks` (after `sensitivity`) |
+| Figs. S2–S5 (H1–H4) | `notebooks/03`–`06` → `fig-03` … `fig-06` | `notebooks` |
+| Fig. S6 (H3 seed-to-voxel map) | `notebooks/05` → `fig-05c`, maps from `scripts/40_confirmatory/44` | `wholebrain`, `notebooks` |
+| Fig. S7 (sensitivity and robustness) | `notebooks/07_sensitivity.ipynb` → `fig-07` | `robustness`, `sensitivity`, `notebooks` |
+| Figs. S8–S12 (E1–E6) | `notebooks/08`–`11` → `fig-08` … `fig-11` | `exploratory`, `notebooks` |
+| Supplementary tables | `manuscript/supplement/make_tables.py` → `manuscript/supplement/tables/`, from `outputs/` and the variant folders `outputs_*/` | `si-tables` in `manuscript/` |
+| Numbers in Results, Discussion, Methods and the SI text | `manuscript/make_numbers.py` → `manuscript/numbers.tex`, from `outputs*/` (power and the motion path: `scripts/60_reporting/61`, `62`); `manuscript/check_numbers.py` finds any result typed by hand | `all`, then `numbers` and `check-numbers` in `manuscript/` |
+| The article (main.pdf, supplement.pdf) | `manuscript/` (REVTeX) | `figures`, then `make` in `manuscript/` |
+
+The same values are in `reports/tables/` as TSV files (notebooks 01–11).
+
+## Provenance of the outputs
+
+Each make stage ends by adding an entry to `provenance.json` in the outputs
+folder of the active config: the commit (and whether tracked files had local
+changes), the time, the Python and package versions, and the config files
+with their checksums. The outputs behind the preprint were produced before
+this record existed; their runs are dated in `docs/analysis_log.md`.
+
+## Checking a copy of the data
+
+`docs/input_manifest.tsv` lists every input file of the reported results
+(fMRIPrep outputs, behavioural table, participant sheet, E6 atlases) with its
+size and SHA-256 checksum, relative to the folders set in
+`config/config.yaml`. With the data in place, `make check-inputs` confirms
+that a copy is identical to the one behind the article.
 
 ## Atlases
 

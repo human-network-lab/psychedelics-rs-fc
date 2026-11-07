@@ -2,6 +2,7 @@
 # Select a config with PSYCHEDELICS_RS_FC_CONFIG (default: config/config.yaml).
 #
 #   make all          preregistered pipeline: participants -> denoising -> FC -> QC -> H1-H4
+#                     -> values the manuscript reports (Table 1, power, motion path)
 #   make robustness   H3-H4 with Schaefer 400 and Power 264 (§4.2)
 #   make wholebrain   H3 seed-to-voxel maps (descriptive, §3 H3)
 #   make exploratory  E1-E6 (exploratory, §4.5)
@@ -10,46 +11,71 @@
 #   make notebooks    results notebooks 00-11 -> reports/figures, reports/tables
 #   make kernel       register the Jupyter kernel the notebooks use (once)
 #   make test         unit tests and lint
+#   make manifest     record SHA-256 checksums of the input files (docs/input_manifest.tsv)
+#   make check-inputs compare the local input files with docs/input_manifest.tsv
 #
 # Order for the full set of results read by the notebooks:
 #   make all robustness wholebrain exploratory sensitivity notebooks
 
 PYTHON ?= python
 S := scripts
+# Adds the commit, package versions and config of each finished stage to
+# provenance.json in the outputs folder of the active config.
+PROV = PYTHONPATH=src $(PYTHON) -m psychedelics_rs_fc.provenance
 
 .PHONY: all setup preprocessing fc qc hypotheses confirmatory robustness wholebrain exploratory \
-	sensitivity sensitivity-fd05 sensitivity-n67 sensitivity-fd03 sensitivity-fd02 \
-	qc-plots notebooks kernel test
+	sensitivity sensitivity-fd05 sensitivity-n67 sensitivity-fd03 sensitivity-fd02 sensitivity-nosdc \
+	qc-plots notebooks kernel test manifest check-inputs reporting
 
-all: setup preprocessing fc qc confirmatory
+all: setup preprocessing fc qc confirmatory reporting
 
 setup:
 	$(PYTHON) $(S)/00_setup/01_make_participants_tsv.py
+	$(PROV) setup
+
+manifest:
+	$(PYTHON) $(S)/00_setup/04_input_manifest.py
+
+check-inputs:
+	$(PYTHON) $(S)/00_setup/04_input_manifest.py --check
 
 preprocessing:
 	$(PYTHON) $(S)/10_preprocessing/10_confound_regression.py
 	$(PYTHON) $(S)/10_preprocessing/11_scrub_and_bandpass.py
+	$(PROV) preprocessing
 
 fc:
 	$(PYTHON) $(S)/20_fc/20_parcel_timeseries.py
 	$(PYTHON) $(S)/20_fc/21_fc_matrix.py
 	$(PYTHON) $(S)/20_fc/22_seed_timeseries.py
+	$(PROV) fc
 
 qc:
 	$(PYTHON) $(S)/30_qc/30_motion_summary.py
 	$(PYTHON) $(S)/30_qc/31_qcfc_correlation.py
 	$(PYTHON) $(S)/30_qc/32_motion_match_groups.py
 	$(PYTHON) $(S)/30_qc/33_effective_dof.py
+	$(PROV) qc
 
 hypotheses:
 	$(PYTHON) $(S)/40_confirmatory/40_h1_within_dmn.py
 	$(PYTHON) $(S)/40_confirmatory/41_h2_dmn_between_network.py
 	$(PYTHON) $(S)/40_confirmatory/42_h3_seed_emotional.py
 	$(PYTHON) $(S)/40_confirmatory/43_h4_subcortical.py
+	$(PROV) hypotheses
 
 confirmatory: hypotheses
 	$(PYTHON) $(S)/40_confirmatory/45_sensitivity_meditation.py
 	$(PYTHON) $(S)/40_confirmatory/46_sensitivity_influential.py
+	$(PROV) confirmatory
+
+# Values the manuscript reports outside the hypothesis tests: Table 1, power,
+# exclusions along the FD threshold path (read by manuscript/make_numbers.py).
+reporting:
+	$(PYTHON) $(S)/60_reporting/60_sample_characteristics.py
+	$(PYTHON) $(S)/60_reporting/61_power.py
+	$(PYTHON) $(S)/60_reporting/62_motion_rule_path.py
+	$(PROV) reporting
 
 robustness:
 	$(PYTHON) $(S)/20_fc/20_parcel_timeseries.py --n-parcels 400
@@ -59,24 +85,28 @@ robustness:
 	$(PYTHON) $(S)/40_confirmatory/43_h4_subcortical.py --n-parcels 400
 	$(PYTHON) $(S)/40_confirmatory/42_h3_seed_emotional.py --power264
 	$(PYTHON) $(S)/40_confirmatory/43_h4_subcortical.py --power264
+	$(PROV) robustness
 
 wholebrain:
 	$(PYTHON) $(S)/40_confirmatory/44_h3_wholebrain.py
+	$(PROV) wholebrain
 
+# E3-E4 read the E5 values (analysis-plan inputs, decision 016), so 54 runs first.
 exploratory:
 	$(PYTHON) $(S)/50_exploratory/50_e1_graph_theory.py
 	$(PYTHON) $(S)/50_exploratory/51_e2_dmn_participation.py
+	$(PYTHON) $(S)/50_exploratory/54_e5_transmodal_unimodal.py
 	$(PYTHON) $(S)/50_exploratory/52_e3_bb_users.py
 	$(PYTHON) $(S)/50_exploratory/53_e4_bb_full.py
-	$(PYTHON) $(S)/50_exploratory/54_e5_transmodal_unimodal.py
 	$(PYTHON) $(S)/50_exploratory/55_e6_thalamic_nuclei.py
+	$(PROV) exploratory
 
 # Sensitivity variants (config/variants/*.yaml inherit config/config.yaml).
 # fd05 and fd02 denoise at their own FD threshold; n67 reuses fd05's denoising
 # and FC, fd03 reuses the primary run's (paths.upstream, 03_link_upstream.py).
 V := config/variants
 
-sensitivity: sensitivity-fd05 sensitivity-n67 sensitivity-fd03 sensitivity-fd02
+sensitivity: sensitivity-fd05 sensitivity-n67 sensitivity-fd03 sensitivity-fd02 sensitivity-nosdc
 
 sensitivity-fd05:
 	PSYCHEDELICS_RS_FC_CONFIG=$(V)/fd05.yaml $(MAKE) preprocessing fc qc hypotheses
@@ -88,6 +118,10 @@ sensitivity-n67: sensitivity-fd05
 sensitivity-fd03:
 	PSYCHEDELICS_RS_FC_CONFIG=$(V)/fd03.yaml $(PYTHON) $(S)/00_setup/03_link_upstream.py
 	PSYCHEDELICS_RS_FC_CONFIG=$(V)/fd03.yaml $(MAKE) qc hypotheses
+
+sensitivity-nosdc:
+	PSYCHEDELICS_RS_FC_CONFIG=$(V)/nosdc.yaml $(PYTHON) $(S)/00_setup/03_link_upstream.py
+	PSYCHEDELICS_RS_FC_CONFIG=$(V)/nosdc.yaml $(MAKE) qc hypotheses
 
 sensitivity-fd02:
 	PSYCHEDELICS_RS_FC_CONFIG=$(V)/fd02.yaml $(MAKE) preprocessing

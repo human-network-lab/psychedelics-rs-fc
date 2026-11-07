@@ -4,6 +4,7 @@ import pytest
 
 from psychedelics_rs_fc.schematic import (
     REGION_COLORS,
+    effect_colors,
     legend_handles,
     parcel_mask,
     regions_to_label_image,
@@ -56,3 +57,12 @@ def test_legend_handles_use_region_colours():
     handles = legend_handles(["DMN", "amygdala"])
     assert [h.get_label() for h in handles] == ["DMN", "amygdala"]
     assert all(name in REGION_COLORS for name in ["DN_A", "SMN_B", "H3 targets"])
+
+
+def test_effect_colors_follow_the_scale_and_clip():
+    from matplotlib.colors import LinearSegmentedColormap
+
+    cmap = LinearSegmentedColormap.from_list("test", ["#0000ff", "#ff0000"])
+    low, high, beyond = effect_colors([-0.8, 0.8, 2.0], cmap, -0.8, 0.8)
+    assert (low, high) == ("#0000ff", "#ff0000")
+    assert beyond == high

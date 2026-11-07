@@ -19,6 +19,91 @@ before then use the old numbers:
 
 ---
 
+## 2026-11-07 — Numbers in the manuscript taken from the outputs
+
+`make reporting` (part of `make all`) writes Table 1, the power analysis and
+the exclusions along the FD threshold path to `outputs/reporting/`. In
+`manuscript/`, `make si-tables` now also writes Tables 1 and 2, and
+`make numbers` writes `numbers.tex`, 178 macros for the results the text
+quotes; `make_numbers.py` stops when a statement in words no longer matches
+the outputs, and `check_numbers.py` (also in CI) finds any decimal typed by
+hand outside a list of design constants.
+
+The PDF text is unchanged except one value. Smallest d detectable with 80%
+power (two-tailed two-sample t-test, alpha 0.05): N = 67 (33/34) 0.6949,
+N = 64 (32/32) 0.7115. The text gave 0.70 and 0.71; both are now rounded up
+(0.70, 0.72), because the rounded-down value has less than 80% power.
+Motion rule along the path: 0, 3, 10 and 33 participants excluded at FD 0.5,
+0.3, 0.2 and 0.15 mm (N = 67, 64, 57, 34).
+
+## 2026-11-07 — Rerun from scratch: every result reproduced
+
+Commit `57461e3` plus the exploratory order fix below, fresh outputs folder
+(`outputs_rerun/`, config inheriting `config/config.yaml`):
+`make all robustness wholebrain exploratory`, about 2 h. Every TSV and NIfTI
+result was compared with `outputs/` (cleaned data and confounds checked
+through what they produce): 2593 files, all identical (largest absolute
+difference 0.0). `config/participants.tsv` was rebuilt byte-identical. The
+one file without a counterpart, `qc/effective_dof.tsv`, comes from the
+unmerged branch `feat/effective-dof` (PR #15). The variants that reuse the
+primary denoising (fd03, nosdc; n67 on `outputs_fd05/`) were rerun through
+`qc hypotheses` into new folders: 24 files each, all identical. fd05 and fd02
+(own denoising) were rerun the same afternoon from `9e1dbd2`, with the steps of
+`make sensitivity-fd05` and `sensitivity-fd02`, into new folders (about 1.5 h):
+fd05 829 files and fd02 119 files, all identical (largest difference 0.0).
+`outputs_fd05/` also holds files from when it was the primary analysis
+(before 2026-10-30): Schaefer 400 and Power 264 robustness, whole-brain maps
+and `_previous/`; the variant target does not write them and the manuscript
+does not read them.
+
+The `exploratory` target ran E5 (script 54) after E3 and E4 (52, 53), which
+read the E5 values since decision 016; this worked only while an earlier E5
+output existed. Script 54 now runs before 52.
+
+## 2026-11-07 — Sensitivity: without the two runs lacking distortion correction (N=62)
+
+Decision 017; `make sensitivity-nosdc` (`config/variants/nosdc.yaml`,
+`outputs_nosdc/`; denoising and FC of the primary run). sub-60 and sub-61
+(users) excluded: 30 users, 32 non-users.
+
+| Test | d primary → variant | p_FDR primary → variant |
+|---|---|---|
+| H3 amygdala | 0.58 → 0.57 | 0.045 → 0.056 |
+| H3 mPFC | 0.68 → 0.68 | 0.043 → 0.046 |
+| H3 PCC | 0.58 → 0.55 | 0.045 → 0.056 |
+
+H1, H2 and H4: same conclusions (H1a p_FDR 0.159, H2a 0.185; H4a/b
+one-sided BF₀₁ 8.45 and 4.76; putamen TOST p 0.051, thalamus 0.045).
+
+## 2026-11-05 — E3–E4 with the plan's FC inputs; PERS-S (N=64, EXPLORATORY)
+
+Decision 016 (committed before the runs, `577b470`). Scripts 52–53; the
+registered E3 and E4 files are byte-identical to the previous run.
+
+- `e3plan` (users, N=32; h1b, five H3 seeds, e5 × lifetime use, PIQ AMP,
+  PIQ GAP, meditation hours; 28 pairs): nothing passes FDR (smallest
+  p_FDR 0.790; partial 0.747). The H3 seeds do not scale with lifetime
+  psychedelic experiences within users (ρ 0.09 amygdala, 0.26 mPFC, 0.22
+  PCC, all p > 0.15).
+- `e4plan` (N=64; same inputs × lifetime meditation hours; 7 pairs, after
+  the addendum to decision 016): nothing passes FDR (p_FDR 0.888). The
+  first run also had lifetime use (14 pairs): mPFC ρ = 0.34 (p = 0.006,
+  p_FDR = 0.056), PCC 0.33 (0.008, 0.056), amygdala 0.29 (0.022, 0.104).
+  With lifetime use 0 for every non-user these restate the H3 group
+  difference, and the users-only correlations show no dose–response, so
+  lifetime use was dropped from this family (addendum, same day).
+- `e3pers` (users, N=32; five H3 seeds × PERS-S positive and negative;
+  10 pairs): nothing passes FDR; largest mPFC–positive ρ = 0.31 (p = 0.090)
+  and amygdala–positive partial ρ = 0.34 (p = 0.074), p_FDR ≥ 0.43.
+- `e4pers` (N=64; 10 pairs): nothing passes FDR (p_FDR ≥ 0.93).
+- Table 1 (notebook 01): PERS-S positive 36.0 (IQR 3.0) in users vs 35.0
+  (8.0) in non-users, Mann–Whitney p = 0.167; negative 24.5 (7.2) vs 27.0
+  (8.8), p = 0.148.
+
+Outputs: `outputs/exploratory/e3_bb_users/group_desc-e3{plan,pers}_stats.tsv`,
+`outputs/exploratory/e4_bb_full/group_desc-e4{plan,pers}_stats.tsv`,
+`reports/tables/table-01_sample.tsv`.
+
 ## 2026-11-01 — Effective temporal degrees of freedom (N=64, DESCRIPTIVE QC)
 
 Not registered; added after the pre-writing review (2026-10-31) next to the
@@ -38,8 +123,6 @@ mean FD (Spearman ρ = −0.55, p = 2.3e−6). Lowest: sub-35 (20.7, 92 flagged
 volumes), sub-21 (26.7, 97), sub-57 (28.1, 98); next sub-38 (48.8). Of 500
 volumes, about 80 effective samples remain without any spike regressors,
 because of the 0.008–0.1 Hz band. Nobody is excluded on this basis.
-
----
 
 ## 2026-11-01 — Stratification by primary substance: not possible
 

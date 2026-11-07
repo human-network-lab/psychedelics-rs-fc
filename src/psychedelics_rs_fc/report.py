@@ -608,20 +608,50 @@ def h3_target_effects(outputs: Path, cohort: pd.DataFrame) -> pd.DataFrame:
 
 
 def plot_h3_figure(
-    values: pd.DataFrame, stats: pd.DataFrame, effects: pd.DataFrame
+    values: pd.DataFrame,
+    stats: pd.DataFrame,
+    brain_images: dict[str, list[np.ndarray]],
 ) -> Figure:
     """Figure 3: H3 seed connectivity by group and effect sizes per target.
 
     (a) For each seed, the H3 outcome (mean FC with the seven target regions)
     as a box plot per group, with Cohen's d in the title and asterisks for the
-    FDR-corrected p. (b) Descriptive Cohen's d for every seed-target pair,
-    spanning the same width as (a).
+    FDR-corrected p. (b) Under each seed, its targets on the brain coloured by
+    descriptive Cohen's d (``schematic.h3_effect_images``: lateral and medial
+    surface, coronal slice through the amygdala), seed in dark grey.
     """
-    left, right = 0.08, 0.99
-    fig = plt.figure(figsize=(7.2, 5.2))
-    top = fig.add_gridspec(
-        1, len(H3_SEEDS), left=left, right=right, top=0.875, bottom=0.6, wspace=0.45
+    from matplotlib.cm import ScalarMappable
+    from matplotlib.colors import Normalize
+    from matplotlib.patches import Patch
+
+    from psychedelics_rs_fc.schematic import SEED_FILL
+
+    # layout in inches, bottom-up: colour bar, brain columns, then panel a
+    width, left, right = 7.2, 0.08, 0.99
+    brain_w, brain_gap, slice_h = 1.12, 0.04, 0.62
+    surface_h = max(
+        brain_w * img.shape[0] / img.shape[1]
+        for images in brain_images.values()
+        for img in images[:2]
     )
+    bar_h, label_h, title_h = 0.62, 0.2, 0.34
+    brains_h = 2 * surface_h + slice_h + 2 * brain_gap
+    b_top = bar_h + brains_h + label_h + title_h
+    a_h, a_bottom_pad, a_top_pad = 1.43, 0.42, 0.62
+    height = b_top + a_bottom_pad + a_h + a_top_pad
+    fig = plt.figure(figsize=(width, height))
+
+    a_bottom = (b_top + a_bottom_pad) / height
+    top = fig.add_gridspec(
+        1,
+        len(H3_SEEDS),
+        left=left,
+        right=right,
+        top=a_bottom + a_h / height,
+        bottom=a_bottom,
+        wspace=0.45,
+    )
+    centers = []
     for k, seed in enumerate(H3_SEEDS):
         ax = fig.add_subplot(top[0, k])
         row = stats.loc[seed]
@@ -631,42 +661,64 @@ def plot_h3_figure(
         ax.tick_params(labelsize=7)
         if k == 0:
             ax.set_ylabel("Mean FC with targets (Fisher z)", fontsize=8)
-    bottom = fig.add_gridspec(
-        1, 1, left=left, right=right - 0.1, top=0.435, bottom=0.11
+        position = ax.get_position()
+        centers.append((position.x0 + position.x1) / 2 * width)
+
+    for seed, x_center in zip(H3_SEEDS, centers, strict=True):
+        y = b_top - title_h
+        fig.text(x_center / width, y / height, seed, fontsize=8, ha="center", va="top")
+        y -= label_h
+        for index, img in enumerate(brain_images[seed]):
+            if index < 2:
+                h = surface_h
+                w = h * img.shape[1] / img.shape[0]
+            else:
+                h = slice_h
+                w = h * img.shape[1] / img.shape[0]
+            y -= h
+            ax = fig.add_axes(
+                [(x_center - w / 2) / width, y / height, w / width, h / height]
+            )
+            ax.imshow(img, interpolation="lanczos")
+            ax.axis("off")
+            y -= brain_gap
+
+    bar_w = 2.2
+    cax = fig.add_axes(
+        [(width - bar_w) / 2 / width, 0.36 / height, bar_w / width, 0.09 / height]
     )
-    ax = fig.add_subplot(bottom[0, 0])
-    grid = effects.to_numpy(dtype=float)
-    image = ax.imshow(
-        np.ma.masked_invalid(grid), cmap=DIVERGING, vmin=-0.8, vmax=0.8, aspect="auto"
+    colorbar = fig.colorbar(
+        ScalarMappable(norm=Normalize(-0.8, 0.8), cmap=DIVERGING),
+        cax=cax,
+        orientation="horizontal",
     )
-    ax.set_facecolor("#ecebe7")
-    for i in range(grid.shape[0]):
-        for j in range(grid.shape[1]):
-            text = "—" if np.isnan(grid[i, j]) else f"{grid[i, j]:.2f}"
-            ax.text(j, i, text, ha="center", va="center", fontsize=7.5, color=INK)
-    ax.set_xticks(
-        range(grid.shape[1]), [H3_TARGET_LABELS[t] for t in effects.columns], fontsize=8
-    )
-    ax.set_yticks(range(grid.shape[0]), effects.index, fontsize=8)
-    ax.tick_params(length=0)
-    ax.spines[:].set_visible(False)
-    cax = fig.add_axes([right - 0.085, 0.11, 0.012, 0.325])
-    colorbar = fig.colorbar(image, cax=cax)
-    colorbar.set_label("Cohen's d", fontsize=8)
     colorbar.set_ticks([-0.8, -0.4, 0, 0.4, 0.8])
     colorbar.ax.tick_params(labelsize=7)
-    fig.text(0.01, 0.97, "a", fontsize=10, fontweight="bold", va="top")
+    colorbar.set_label("Cohen's d, users − non-users", fontsize=8)
+    fig.legend(
+        handles=[Patch(facecolor=SEED_FILL, edgecolor="none", label="seed")],
+        loc="center left",
+        bbox_to_anchor=(((width + bar_w) / 2 + 0.25) / width, 0.405 / height),
+        fontsize=7.5,
+        frameon=False,
+        handlelength=1.0,
+        handletextpad=0.4,
+    )
+
+    a_title = (height - 0.08) / height
+    fig.text(0.01, a_title, "a", fontsize=10, fontweight="bold", va="top")
     fig.text(
         0.04,
-        0.97,
+        a_title,
         "Seed connectivity with the target regions (mean of the seven targets)",
         fontsize=9,
         va="top",
     )
-    fig.text(0.01, 0.49, "b", fontsize=10, fontweight="bold", va="top")
+    b_title = (b_top - 0.04) / height
+    fig.text(0.01, b_title, "b", fontsize=10, fontweight="bold", va="top")
     fig.text(
         0.04,
-        0.49,
+        b_title,
         "Group difference for each target region (descriptive)",
         fontsize=9,
         va="top",
