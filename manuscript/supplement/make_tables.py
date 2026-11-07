@@ -216,6 +216,7 @@ VARIANTS = [
     ("n67", "outputs_n67", None),
     ("n62fd05", "outputs_fd05", None),
     ("n62fd03", "outputs_fd03", None),
+    ("nosdc", "outputs_nosdc", None),
     ("schaefer400", "outputs", "robustness/schaefer400-17networks"),
     ("power264", "outputs", "robustness/power264"),
 ]
