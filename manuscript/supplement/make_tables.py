@@ -485,6 +485,7 @@ SAMPLE_TABLE = [
     ("Mean FD, mm", "mean_fd", 3),
     ("Flagged volumes, $n$", "n_flagged", 1),
     ("Flagged volumes, \\%", "flagged_pct", 1),
+    ("Effective degrees of freedom", "dof_eff", 1),
     ("Psychedelic experiences", None, 0),
     ("\\quad lifetime", "lifetime_psychedelics", 1),
     ("\\quad past year", "lastyear_psychedelics", 1),

@@ -5,6 +5,7 @@ from __future__ import annotations
 import numpy as np
 import pandas as pd
 import pingouin as pg
+from nilearn import signal
 from scipy import stats
 
 from psychedelics_rs_fc.confounds import build_spike_regressors, flagged_fraction
@@ -235,6 +236,55 @@ def motion_match_groups(
         iteration += 1
 
     return remaining, pd.DataFrame(log_rows)
+
+
+def effective_temporal_dof(
+    confounds: pd.DataFrame,
+    low_pass: float,
+    t_r: float,
+    n_series: int = 300,
+    seed: int | None = None,
+) -> float:
+    """Effective temporal degrees of freedom left after denoising (descriptive QC).
+
+    White-noise time series are cleaned exactly as the BOLD data
+    (`denoise.clean_bold`: detrending, the subject's confound matrix
+    including spike regressors, low-pass filter) and correlated with each
+    other. Under the null the Fisher-z correlation has variance
+    1 / (dof - 3), so dof = 1 / var(z) + 3. Low values mean that FC
+    estimates for that subject rest on few independent samples.
+
+    Parameters
+    ----------
+    confounds : pd.DataFrame
+        The subject's full regressor matrix (volumes x regressors), as
+        written by scripts/10_preprocessing/11_scrub_and_bandpass.py.
+    low_pass : float
+        Low-pass cutoff in Hz (``preprocessing.bandpass_high``).
+    t_r : float
+        Repetition time in seconds.
+    n_series : int, optional
+        Number of simulated noise series (pairs: n_series * (n_series - 1) / 2).
+    seed : int or None, optional
+        Seed for the noise generator.
+
+    Returns
+    -------
+    float
+        Effective degrees of freedom.
+    """
+    rng = np.random.default_rng(seed)
+    noise = rng.standard_normal((len(confounds), n_series))
+    cleaned = signal.clean(
+        noise,
+        confounds=confounds.to_numpy(dtype=float),
+        low_pass=low_pass,
+        t_r=t_r,
+        detrend=True,
+        standardize=None,
+    )
+    r = np.corrcoef(cleaned.T)[np.triu_indices(n_series, k=1)]
+    return float(1 / np.var(np.arctanh(r)) + 3)
 
 
 def motion_rule_exclusions(

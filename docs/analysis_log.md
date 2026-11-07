@@ -104,6 +104,26 @@ Outputs: `outputs/exploratory/e3_bb_users/group_desc-e3{plan,pers}_stats.tsv`,
 `outputs/exploratory/e4_bb_full/group_desc-e4{plan,pers}_stats.tsv`,
 `reports/tables/table-01_sample.tsv`.
 
+## 2026-11-01 — Effective temporal degrees of freedom (N=64, DESCRIPTIVE QC)
+
+Not registered; added after the pre-writing review (2026-10-31) next to the
+registered tDOF-loss measure (flagged volumes per group, Table 1:
+12.6 vs 9.7, Welch p = 0.60). `scripts/30_qc/33_effective_dof.py`:
+white noise cleaned with each participant's confound matrix and the 0.1 Hz
+low-pass, exactly as the BOLD data; dof = 1 / var(null Fisher z) + 3.
+Output `outputs/qc/effective_dof.tsv`; notebook 02, Table 2b.
+
+| Group | Effective tDOF, Mdn (Q1–Q3) | min |
+|---|---|---|
+| Non-users | 79.8 (71.6–80.8) | 20.7 |
+| Users | 79.2 (74.2–80.9) | 26.7 |
+
+Groups do not differ (Mann–Whitney p = 0.89); effective tDOF falls with
+mean FD (Spearman ρ = −0.55, p = 2.3e−6). Lowest: sub-35 (20.7, 92 flagged
+volumes), sub-21 (26.7, 97), sub-57 (28.1, 98); next sub-38 (48.8). Of 500
+volumes, about 80 effective samples remain without any spike regressors,
+because of the 0.008–0.1 Hz band. Nobody is excluded on this basis.
+
 ## 2026-11-01 — Stratification by primary substance: not possible
 
 The data collectors (Orłowski et al.) confirmed that primary substance was

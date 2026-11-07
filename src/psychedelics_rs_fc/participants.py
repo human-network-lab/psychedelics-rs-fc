@@ -137,6 +137,7 @@ SAMPLE_ROWS = [
     ("mean_fd", "mean_sd", "welch"),
     ("n_flagged", "mean_sd", "welch"),
     ("flagged_pct", "mean_sd", "welch"),
+    ("dof_eff", "median_iqr", "mwu"),  # effective temporal dof, descriptive
     ("lifetime_psychedelics", "median_iqr", None),
     ("lastyear_psychedelics", "median_iqr", None),
     ("meditation_hours", "median_iqr", "mwu"),

@@ -154,7 +154,12 @@ correlated with mean FD across participants (Spearman, $p < 0.05$
 uncorrected) and the Pearson correlation of these edge-wise correlations
 with the Euclidean distance between parcel centroids. The number of
 flagged volumes per group is reported as the loss of temporal degrees of
-freedom. The first check was significant at FD 0.5~mm and remained so at
+freedom. We also estimated each participant's effective temporal degrees of
+freedom, a descriptive measure that was not registered. White-noise series
+were cleaned with the participant's confound regressors and low-pass
+filter, as the BOLD data were, and the variance of their Fisher-$z$
+correlations gave the degrees of freedom ($1/\mathrm{var}(z) + 3$;
+\cref{tab:sample}). The first check was significant at FD 0.5~mm and remained so at
 0.3~mm; the registered rule tightens the threshold until the correlation
 is non-significant, and tightening stopped at 0.3~mm because the
 correlation no longer responded ($\rho = \QcfcRho$ at 0.3~mm, $\QcfcFdPointTwoRho$ at

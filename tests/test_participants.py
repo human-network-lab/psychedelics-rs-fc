@@ -161,6 +161,7 @@ def test_sample_characteristics_summaries_and_tests():
             "age": [20, 22, 24, 26, 30, 32, 34, 36],
             "sex": ["F", "F", "M", "M", "F", "M", "M", "M"],
             "mean_fd": [0.1] * 8,
+            "dof_eff": [80.0] * 8,
             "n_flagged": [0, 1, 2, 3] * 2,
             "flagged_pct": [0.0, 1, 2, 3] * 2,
             "lifetime_psychedelics": [1, 2, 3, 10, 0, 0, 0, 0],

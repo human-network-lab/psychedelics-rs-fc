@@ -5,6 +5,7 @@ Sex, F / M	18 / 14	18 / 14	1.000	chi2
 Mean FD, mm, M (SD)	0.114 (0.045)	0.109 (0.024)	0.584	welch
 Flagged volumes, n, M (SD)	12.6 (24.9)	9.7 (19.0)	0.602	welch
 Flagged volumes, %, M (SD)	2.5 (5.0)	1.9 (3.8)	0.602	welch
+Effective temporal degrees of freedom, Mdn (IQR)	79.2 (6.7)	79.8 (9.2)	0.888	mwu
 Lifetime psychedelic experiences, Mdn (IQR)	19.0 (14.8)	0.0 (0.0)	—	
 Psychedelic experiences, last year, Mdn (IQR)	5.0 (6.5)	0.0 (0.0)	—	
 Lifetime meditation, hours, Mdn (IQR)	25.0 (50.8)	4.3 (28.0)	0.122	mwu
