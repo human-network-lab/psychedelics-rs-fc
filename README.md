@@ -51,6 +51,14 @@ and change only the FD threshold, the exclusion list and the output folder
 versions used for the reported results. Setup details and conventions:
 `CONTRIBUTING.md`.
 
+## Checking a copy of the data
+
+`docs/input_manifest.tsv` lists every input file of the reported results
+(fMRIPrep outputs, behavioural table, participant sheet, E6 atlases) with its
+size and SHA-256 checksum, relative to the folders set in
+`config/config.yaml`. With the data in place, `make check-inputs` confirms
+that a copy is identical to the one behind the article.
+
 ## Atlases
 
 The Schaefer (2018) and Harvard–Oxford atlases and the Power (2011)

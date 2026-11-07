@@ -10,6 +10,8 @@
 #   make notebooks    results notebooks 00-11 -> reports/figures, reports/tables
 #   make kernel       register the Jupyter kernel the notebooks use (once)
 #   make test         unit tests and lint
+#   make manifest     record SHA-256 checksums of the input files (docs/input_manifest.tsv)
+#   make check-inputs compare the local input files with docs/input_manifest.tsv
 #
 # Order for the full set of results read by the notebooks:
 #   make all robustness wholebrain exploratory sensitivity notebooks
@@ -19,12 +21,18 @@ S := scripts
 
 .PHONY: all setup preprocessing fc qc hypotheses confirmatory robustness wholebrain exploratory \
 	sensitivity sensitivity-fd05 sensitivity-n67 sensitivity-fd03 sensitivity-fd02 \
-	qc-plots notebooks kernel test
+	qc-plots notebooks kernel test manifest check-inputs
 
 all: setup preprocessing fc qc confirmatory
 
 setup:
 	$(PYTHON) $(S)/00_setup/01_make_participants_tsv.py
+
+manifest:
+	$(PYTHON) $(S)/00_setup/04_input_manifest.py
+
+check-inputs:
+	$(PYTHON) $(S)/00_setup/04_input_manifest.py --check
 
 preprocessing:
 	$(PYTHON) $(S)/10_preprocessing/10_confound_regression.py
