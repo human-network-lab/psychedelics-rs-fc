@@ -19,6 +19,35 @@ before then use the old numbers:
 
 ---
 
+## 2026-11-05 — E3–E4 with the plan's FC inputs; PERS-S (N=64, EXPLORATORY)
+
+Decision 016 (committed before the runs, `577b470`). Scripts 52–53; the
+registered E3 and E4 files are byte-identical to the previous run.
+
+- `e3plan` (users, N=32; h1b, five H3 seeds, e5 × lifetime use, PIQ AMP,
+  PIQ GAP, meditation hours; 28 pairs): nothing passes FDR (smallest
+  p_FDR 0.790; partial 0.747). The H3 seeds do not scale with lifetime
+  psychedelic experiences within users (ρ 0.09 amygdala, 0.26 mPFC, 0.22
+  PCC, all p > 0.15).
+- `e4plan` (N=64; same inputs × lifetime meditation hours; 7 pairs, after
+  the addendum to decision 016): nothing passes FDR (p_FDR 0.888). The
+  first run also had lifetime use (14 pairs): mPFC ρ = 0.34 (p = 0.006,
+  p_FDR = 0.056), PCC 0.33 (0.008, 0.056), amygdala 0.29 (0.022, 0.104).
+  With lifetime use 0 for every non-user these restate the H3 group
+  difference, and the users-only correlations show no dose–response, so
+  lifetime use was dropped from this family (addendum, same day).
+- `e3pers` (users, N=32; five H3 seeds × PERS-S positive and negative;
+  10 pairs): nothing passes FDR; largest mPFC–positive ρ = 0.31 (p = 0.090)
+  and amygdala–positive partial ρ = 0.34 (p = 0.074), p_FDR ≥ 0.43.
+- `e4pers` (N=64; 10 pairs): nothing passes FDR (p_FDR ≥ 0.93).
+- Table 1 (notebook 01): PERS-S positive 36.0 (IQR 3.0) in users vs 35.0
+  (8.0) in non-users, Mann–Whitney p = 0.167; negative 24.5 (7.2) vs 27.0
+  (8.8), p = 0.148.
+
+Outputs: `outputs/exploratory/e3_bb_users/group_desc-e3{plan,pers}_stats.tsv`,
+`outputs/exploratory/e4_bb_full/group_desc-e4{plan,pers}_stats.tsv`,
+`reports/tables/table-01_sample.tsv`.
+
 ## 2026-11-01 — Stratification by primary substance: not possible
 
 The data collectors (Orłowski et al.) confirmed that primary substance was

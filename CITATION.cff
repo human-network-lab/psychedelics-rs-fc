@@ -9,7 +9,7 @@ authors:
     given-names: Iga
     affiliation: Nicolaus Copernicus University in Toruń
 license: MIT
-repository-code: "https://github.com/kfinc/psychedelics-rs-fc"
+repository-code: "https://github.com/human-network-lab/psychedelics-rs-fc"
 keywords:
   - resting-state fMRI
   - functional connectivity

@@ -112,6 +112,8 @@ def test_load_behaviour_renames_and_builds_subject_ids():
             "Meditation_index": [96.0, 0.0],
             "PIQ_AMP": [5.35, float("nan")],
             "PIQ_GAP": [5.18, float("nan")],
+            "PERS_Pos": [36.0, 35.0],
+            "PERS_Neg": [25.0, 27.0],
             "Group": ["Users", "Non-users"],
         }
     )
@@ -124,13 +126,28 @@ def test_load_behaviour_renames_and_builds_subject_ids():
         "meditation_hours",
         "piq_amp",
         "piq_gap",
+        "pers_pos",
+        "pers_neg",
     ]
+    assert list(behaviour["pers_neg"]) == [25.0, 27.0]
 
 
 def test_load_behaviour_rejects_duplicate_ids():
     raw = pd.DataFrame(
         {c: [1, 1] for c in ["Sub_id", "lt_psychedelics", "ly_psychedelics"]}
+        | {
+            c: [0.0, 0.0]
+            for c in ["Meditation_index", "PIQ_AMP", "PIQ_GAP", "PERS_Pos", "PERS_Neg"]
+        }
+    )
+    with pytest.raises(ValueError, match="duplicate"):
+        load_behaviour(raw)
+
+
+def test_load_behaviour_rejects_missing_pers():
+    raw = pd.DataFrame(
+        {c: [1, 2] for c in ["Sub_id", "lt_psychedelics", "ly_psychedelics"]}
         | {c: [0.0, 0.0] for c in ["Meditation_index", "PIQ_AMP", "PIQ_GAP"]}
     )
-    with pytest.raises(ValueError):
+    with pytest.raises(ValueError, match="PERS_Neg"):
         load_behaviour(raw)
