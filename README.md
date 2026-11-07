@@ -60,7 +60,8 @@ versions used for the reported results. Setup details and conventions:
 ## Reproduce the paper
 
 Run in this order: `make all robustness wholebrain exploratory sensitivity`,
-then `make kernel notebooks`. Where each item of the article comes from:
+then `make kernel notebooks`, and in `manuscript/` `make si-tables figures`
+and `make`. Where each item of the article comes from:
 
 | Article | Written by | Make target |
 |---|---|---|
@@ -73,11 +74,10 @@ then `make kernel notebooks`. Where each item of the article comes from:
 | Fig. S6 (H3 seed-to-voxel map) | `notebooks/05` → `fig-05c`, maps from `scripts/40_confirmatory/44` | `wholebrain`, `notebooks` |
 | Fig. S7 (sensitivity and robustness) | `notebooks/07_sensitivity.ipynb` → `fig-07` | `robustness`, `sensitivity`, `notebooks` |
 | Figs. S8–S12 (E1–E6) | `notebooks/08`–`11` → `fig-08` … `fig-11` | `exploratory`, `notebooks` |
-| Supplementary tables | values in `outputs/` and the variant folders `outputs_*/`; the same values as TSV in `reports/tables/` | as above |
+| Supplementary tables | `manuscript/supplement/make_tables.py` → `manuscript/supplement/tables/`, from `outputs/` and the variant folders `outputs_*/` | `si-tables` in `manuscript/` |
+| The article (main.pdf, supplement.pdf) | `manuscript/` (REVTeX) | `figures`, then `make` in `manuscript/` |
 
-The supplementary tables are typeset from these `outputs*/` files by the
-manuscript's table script; every number in them is in a file written by the
-scripts above.
+The same values are in `reports/tables/` as TSV files (notebooks 01–11).
 
 ## Atlases
 
