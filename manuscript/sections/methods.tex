@@ -28,10 +28,10 @@ Registered & Done & Why \\
 \midrule
 QC--FC check: tighten the FD threshold iteratively until the correlation
 between mean connectivity and mean FD is non-significant &
-Tightened once, from 0.5 to 0.3~mm ($N = 64$), for the spike regressors
+Tightened once, from 0.5 to 0.3~mm ($N = \Nprimary$), for the spike regressors
 and the 30\% rule &
-The correlation no longer responded ($\rho = 0.33$ at 0.3~mm, $0.32$ at
-0.2~mm with $N = 57$; 0.15~mm would leave $N = 34$); decided after the
+The correlation no longer responded ($\rho = \QcfcRho$ at 0.3~mm, $\QcfcFdPointTwoRho$ at
+0.2~mm with $N = \NfdPointTwo$; 0.15~mm would leave $N = \NfdPointOneFive$); decided after the
 confirmatory analyses at 0.3~mm had been run \\
 \addlinespace
 H3 whole-brain maps with FSL randomise (5,000 permutations, TFCE) &
@@ -157,9 +157,9 @@ flagged volumes per group is reported as the loss of temporal degrees of
 freedom. The first check was significant at FD 0.5~mm and remained so at
 0.3~mm; the registered rule tightens the threshold until the correlation
 is non-significant, and tightening stopped at 0.3~mm because the
-correlation no longer responded ($\rho = 0.33$ at 0.3~mm, $0.32$ at
+correlation no longer responded ($\rho = \QcfcRho$ at 0.3~mm, $\QcfcFdPointTwoRho$ at
 0.2~mm, where ten participants exceeded the 30\% rule; 0.15~mm would have
-left 34 participants) while each step removed participants. This was
+left \NfdPointOneFive{} participants) while each step removed participants. This was
 decided after the confirmatory analyses at 0.3~mm had been run; mean FD is
 a covariate in every model (\cref{tab:deviations}).
 
@@ -262,23 +262,23 @@ of the acute signature and the opposite direction as a compensatory or
 rebound effect; $\mathrm{BF}_{01} > 3$ is moderate and $> 10$ strong
 evidence against a trait-level effect, below 3 inconclusive; and a
 significant TOST (both one-sided tests at $\alpha = 0.05$) means that the
-effect is smaller than $d = 0.5$. With $N = 67$ fixed by the dataset, power
-was 52\% for $d = 0.5$ and 81\% for $d = 0.7$ (two-tailed $\alpha = 0.05$;
+effect is smaller than $d = 0.5$. With $N = \NscannedTotal$ fixed by the dataset, power
+was \PowerHalf\% for $d = 0.5$ and \PowerSevenTenths\% for $d = 0.7$ (two-tailed $\alpha = 0.05$;
 the registration gave 56\% and 86\%). The smallest effect detectable with
-80\% power was $d = 0.70$, and $d = 0.71$ for the primary sample of 64.
+80\% power was $d = \PowerScannedMde$, and $d = \PowerPrimaryMde$ for the primary sample of \Nprimary.
 
 Registered sensitivity analyses re-ran all confirmatory models with
 lifetime meditation hours as an additional covariate and checked for
 influential observations, participants whose internally studentised
 ANCOVA residual exceeded 3.5 in absolute value, which would have triggered
 a rerun without them. Four cohort variants, not registered, are reported
-alongside: the full sample at the first-pass threshold ($N = 67$, FD
+alongside: the full sample at the first-pass threshold ($N = \NscannedTotal$, FD
 0.5~mm) and a cohort without the five participants flagged by a visual
 review of carpet plots for mean FD $\ge 0.2$~mm or a single-volume FD
-$\ge 5$~mm, at FD 0.5 and 0.3~mm ($N = 62$); the review preceded any group
+$\ge 5$~mm, at FD 0.5 and 0.3~mm ($N = \NreviewCohort$); the review preceded any group
 result, and three of the five are also removed by the registered rule at
 0.3~mm. The fourth is the primary cohort without the two users whose runs
-were not corrected for susceptibility distortion ($N = 62$). Analyses were run in Python 3.11 with nilearn 0.14.1, SciPy 1.17,
+were not corrected for susceptibility distortion ($N = \Nnosdc$). Analyses were run in Python 3.11 with nilearn 0.14.1, SciPy 1.17,
 statsmodels 0.15, pingouin 0.7 and bctpy 0.6.1; the environment
 specification, the code and the derived results are in the analysis
 repository (Data and code availability).

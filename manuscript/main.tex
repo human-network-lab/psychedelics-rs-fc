@@ -9,6 +9,15 @@
 \usepackage{preprint}
 \externaldocument{supplement}
 
+% Results quoted in the text, one macro each (numbers.tex, make numbers), and
+% the generated bodies of Tables 1 and 2 (tables/, make si-tables); the
+% primitive \@@input works where LaTeX's \input cannot, at the start of a
+% table row.
+\input{numbers}
+\makeatletter
+\newcommand{\maintable}[1]{\@@input tables/#1.tex }
+\makeatother
+
 % APA citations: (Author et al., Year) in round brackets; apa-doi.bst is
 % apalike.bst with APA author lists, italic volume and DOI links.
 \setcitestyle{authoryear,round,semicolon,aysep={,},yysep={,}}
