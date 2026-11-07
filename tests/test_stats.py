@@ -11,11 +11,13 @@ from psychedelics_rs_fc.stats import (
     compare_family,
     compare_groups,
     correlate_family,
+    detectable_effect,
     fdr_correct,
     fit_ancova,
     influential_subjects,
     jzs_bayes_factors,
     permutation_pvalue,
+    power_two_sample,
     tost_equivalence,
 )
 
@@ -340,3 +342,11 @@ def test_influential_subjects_flags_large_residual():
     data.loc[7, "y"] = 2.0
     assert influential_subjects(data, "y", COVARIATES) == ["sub-07"]
     assert influential_subjects(data.drop(index=7), "y", COVARIATES) == []
+
+
+def test_power_and_detectable_effect_are_inverse():
+    # G*Power, two-tailed two-sample t-test, n = 33 and 34: power 0.52 at d = 0.5
+    assert power_two_sample(0.5, 33, 34) == pytest.approx(0.5223, abs=1e-4)
+    d = detectable_effect(33, 34, power=0.8)
+    assert power_two_sample(d, 33, 34) == pytest.approx(0.8, abs=1e-6)
+    assert detectable_effect(32, 32) > d  # fewer participants, larger detectable effect

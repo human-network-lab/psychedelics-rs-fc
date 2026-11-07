@@ -2,6 +2,7 @@
 # Select a config with PSYCHEDELICS_RS_FC_CONFIG (default: config/config.yaml).
 #
 #   make all          preregistered pipeline: participants -> denoising -> FC -> QC -> H1-H4
+#                     -> values the manuscript reports (Table 1, power, motion path)
 #   make robustness   H3-H4 with Schaefer 400 and Power 264 (§4.2)
 #   make wholebrain   H3 seed-to-voxel maps (descriptive, §3 H3)
 #   make exploratory  E1-E6 (exploratory, §4.5)
@@ -24,9 +25,9 @@ PROV = PYTHONPATH=src $(PYTHON) -m psychedelics_rs_fc.provenance
 
 .PHONY: all setup preprocessing fc qc hypotheses confirmatory robustness wholebrain exploratory \
 	sensitivity sensitivity-fd05 sensitivity-n67 sensitivity-fd03 sensitivity-fd02 sensitivity-nosdc \
-	qc-plots notebooks kernel test manifest check-inputs
+	qc-plots notebooks kernel test manifest check-inputs reporting
 
-all: setup preprocessing fc qc confirmatory
+all: setup preprocessing fc qc confirmatory reporting
 
 setup:
 	$(PYTHON) $(S)/00_setup/01_make_participants_tsv.py
@@ -66,6 +67,14 @@ confirmatory: hypotheses
 	$(PYTHON) $(S)/40_confirmatory/45_sensitivity_meditation.py
 	$(PYTHON) $(S)/40_confirmatory/46_sensitivity_influential.py
 	$(PROV) confirmatory
+
+# Values the manuscript reports outside the hypothesis tests: Table 1, power,
+# exclusions along the FD threshold path (read by manuscript/make_numbers.py).
+reporting:
+	$(PYTHON) $(S)/60_reporting/60_sample_characteristics.py
+	$(PYTHON) $(S)/60_reporting/61_power.py
+	$(PYTHON) $(S)/60_reporting/62_motion_rule_path.py
+	$(PROV) reporting
 
 robustness:
 	$(PYTHON) $(S)/20_fc/20_parcel_timeseries.py --n-parcels 400

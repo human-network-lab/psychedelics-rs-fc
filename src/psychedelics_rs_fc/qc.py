@@ -7,6 +7,8 @@ import pandas as pd
 import pingouin as pg
 from scipy import stats
 
+from psychedelics_rs_fc.confounds import build_spike_regressors, flagged_fraction
+
 
 def mean_framewise_displacement(framewise_displacement: pd.Series) -> float:
     """Mean FD across the run, ignoring the undefined first-volume NaN."""
@@ -233,3 +235,36 @@ def motion_match_groups(
         iteration += 1
 
     return remaining, pd.DataFrame(log_rows)
+
+
+def motion_rule_exclusions(
+    framewise_displacement: dict[str, pd.Series],
+    fd_threshold: float,
+    max_fraction: float = 0.30,
+) -> list[str]:
+    """Participants the flagged-volume rule excludes at one FD threshold (§4.1).
+
+    Volumes are flagged as in scripts/10_preprocessing/11_scrub_and_bandpass.py
+    (FD above the threshold and the following volume), and a participant is
+    excluded when more than ``max_fraction`` of their volumes are flagged.
+
+    Parameters
+    ----------
+    framewise_displacement : dict of str to pd.Series
+        FD per volume (fMRIPrep confounds) for each participant.
+    fd_threshold : float
+        FD threshold in mm.
+    max_fraction : float, optional
+        Largest admissible fraction of flagged volumes (default 0.30).
+
+    Returns
+    -------
+    list of str
+        Excluded participants, sorted.
+    """
+    return sorted(
+        sub
+        for sub, fd in framewise_displacement.items()
+        if flagged_fraction(build_spike_regressors(fd, fd_threshold), len(fd))
+        > max_fraction
+    )
