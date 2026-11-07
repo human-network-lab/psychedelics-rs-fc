@@ -81,12 +81,13 @@ wholebrain:
 	$(PYTHON) $(S)/40_confirmatory/44_h3_wholebrain.py
 	$(PROV) wholebrain
 
+# E3-E4 read the E5 values (analysis-plan inputs, decision 016), so 54 runs first.
 exploratory:
 	$(PYTHON) $(S)/50_exploratory/50_e1_graph_theory.py
 	$(PYTHON) $(S)/50_exploratory/51_e2_dmn_participation.py
+	$(PYTHON) $(S)/50_exploratory/54_e5_transmodal_unimodal.py
 	$(PYTHON) $(S)/50_exploratory/52_e3_bb_users.py
 	$(PYTHON) $(S)/50_exploratory/53_e4_bb_full.py
-	$(PYTHON) $(S)/50_exploratory/54_e5_transmodal_unimodal.py
 	$(PYTHON) $(S)/50_exploratory/55_e6_thalamic_nuclei.py
 	$(PROV) exploratory
 
