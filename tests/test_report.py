@@ -94,13 +94,9 @@ def test_plot_h3_figure_returns_figure():
         {"cohens_d": 0.5, "ancova_p_fdr": [0.04, 0.5, 0.5, 0.04, 0.04]},
         index=report.H3_SEEDS,
     )
-    effects = pd.DataFrame(
-        rng.normal(size=(5, 7)),
-        index=report.H3_SEEDS,
-        columns=list(report.H3_TARGET_LABELS),
-    )
-    effects.loc["amygdala", "amygdala"] = np.nan
-    assert isinstance(report.plot_h3_figure(values, stats, effects), Figure)
+    surface, coronal = np.ones((60, 90, 4)), np.ones((70, 60, 4))
+    brains = {seed: [surface, surface, coronal] for seed in report.H3_SEEDS}
+    assert isinstance(report.plot_h3_figure(values, stats, brains), Figure)
 
 
 def test_significance_stars():
