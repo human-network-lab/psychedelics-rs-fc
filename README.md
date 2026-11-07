@@ -82,6 +82,14 @@ and `make`. Where each item of the article comes from:
 
 The same values are in `reports/tables/` as TSV files (notebooks 01–11).
 
+## Checking a copy of the data
+
+`docs/input_manifest.tsv` lists every input file of the reported results
+(fMRIPrep outputs, behavioural table, participant sheet, E6 atlases) with its
+size and SHA-256 checksum, relative to the folders set in
+`config/config.yaml`. With the data in place, `make check-inputs` confirms
+that a copy is identical to the one behind the article.
+
 ## Atlases
 
 The Schaefer (2018) and Harvard–Oxford atlases and the Power (2011)
