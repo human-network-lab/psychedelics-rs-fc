@@ -11,7 +11,9 @@ analizy)") or blank, which this filter drops naturally.
 
 from __future__ import annotations
 
+import numpy as np
 import pandas as pd
+from scipy import stats
 
 GROUP_MAP = {"Users": "users", "Non-users": "nonusers"}
 SEX_MAP = {"Male": "M", "Female": "F"}
@@ -121,3 +123,79 @@ def build_analysis_cohort(
             f"no mean FD for: {missing_fd} (run scripts/30_qc/30_motion_summary.py first)"
         )
     return cohort.sort_values("sub").reset_index(drop=True)
+
+
+# Table 1 rows: (column, summary, test). Summaries: "count" (n per group), "f_m"
+# (women / men), "mean_sd", "median_iqr". Tests: "welch" (Welch's t-test), "chi2"
+# (chi-square on the sex counts), "mwu" (Mann-Whitney U) or None. Psychedelic
+# use is 0 for non-users by design and PIQ was given to users only, so they
+# have no test.
+SAMPLE_ROWS = [
+    ("n", "count", None),
+    ("age", "mean_sd", "welch"),
+    ("sex", "f_m", "chi2"),
+    ("mean_fd", "mean_sd", "welch"),
+    ("n_flagged", "mean_sd", "welch"),
+    ("flagged_pct", "mean_sd", "welch"),
+    ("lifetime_psychedelics", "median_iqr", None),
+    ("lastyear_psychedelics", "median_iqr", None),
+    ("meditation_hours", "median_iqr", "mwu"),
+    ("piq_amp", "mean_sd", None),
+    ("piq_gap", "mean_sd", None),
+    ("pers_pos", "median_iqr", "mwu"),
+    ("pers_neg", "median_iqr", "mwu"),
+]
+
+
+def sample_characteristics(data: pd.DataFrame) -> pd.DataFrame:
+    """Sample characteristics by group (Table 1), unrounded.
+
+    Parameters
+    ----------
+    data : pd.DataFrame
+        One row per participant of the analysis cohort: ``group`` and the
+        columns named in ``SAMPLE_ROWS`` (``sex`` as F/M, ``flagged_pct`` in
+        percent).
+
+    Returns
+    -------
+    pd.DataFrame
+        One row per entry of ``SAMPLE_ROWS``: ``variable``, ``summary``,
+        ``users_a``, ``users_b``, ``nonusers_a``, ``nonusers_b``, ``p`` and
+        ``test``. ``_a``/``_b`` are mean and SD, median and interquartile
+        range, women and men, or n and nothing; NaN where a group has no
+        values or a row has no test.
+    """
+    groups = {g: data[data["group"] == g] for g in ("users", "nonusers")}
+    rows = []
+    for column, summary, test in SAMPLE_ROWS:
+        row = {"variable": column, "summary": summary}
+        values = {}
+        for g, part in groups.items():
+            if summary == "count":
+                a, b = len(part), np.nan
+            elif summary == "f_m":
+                a, b = (part["sex"] == "F").sum(), (part["sex"] == "M").sum()
+            else:
+                x = part[column].dropna()
+                values[g] = x
+                if x.empty:
+                    a = b = np.nan
+                elif summary == "mean_sd":
+                    a, b = x.mean(), x.std(ddof=1)
+                else:
+                    q1, q3 = x.quantile([0.25, 0.75])
+                    a, b = x.median(), q3 - q1
+            row[f"{g}_a"], row[f"{g}_b"] = a, b
+        if test == "welch":
+            p = stats.ttest_ind(
+                values["users"], values["nonusers"], equal_var=False
+            ).pvalue
+        elif test == "mwu":
+            p = stats.mannwhitneyu(values["users"], values["nonusers"]).pvalue
+        elif test == "chi2":
+            p = stats.chi2_contingency(pd.crosstab(data["group"], data["sex"])).pvalue
+        else:
+            p = np.nan
+        rows.append({**row, "p": float(p), "test": test or ""})
+    return pd.DataFrame(rows)

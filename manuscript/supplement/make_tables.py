@@ -1,6 +1,9 @@
-"""Write the SI table bodies (supplement/tables/*.tex) from the analysis outputs.
+"""Write the table bodies (supplement/tables/*.tex, tables/*.tex) from the analysis outputs.
 
-Usage: python supplement/make_tables.py ../psychedelics-rs-fc  (`make si-tables`)
+Usage: python supplement/make_tables.py ..  (`make si-tables`)
+
+The SI tables go to supplement/tables/, Tables 1 and 2 of the main text to
+tables/.
 
 Reads only files under the analysis repository's outputs*/ and config/ folders,
 so every number in the SI tables comes from there. Standard library only.
@@ -12,6 +15,7 @@ from pathlib import Path
 from statistics import mean, stdev, variance
 
 OUT_DIR = Path(__file__).parent / "tables"
+MAIN_DIR = Path(__file__).parents[1] / "tables"
 
 # FD threshold -> outputs folder of the analysis repository (decision 011)
 MOTION_PATH = [("0.5", "outputs_n67"), ("0.3", "outputs"), ("0.2", "outputs_fd02")]
@@ -144,9 +148,10 @@ def pooled_d(users: list[float], nonusers: list[float]) -> float:
     return (mean(users) - mean(nonusers)) / pooled**0.5
 
 
-def h3targets_table(analysis: Path) -> str:
+def h3_target_d(analysis: Path) -> dict[str, dict[str, float | None]]:
+    """Unadjusted Cohen's d per seed and target (None: the seed's own region)."""
     cohort = primary_cohort(analysis)
-    lines = []
+    effects = {}
     for seed in H3_SEEDS:
         z = {t: {"users": [], "nonusers": []} for t in H3_TARGETS}
         for sub, group in cohort.items():
@@ -154,10 +159,14 @@ def h3targets_table(analysis: Path) -> str:
             for r in read_tsv(analysis / "outputs" / "seed_fc" / name):
                 if r["target_set"] == "harvardoxford-exclusive" and r["target"] in z:
                     z[r["target"]][group].append(float(r["z"]))
-        cells = [
-            num(pooled_d(v["users"], v["nonusers"])) if v["users"] else "--"
-            for v in z.values()
-        ]
+        effects[seed] = {t: pooled_d(v["users"], v["nonusers"]) if v["users"] else None for t, v in z.items()}
+    return effects
+
+
+def h3targets_table(analysis: Path) -> str:
+    lines = []
+    for seed, effects in h3_target_d(analysis).items():
+        cells = [num(d) if d is not None else "--" for d in effects.values()]
         lines.append(" & ".join([seed, *cells]) + r" \\")
     return "\n".join(lines) + "\n\\bottomrule\n"
 
@@ -303,14 +312,15 @@ def studentised_residuals(y: list[float], x: list[list[float]]) -> list[float]:
     return [resid[i] / (s2 * (1 - hat[i])) ** 0.5 for i in range(n)]
 
 
-def influential_table(analysis: Path) -> str:
+def influential_rows(analysis: Path) -> list[tuple[str, float, str, int]]:
+    """Per confirmatory test: label, largest |residual| (signed), its participant, n flagged."""
     people = {r["sub"]: r for r in read_tsv(analysis / "config" / "participants.tsv")}
     motion = {r["sub"]: r for r in read_tsv(analysis / "outputs" / "qc" / "motion_summary.tsv") if r["excluded"] == "False"}
     infl = {}
     for key in INFLUENTIAL_VALUES:
         for r in read_tsv(analysis / CONF / "sensitivity_influential" / f"group_desc-{key}influential_stats.tsv"):
             infl[r["outcome"]] = r
-    lines, previous = [], None
+    rows = []
     for label, path, outcome in CONFIRMATORY:
         key = path.split("_")[0]
         values = [r for r in read_tsv(analysis / CONF / INFLUENTIAL_VALUES[key]) if r["sub"] in motion]
@@ -327,10 +337,16 @@ def influential_table(analysis: Path) -> str:
         ]
         z = studentised_residuals(y, x)
         i = max(range(len(z)), key=lambda j: abs(z[j]))
+        rows.append((label, z[i], values[i]["sub"], int(float(infl[outcome]["n_influential"]))))
+    return rows
+
+
+def influential_table(analysis: Path) -> str:
+    lines, previous = [], None
+    for label, z, sub, n_flag in influential_rows(analysis):
         if family_gap(label, previous):
             lines.append("\\addlinespace")
-        n_flag = int(float(infl[outcome]["n_influential"]))
-        lines.append(" & ".join([label, num(z[i]), values[i]["sub"].replace("-", "-"), str(n_flag)]) + r" \\")
+        lines.append(" & ".join([label, num(z), sub, str(n_flag)]) + r" \\")
         previous = label
     return "\n".join(lines) + "\n\\bottomrule\n"
 
@@ -460,6 +476,87 @@ def motion_table(analysis: Path) -> str:
     return "\n".join(rows) + "\n\\bottomrule\n"  # inside the file: \input cannot precede a rule
 
 
+# Main text, Table 1: (label, variable of outputs/reporting/sample_characteristics.tsv,
+# decimals); None as variable is a heading row.
+SAMPLE_TABLE = [
+    ("$N$", "n", 0),
+    ("Age, years", "age", 1),
+    ("Sex, F / M", "sex", 0),
+    ("Mean FD, mm", "mean_fd", 3),
+    ("Flagged volumes, $n$", "n_flagged", 1),
+    ("Flagged volumes, \\%", "flagged_pct", 1),
+    ("Psychedelic experiences", None, 0),
+    ("\\quad lifetime", "lifetime_psychedelics", 1),
+    ("\\quad past year", "lastyear_psychedelics", 1),
+    ("Meditation, lifetime hours", "meditation_hours", 1),
+    ("PIQ AMP", "piq_amp", 2),
+    ("PIQ GAP", "piq_gap", 2),
+    ("PERS-S positive", "pers_pos", 1),
+    ("PERS-S negative", "pers_neg", 1),
+]
+
+
+def sample_cell(r: dict, group: str, digits: int) -> str:
+    a, b = r[f"{group}_a"], r[f"{group}_b"]
+    if r["summary"] == "count":
+        return str(int(float(a)))
+    if r["summary"] == "f_m":
+        return f"{int(float(a))} / {int(float(b))}"
+    if a == "":
+        return "---"
+    if float(a) == 0 and float(b) == 0:
+        return "0"  # psychedelic use of non-users, zero by design
+    return f"{num(float(a), digits)} ({num(float(b), digits)})"
+
+
+def sample_table(analysis: Path) -> str:
+    rows = {r["variable"]: r for r in read_tsv(analysis / "outputs" / "reporting" / "sample_characteristics.tsv")}
+    lines = []
+    for label, variable, digits in SAMPLE_TABLE:
+        if variable is None:
+            lines.append(f"{label} & & & \\\\")
+            continue
+        r = rows[variable]
+        p = fmt_p(float(r["p"])) if r["p"] else ""
+        lines.append(" & ".join([label, sample_cell(r, "users", digits), sample_cell(r, "nonusers", digits), p]) + r" \\")
+    return "\n".join(lines) + "\n\\bottomrule\n"
+
+
+CONFIRMATORY_HEADINGS = {
+    "H1": "H1: within-DMN connectivity",
+    "H2": "H2: DMN between-network connectivity",
+    "H3": "H3: seed-based connectivity of emotional-processing regions",
+    "H4": "H4: subcortical--sensorimotor connectivity",
+}
+
+
+def confirmatory_main_table(analysis: Path) -> str:
+    """Main text, Table 2: one row per confirmatory test with its tail."""
+    lines, previous = [], None
+    for label, path, outcome in CONFIRMATORY:
+        family = label[:2]
+        if family != previous:
+            if lines:
+                lines.append("\\addlinespace")
+            lines.append(f"\\multicolumn{{10}}{{@{{}}l}}{{\\textit{{{CONFIRMATORY_HEADINGS[family]}}}}} \\\\")
+        r = stats_row(analysis, path, outcome)
+        p_fdr = fmt_p(r["ancova_p_fdr"])
+        lines.append(" & ".join([
+            label.replace("$^\\dagger$", ""),
+            "one" if r["alternative"] == "greater" else "two",
+            num(r["mean_users"], 3),
+            num(r["mean_nonusers"], 3),
+            f"{num(r['cohens_d'])} [{num(r['d_ci_low'])}, {num(r['d_ci_high'])}]",
+            fmt_p(r["ancova_p"]),
+            f"\\textbf{{{p_fdr}}}" if r["ancova_p_fdr"] < 0.05 else p_fdr,
+            fmt_p(r["perm_p"]),
+            num(1 / r["bf10_r0.7071"]),
+            fmt_p(r["tost_p"]),
+        ]) + r" \\")
+        previous = family
+    return "\n".join(lines) + "\n\\bottomrule\n"
+
+
 def main() -> None:
     analysis = Path(sys.argv[1] if len(sys.argv) > 1 else "..").resolve()
     OUT_DIR.mkdir(exist_ok=True)
@@ -480,12 +577,15 @@ def main() -> None:
         "e5": e5_table,
         "e6": e6_table,
     }
-    for name, build in tables.items():
-        (OUT_DIR / f"{name}.tex").write_text(
-            f"% Generated by supplement/make_tables.py from {analysis.name}/outputs*; do not edit.\n"
-            + build(analysis)
-        )
-        print(f"supplement/tables/{name}.tex")
+    main_tables = {"sample": sample_table, "confirmatory": confirmatory_main_table}
+    MAIN_DIR.mkdir(exist_ok=True)
+    for folder, group in ((OUT_DIR, tables), (MAIN_DIR, main_tables)):
+        for name, build in group.items():
+            (folder / f"{name}.tex").write_text(
+                f"% Generated by supplement/make_tables.py from {analysis.name}/outputs*; do not edit.\n"
+                + build(analysis)
+            )
+            print(f"{folder.relative_to(Path(__file__).parents[1])}/{name}.tex")
 
 
 if __name__ == "__main__":

@@ -24,3 +24,5 @@ jobs:
           ruff format --check src/ scripts/ tests/
       - name: Test
         run: pytest tests/
+      - name: No hand-typed result in the manuscript
+        run: python manuscript/check_numbers.py
