@@ -13,8 +13,11 @@ jobs:
         with:
           python-version: "3.11"
           cache: pip
-      - name: Install
-        run: pip install -e ".[dev]"
+          cache-dependency-path: |
+            pyproject.toml
+            constraints.txt
+      - name: Install (versions of the reported results)
+        run: pip install -c constraints.txt -e ".[dev]"
       - name: Lint
         run: |
           ruff check src/ scripts/ tests/
