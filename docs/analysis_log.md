@@ -48,7 +48,13 @@ one file without a counterpart, `qc/effective_dof.tsv`, comes from the
 unmerged branch `feat/effective-dof` (PR #15). The variants that reuse the
 primary denoising (fd03, nosdc; n67 on `outputs_fd05/`) were rerun through
 `qc hypotheses` into new folders: 24 files each, all identical. fd05 and fd02
-(own denoising) were not rerun.
+(own denoising) were rerun the same afternoon from `9e1dbd2`, with the steps of
+`make sensitivity-fd05` and `sensitivity-fd02`, into new folders (about 1.5 h):
+fd05 829 files and fd02 119 files, all identical (largest difference 0.0).
+`outputs_fd05/` also holds files from when it was the primary analysis
+(before 2026-10-30): Schaefer 400 and Power 264 robustness, whole-brain maps
+and `_previous/`; the variant target does not write them and the manuscript
+does not read them.
 
 The `exploratory` target ran E5 (script 54) after E3 and E4 (52, 53), which
 read the E5 values since decision 016; this worked only while an earlier E5
