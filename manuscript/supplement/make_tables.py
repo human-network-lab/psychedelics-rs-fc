@@ -460,7 +460,7 @@ def motion_table(analysis: Path) -> str:
 
 
 def main() -> None:
-    analysis = Path(sys.argv[1] if len(sys.argv) > 1 else "../psychedelics-rs-fc")
+    analysis = Path(sys.argv[1] if len(sys.argv) > 1 else "..").resolve()
     OUT_DIR.mkdir(exist_ok=True)
     tables = {
         "motion": motion_table,

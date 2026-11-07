@@ -1,4 +1,4 @@
-ANALYSIS ?= ../psychedelics-rs-fc
+ANALYSIS ?= ..
 LATEXMK = latexmk -pdf -interaction=nonstopmode -halt-on-error
 
 all: main.pdf supplement.pdf
