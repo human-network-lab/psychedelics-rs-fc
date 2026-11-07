@@ -10,7 +10,8 @@ SMN_B parcels, as for H4c but with nucleus groups instead of the whole thalamus
                  used; vTHA = THA-V* parcels, dTHA = THA-D* parcels
 Each group's mean signal is correlated with every SMN_B parcel (Schaefer 200,
 17 networks) and the Fisher-z values are averaged, as in H4. Nucleus masks are
-resampled to the BOLD grid by coverage (>= 50 %; seeds.masks_on_grid).
+resampled to the BOLD grid by trilinear interpolation, threshold 0.5
+(seeds.masks_on_grid; close to nearest-neighbour sampling, decision 014).
 
 Statistics as for the confirmatory tests (ANCOVA with age, sex, mean FD;
 permutation; Cohen's d; JZS BF; TOST); two-tailed; FDR over {vTHA, dTHA}
