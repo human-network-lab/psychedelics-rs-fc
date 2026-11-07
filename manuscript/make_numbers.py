@@ -84,6 +84,10 @@ TEST_STEM = {
     "h4a": "HfourA", "h4b": "HfourB", "h4c": "HfourC",
 }
 H3_SIGNIFICANT = ("amygdala", "mPFC", "PCC")
+QUOTED = {
+    "h1a": ("D",), "h1b": ("D",), "h2a": ("D",), "h2b": ("D", "BF"), "DLPFC": ("D", "BF"),
+    "h4a": ("D", "BF"), "h4b": ("D", "BF"), "h4c": ("D",),
+}
 
 
 def bf01(r: dict, scale: str = "0.7071") -> float:
@@ -156,54 +160,47 @@ def motion(analysis: Path) -> None:
 def confirmatory(analysis: Path) -> None:
     """Results, confirmatory tests and H3; Discussion repeats several."""
     stats = {outcome: stats_row(analysis, path, outcome) for _, path, outcome in CONFIRMATORY}
-    for outcome, r in stats.items():
-        stem = TEST_STEM[outcome]
-        define(f"{stem}D", fmt(r["cohens_d"]))
-        define(f"{stem}Dlo", fmt(r["d_ci_low"]))
-        define(f"{stem}Dhi", fmt(r["d_ci_high"]))
-        if outcome not in ("dACC", "h4a", "h4b"):  # dACC's is not quoted; H4a and H4b share one
-            define(f"{stem}Pfdr", fmt(r["ancova_p_fdr"], 3))
-        if outcome not in ("amygdala", "PCC"):  # one value quoted for both
+    # Per-test values the text quotes (the rest are in Table II): D, Cohen's d; BF, BF01
+    for outcome, fields in QUOTED.items():
+        r, stem = stats[outcome], TEST_STEM[outcome]
+        if "D" in fields:
+            define(f"{stem}D", fmt(r["cohens_d"]))
+        if "BF" in fields:
             define(f"{stem}BF", fmt(bf01(r)))
     claim(len(stats) == 12, "all twelve tests")
     passed = [o for o, r in stats.items() if r["ancova_p_fdr"] < SIG]
-    claim(passed == list(H3_SIGNIFICANT), "Three passed FDR correction, all in H3")
-    claim(all(stats[o]["cohens_d"] > 0 for o in passed), "all with higher connectivity in users")
-    moderate = [o for o, r in stats.items() if bf01(r) > 3]
-    claim(len(moderate) == 5, "five gave moderate evidence against the tested effect")
-    claim(sum(stats[o]["tost_p"] < SIG for o in moderate) == 3, "three of them also equivalent to zero")
-    define("ConfirmatoryMaxD", fmt(max(abs(r["cohens_d"]) for r in stats.values())))
+    claim(passed == list(H3_SIGNIFICANT), "Three of the five seeds, the amygdala, mPFC and PCC ... passed correction")
+    claim(all(stats[o]["cohens_d"] > 0 for o in passed), "were more strongly coupled with their targets in users")
 
-    # H1
-    for o in ("h1a", "h1b"):
-        claim(1 / 3 < bf01(stats[o]) < 3 and stats[o]["tost_p"] >= SIG and stats[o]["cohens_d"] > 0,
-              "The within-DMN results (H1) were inconclusive ... higher in users ... neither equivalent")
-    define("HoneATost", fmt(stats["h1a"]["tost_p"], 2))
-    define("HoneBTost", fmt(stats["h1b"]["tost_p"], 2))
-    # H2
-    claim(1 / 3 < bf01(stats["h2a"]) < 3 and stats["h2a"]["cohens_d"] > 0, "DMN--CON higher in users, inconclusive")
-    claim(bf01(stats["h2b"]) > 3 and stats["h2b"]["tost_p"] >= SIG, "DMN--SN moderate evidence for no difference but no equivalence")
-    define("HtwoBTost", fmt(stats["h2b"]["tost_p"], 3))
+    # DMN (H1, H2)
+    dmn = [stats[o] for o in ("h1a", "h1b", "h2a")]
+    claim(all(r["cohens_d"] > 0 and 1 / 3 < bf01(r) < 3 and r["tost_p"] >= SIG for r in dmn),
+          "higher in users ... the Bayes factors favoured neither a difference nor its absence, and no effect was small enough to count as equivalent to zero")
+    define("DmnBFmin", fmt(min(bf01(r) for r in dmn)))
+    define("DmnBFmax", fmt(max(bf01(r) for r in dmn)))
+    claim(bf01(stats["h2b"]) > 3 and stats["h2b"]["tost_p"] >= SIG,
+          "DMN--SN: moderate evidence for no difference, but not precise enough to show equivalence")
     collapse = CONF / "h2_dmn_between" / "group_desc-h2collapse_stats.tsv"
-    define("HtwoACollapsePfdr", fmt(stats_file_row(analysis / collapse, "h2acollapse")["ancova_p_fdr"], 3))
-    define("HtwoBCollapsePfdr", fmt(stats_file_row(analysis / collapse, "h2bcollapse")["ancova_p_fdr"], 3))
+    claim(all(stats_file_row(analysis / collapse, o)["ancova_p_fdr"] >= SIG for o in ("h2acollapse", "h2bcollapse")),
+          "The same held when parcels were assigned to the networks through their 17-network labels")
     # H4
-    claim(stats["h4a"]["cohens_d"] < 0 and stats["h4b"]["cohens_d"] < 0, "The one-tailed tests for the caudate and putamen went the other way")
-    claim(fmt(stats["h4a"]["ancova_p_fdr"], 3) == fmt(stats["h4b"]["ancova_p_fdr"], 3), "both p_FDR = 0.977")
-    define("HfourABPfdr", fmt(stats["h4a"]["ancova_p_fdr"], 3))
+    claim(stats["h4a"]["cohens_d"] < 0 and stats["h4b"]["cohens_d"] < 0,
+          "Users showed no such increase. Caudate--SMN_B connectivity was lower in users")
+    claim(all(bf01(stats[o]) > 3 for o in ("h4a", "h4b")),
+          "For both, the Bayes factor of the one-tailed test gave moderate evidence against the predicted increase")
     two = CONF / "h4_subcortical" / "group_desc-h4twotailed_stats.tsv"
-    define("HfourATwoTailedPfdr", fmt(stats_file_row(analysis / two, "h4a")["ancova_p_fdr"], 3))
-    define("HfourBTwoTailedPfdr", fmt(stats_file_row(analysis / two, "h4b")["ancova_p_fdr"], 3))
+    claim(all(stats_file_row(analysis / two, o)["ancova_p_fdr"] >= SIG for o in ("h4a", "h4b")),
+          "two-tailed tests of the caudate and putamen did not pass correction either")
     claim(stats["h4b"]["tost_p"] < SIG and stats["h4a"]["tost_p"] >= SIG, "putamen--SMN_B connectivity was equivalent")
     define("HfourBTost", fmt(stats["h4b"]["tost_p"], 3))
     claim(bf01(stats["h4c"]) > 3 and stats["h4c"]["tost_p"] < SIG, "Thalamus--SMN_B: moderate evidence for the null and equivalence")
     define("HfourCTost", fmt(stats["h4c"]["tost_p"], 3))
     claim(not any(stats[o]["ancova_p_fdr"] < SIG for o in ("h1a", "h1b", "h2a", "h2b", "h4a", "h4b", "h4c")),
-          "none of the tests of within-DMN, DMN between-network or subcortical--sensorimotor connectivity separated the groups")
+          "No DMN test passed correction ... none of the network hypotheses separated the groups")
 
     # H3
-    for o in H3_SIGNIFICANT:
-        define(f"{TEST_STEM[o]}Perm", fmt(stats[o]["perm_p"], 3))
+    claim(all(stats[o]["perm_p"] < SIG for o in H3_SIGNIFICANT), "Permutation tests gave the same result")
+    define("HthreePfdrMax", fmt(max(stats[o]["ancova_p_fdr"] for o in H3_SIGNIFICANT), 3))
     mpfc = stats["mPFC"]
     claim(3 < 1 / bf01(mpfc) < 10, "The evidence was moderate for the mPFC")
     define("HthreeMpfcBFten", fmt(1 / bf01(mpfc), 1))
@@ -211,12 +208,11 @@ def confirmatory(analysis: Path) -> None:
     define("HthreeMpfcBFtenMin", fmt(min(bf10s), 1))
     define("HthreeMpfcBFtenMax", fmt(max(bf10s), 1))
     claim(fmt(bf01(stats["amygdala"])) == fmt(bf01(stats["PCC"])) and 1 / 3 < bf01(stats["amygdala"]) < 3,
-          "inconclusive for the amygdala and the PCC (BF01 = 0.42, BF10 = 2.4)")
-    define("HthreeAmyPccBF", fmt(bf01(stats["amygdala"])))
+          "For the amygdala and the PCC, it was inconclusive despite the significant tests (BF10 = 2.4 in both cases)")
     define("HthreeAmyPccBFten", fmt(1 / bf01(stats["amygdala"]), 1))
     claim(bf01(stats["dACC"]) > 3 and stats["dACC"]["tost_p"] < SIG, "The dACC seed showed no difference and was equivalent")
     define("HthreeDaccTost", fmt(stats["dACC"]["tost_p"], 3))
-    claim(1 / 3 < bf01(stats["DLPFC"]) < 3, "the DLPFC seed gave an inconclusive result")
+    claim(1 / 3 < bf01(stats["DLPFC"]) < 3, "The DLPFC seed did not pass correction, and its Bayes factor favoured neither hypothesis")
     ds = [stats[o]["cohens_d"] for o in H3_SIGNIFICANT]
     define("HthreeDmin", fmt(min(ds)))
     define("HthreeDmax", fmt(max(ds)))
@@ -229,15 +225,12 @@ def confirmatory(analysis: Path) -> None:
     top = sorted(pairs, key=pairs.get, reverse=True)[:3]
     claim(top == [("mPFC", "fusiform"), ("PCC", "parahippocampal"), ("amygdala", "frontalpole")],
           "largest for mPFC--fusiform gyrus, PCC--parahippocampal gyrus and amygdala--frontal pole")
-    every = {(s, t): d for s, row in targets.items() for t, d in row.items() if d is not None}
-    claim(max(every, key=every.get) == ("DLPFC", "amygdala"), "the largest single pair, DLPFC--amygdala")
-    dacc = [d for d in targets["dACC"].values() if d is not None]
-    claim(min(dacc) < 0 < max(dacc), "the dACC seed had differences of both signs")
+    define("HthreeTargetPairs", str(len(pairs)))
+    define("HthreeTargetPositive", str(sum(d > 0 for d in pairs.values())))
     define("HthreeTargetAmyPhg", fmt(pairs[("amygdala", "parahippocampal")]))
     define("HthreeTargetMpfcFus", fmt(pairs[("mPFC", "fusiform")]))
     define("HthreeTargetPccPhg", fmt(pairs[("PCC", "parahippocampal")]))
     define("HthreeTargetAmyFp", fmt(pairs[("amygdala", "frontalpole")]))
-    define("HthreeTargetDlpfcAmy", fmt(every[("DLPFC", "amygdala")]))
 
     cohort = primary_cohort(analysis)
     values = [r for r in read_tsv(analysis / CONF / "h3_seed_emotional" / "group_desc-h3_values.tsv") if r["sub"] in cohort]
@@ -245,16 +238,11 @@ def confirmatory(analysis: Path) -> None:
 
     overlap = CONF / "h3_seed_emotional" / "group_desc-h3overlap_stats.tsv"
     p_overlap = {s: stats_file_row(analysis / overlap, f"{s}overlap")["ancova_p_fdr"] for s in H3_SEEDS}
-    claim([s for s, p in p_overlap.items() if p < SIG] == list(H3_SIGNIFICANT)
-          and len({fmt(p_overlap[s], 3) for s in H3_SIGNIFICANT}) == 1,
-          "the same three seeds passed FDR correction (p_FDR = 0.045 each)")
-    define("HthreeOverlapPfdr", fmt(p_overlap["mPFC"], 3))
+    claim([s for s, p in p_overlap.items() if p < SIG] == list(H3_SIGNIFICANT),
+          "so did the registered variant in which voxels shared by a seed and a target count for both")
 
     whole = {r["seed"]: r for r in read_tsv(analysis / CONF / "h3_seed_emotional" / "wholebrain" / "group_desc-wholebrain_summary.tsv")}
     claim(all(int(r["n_voxels_p_fwe_below_05"]) == 0 for r in whole.values()), "no voxel surviving family-wise error correction for any seed")
-    best = min(whole, key=lambda s: float(whole[s]["min_p_fwe_tfce"]))
-    claim(best == "mPFC", "smallest corrected p, for the mPFC seed")
-    define("WholebrainMinP", f"{float(whole[best]['min_p_fwe_tfce']):.2f}")
 
 
 def sensitivity(analysis: Path) -> None:

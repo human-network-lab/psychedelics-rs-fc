@@ -54,30 +54,24 @@ a covariate in every model below.
 
 \subsection{Confirmatory tests}
 
-With the groups and motion characterised, we next tested the four
-confirmatory hypotheses, which ask whether users differ from non-users in
-connectivity within and between large-scale networks, in emotional-processing
-regions and in subcortical--sensorimotor coupling. Only the
-emotional-processing regions differed after correction; for the other
-hypotheses, the evidence ranged from inconclusive to moderate support for
-no difference. The hypotheses were tested on the regions and networks in
-\cref{fig:design}: connectivity within the default-mode subnetwork A (DN\_A)
-and between its medial prefrontal (mPFC) and posterior cingulate (PCC)
-parcels (H1), connectivity of the default mode network (DMN) with the control
-(CON) and salience/ventral attention (SN) networks (H2), seed-based
-connectivity of five emotional-processing regions (H3), and connectivity of
-the caudate, putamen and thalamus with somatomotor network B (SMN\_B; H4).
-Each outcome entered an ANCOVA with group, age, sex and mean FD, and $p$
-values were FDR-corrected within each hypothesis family. Every test is
-reported with Cohen's $d$ (users minus non-users) and its 95\% confidence
-interval (CI), a permutation $p$, a Bayes factor for the null
-($\mathrm{BF}_{01}$) and an equivalence test (TOST) against a smallest
-effect of interest of $d = 0.5$. \Cref{fig:overview} and
-\cref{tab:confirmatory} show all twelve tests. Three passed FDR correction,
-all in H3 and all with higher connectivity in users; five gave moderate
-evidence against the tested effect ($\mathrm{BF}_{01} > 3$; for the two
-one-tailed tests, against increased coupling in users), three of them also
-equivalent to zero within $d = \pm 0.5$; no effect exceeded $d = \ConfirmatoryMaxD$.
+We first asked whether users differ from non-users at rest, outside the
+acute state, in four sets of connections that change during drug action
+(Introduction). For the default mode network (DMN), we compared
+connectivity within its subnetwork A (DN\_A) and between its medial
+prefrontal (mPFC) and posterior cingulate (PCC) parcels (H1). We also
+compared the connectivity of the DMN with the control (CON) and
+salience/ventral attention (SN) networks (H2). H3 concerned five regions involved in
+emotional processing, and H4 the connectivity of the caudate, putamen and
+thalamus with somatomotor network B (SMN\_B; \cref{fig:design}). Each
+outcome entered an ANCOVA with group, age, sex and mean FD, with FDR
+correction within each hypothesis. Because a non-significant test cannot
+show that groups are alike, every test was also read with a Bayes factor
+and an equivalence test (Methods). A Bayes factor for the null
+($\mathrm{BF}_{01}$) above 3 means that the data are at least three times
+more likely under no difference than under a difference. The equivalence
+test (TOST) asks whether an effect is smaller than $d = 0.5$, the smallest
+effect of interest. \Cref{fig:overview} and
+\cref{tab:confirmatory} show all twelve tests.
 
 \begin{figure*}
 \includegraphics[width=\textwidth]{fig-00a_study-design}
@@ -135,74 +129,70 @@ Test & Tail & Users & Non-users & $d$ [95\% CI] & ANCOVA $p$ & $p_\mathrm{FDR}$ 
 \end{tabular}
 \end{table*}
 
-We began with the DMN and asked whether its coupling differs in users, over
-the whole of DN\_A and, separately, between the two parcels of its midline
-core (H1); the registration made no directional prediction.
-The within-DMN results (H1) were inconclusive. Mean
-connectivity within DN\_A was higher in users by $d = \HoneAD$ (95\% CI $\HoneADlo$
-to $\HoneADhi$; $p_\mathrm{FDR} = \HoneAPfdr$), and mPFC--PCC connectivity by
-$d = \HoneBD$ ($\HoneBDlo$ to $\HoneBDhi$; $p_\mathrm{FDR} = \HoneBPfdr$). The Bayes factors
-($\mathrm{BF}_{01} = \HoneABF$ and $\HoneBBF$)
-favoured neither hypothesis, and neither effect was equivalent to zero
-within $d = \pm 0.5$ (TOST $p = \HoneATost$ and $\HoneBTost$).
+Acute psychedelics weaken connectivity within networks \citep{girn2026} and
+change the connectivity of the DMN with other networks
+\citep{roseman2014,tagliazucchi2016}. For users tested at rest, the
+registration made no directional prediction for these DMN measures. No DMN
+test passed correction. Connectivity within DN\_A and between the mPFC and
+PCC was higher in users ($d = \HoneAD$ and $\HoneBD$), as was DMN--CON
+connectivity ($d = \HtwoAD$). For these three outcomes, the Bayes factors
+favoured neither a difference nor its absence ($\mathrm{BF}_{01} =
+\DmnBFmin$--$\DmnBFmax$), and no effect was small enough to count as
+equivalent to zero. DMN--SN connectivity differed little ($d = \HtwoBD$). Its Bayes factor gave
+moderate evidence for no difference ($\mathrm{BF}_{01} = \HtwoBBF$), but the
+estimate was not precise enough to show equivalence within $d = \pm 0.5$.
+The same held when parcels were assigned to the networks through their
+17-network labels, the registered alternative (Supplementary
+\cref{tab:s-alternative}). With this sample,
 
-Next, we asked the same of the coupling of the DMN with the CON and SN (H2),
-again without a directional prediction. DMN--CON connectivity was higher in
-users by $d = \HtwoAD$ ($\HtwoADlo$ to
-$\HtwoADhi$; $p_\mathrm{FDR} = \HtwoAPfdr$; $\mathrm{BF}_{01} = \HtwoABF$), an
-inconclusive result, and DMN--SN connectivity differed by $d = \HtwoBD$
-($\HtwoBDlo$ to $\HtwoBDhi$; $p_\mathrm{FDR} = \HtwoBPfdr$), with moderate evidence for no
-difference ($\mathrm{BF}_{01} = \HtwoBBF$) but no equivalence (TOST
-$p = \HtwoBTost$). Assigning parcels to the three networks by collapsing the
-17-network labels, the registered sensitivity labelling, gave the same
-picture ($p_\mathrm{FDR} = \HtwoACollapsePfdr$ and $\HtwoBCollapsePfdr$; Supplementary
-\cref{tab:s-alternative}). Neither DMN index separated the groups.
-
-We then turned to subcortical--sensorimotor coupling (H4), for which the
-registered prediction was an increase in users, as in the acute state
-\citep{girn2026}. The one-tailed
-tests for the caudate and putamen went the other way, $d = \HfourAD$ ($\HfourADlo$
-to $\HfourADhi$) and $d = \HfourBD$ ($\HfourBDlo$ to $\HfourBDhi$), both $p_\mathrm{FDR} =
-\HfourABPfdr$, with moderate evidence against increased coupling (one-sided
-$\mathrm{BF}_{01} = \HfourABF$ and $\HfourBBF$); two-tailed versions of these tests
-gave $p_\mathrm{FDR} = \HfourATwoTailedPfdr$ and $\HfourBTwoTailedPfdr$ (Supplementary \cref{tab:s-alternative}),
-and putamen--SMN\_B connectivity was equivalent between groups within
-$d = \pm 0.5$ (TOST $p = \HfourBTost$). Thalamus--SMN\_B connectivity, the
-registered null-replication test, differed by $d = \HfourCD$ ($\HfourCDlo$ to
-$\HfourCDhi$; $p_\mathrm{FDR} = \HfourCPfdr$), with moderate evidence for the null
-($\mathrm{BF}_{01} = \HfourCBF$) and equivalence (TOST $p = \HfourCTost$).
-
-In sum, none of the tests of within-DMN, DMN between-network or
-subcortical--sensorimotor connectivity separated the groups, and for the two
-directional tests the data favoured the absence of the predicted increase
-($\mathrm{BF}_{01} = \HfourABF$ and $\HfourBBF$).
+H4 was the only network hypothesis with a registered direction. During drug
+action, the caudate and putamen become more strongly coupled with
+somatomotor networks \citep{girn2026}, and we expected the same increase in
+users. Users showed no such increase. Caudate--SMN\_B connectivity was lower
+in users ($d = \HfourAD$), and putamen--SMN\_B connectivity hardly differed
+($d = \HfourBD$). For both, the Bayes factor of the one-tailed test gave
+moderate evidence against the predicted increase ($\mathrm{BF}_{01} =
+\HfourABF$ and $\HfourBBF$). Putamen--SMN\_B connectivity was also
+equivalent between groups (TOST $p = \HfourBTost$), and two-tailed tests of the
+caudate and putamen did not pass correction either (Supplementary
+\cref{tab:s-alternative}). For the thalamus, the registration expected no
+difference. In the mega-analysis, its acute effect appeared mainly after
+global signal regression, which our pipeline does not apply (Methods).
+Thalamus--SMN\_B connectivity indeed did not differ ($d = \HfourCD$) and was
+equivalent between groups (TOST $p = \HfourCTost$). In sum, none of the
+network hypotheses separated the groups, and for subcortical--sensorimotor
+connectivity the data favoured the absence of the increase seen during drug
+action.
 
 \subsection{Seed-based connectivity of emotional-processing regions}
 
-We next moved from networks to individual regions and asked, again without a
-directional prediction, whether five regions implicated in emotional
-processing are coupled differently with their targets in users (H3). Three of
-them, the amygdala, mPFC and PCC, were more strongly coupled in users. The outcome is the
-mean Fisher-$z$ correlation between a seed and its targets, so higher values
-mean stronger coupling, and the seeds were the bilateral amygdala, the dorsal
-anterior cingulate cortex
-(dACC), the dorsolateral prefrontal cortex (DLPFC), the mPFC and the PCC,
-each correlated with seven target regions of the Harvard--Oxford atlas
-implicated in emotional processing (six for the amygdala seed, which is not
-correlated with itself). In detail (\cref{fig:h3}a), the effect was
-$d = \HthreeAmyD$ for the amygdala (95\% CI $\HthreeAmyDlo$ to $\HthreeAmyDhi$;
-$p_\mathrm{FDR} = \HthreeAmyPfdr$), $d = \HthreeMpfcD$ for the mPFC ($\HthreeMpfcDlo$ to $\HthreeMpfcDhi$;
-$p_\mathrm{FDR} = \HthreeMpfcPfdr$) and $d = \HthreePccD$ for the PCC ($\HthreePccDlo$ to $\HthreePccDhi$;
-$p_\mathrm{FDR} = \HthreePccPfdr$); the permutation tests agreed ($p = \HthreeAmyPerm$,
-$\HthreeMpfcPerm$ and $\HthreePccPerm$). The evidence was moderate for the mPFC
-($\mathrm{BF}_{01} = \HthreeMpfcBF$, i.e.\ $\mathrm{BF}_{10} = \HthreeMpfcBFten$, between \HthreeMpfcBFtenMin{} and
-\HthreeMpfcBFtenMax{} across prior widths $r = 0.3$--$1.0$) and inconclusive for the amygdala
-and the PCC ($\mathrm{BF}_{01} = \HthreeAmyPccBF$, $\mathrm{BF}_{10} = \HthreeAmyPccBFten$). The dACC
-seed showed no difference ($d = \HthreeDaccD$, $\HthreeDaccDlo$ to $\HthreeDaccDhi$;
-$\mathrm{BF}_{01} = \HthreeDaccBF$) and was equivalent between groups within
-$d = \pm 0.5$ (TOST $p = \HthreeDaccTost$); the DLPFC seed gave $d = \HthreeDlpfcD$ ($\HthreeDlpfcDlo$ to
-$\HthreeDlpfcDhi$; $p_\mathrm{FDR} = \HthreeDlpfcPfdr$; $\mathrm{BF}_{01} = \HthreeDlpfcBF$), an
-inconclusive result.
+Psychedelic experiences are often accompanied by strong emotions
+\citep{griffiths2006,kraehenmann2015,mueller2017}, and changes in emotional
+functioning are among the effects reported to last beyond the drug state
+\citep{aday2020,barrett2020}. With H3, we therefore asked whether
+five regions involved in emotional processing are coupled differently with
+their targets in users, without a directional prediction. The seeds were
+the bilateral amygdala, the dorsal anterior cingulate cortex (dACC), the
+dorsolateral prefrontal cortex (DLPFC), the mPFC and the PCC. For each seed,
+the outcome was its mean correlation with seven target regions of the
+Harvard--Oxford atlas implicated in emotional processing. The amygdala seed
+had six targets, because the amygdala is itself one of them. Higher values mean that the activity of a seed
+rose and fell more closely with that of its targets during rest.
+
+Three of the five seeds, the amygdala, mPFC and PCC, were more strongly
+coupled with their targets in users (\cref{fig:h3}a). The effects were
+moderate in size ($d = \HthreeDmin$--$\HthreeDmax$) and passed correction
+($p_\mathrm{FDR} \le \HthreePfdrMax$). Permutation tests gave the same
+result, and so did the registered variant in which voxels shared by a seed
+and a target count for both (Supplementary \cref{tab:s-alternative}). The Bayes factor for a difference
+($\mathrm{BF}_{10}$, the inverse of $\mathrm{BF}_{01}$) gave moderate
+evidence for the mPFC effect ($\mathrm{BF}_{10} = \HthreeMpfcBFten$, from
+\HthreeMpfcBFtenMin{} to \HthreeMpfcBFtenMax{} across prior widths). For the
+amygdala and the PCC, it was inconclusive despite the significant tests
+($\mathrm{BF}_{10} = \HthreeAmyPccBFten$ in both cases). The dACC seed did not differ between groups and was equivalent
+within $d = \pm 0.5$ (TOST $p = \HthreeDaccTost$). The DLPFC seed did not pass correction,
+and its Bayes factor favoured neither hypothesis ($d = \HthreeDlpfcD$,
+$\mathrm{BF}_{01} = \HthreeDlpfcBF$).
 
 \begin{figure*}
 \includegraphics[width=\textwidth]{fig-00c_h3-detail}
@@ -224,27 +214,19 @@ Supplementary \cref{tab:s-h3targets}.}
 \label{fig:h3}
 \end{figure*}
 
-The three effects are not confined to one target. Unadjusted group
-differences for each seed--target pair (\cref{fig:h3}b; descriptive, no
-test per pair) were positive for every target of the amygdala, mPFC and PCC
-seeds except amygdala--parahippocampal gyrus ($d = \HthreeTargetAmyPhg$), and, among
-these three seeds, largest for mPFC--fusiform gyrus ($d = \HthreeTargetMpfcFus$),
-PCC--parahippocampal gyrus ($\HthreeTargetPccPhg$) and amygdala--frontal pole ($\HthreeTargetAmyFp$); the
-largest single pair, DLPFC--amygdala ($\HthreeTargetDlpfcAmy$), belongs to the DLPFC seed,
-whose mean over targets did not pass correction, and the dACC seed had
-differences of both signs. The mPFC and PCC outcomes were strongly correlated across
-participants ($r = \HthreeMpfcPccR$), so they carry largely the same information. With
-overlapping voxels kept in both the seed and the target, the same three
-seeds passed FDR correction ($p_\mathrm{FDR} = \HthreeOverlapPfdr$ each; Supplementary
-\cref{tab:s-alternative}). Whole-brain seed-to-voxel maps, the registered descriptive
-supplement, contained no voxel surviving family-wise error correction for
-any seed (smallest corrected $p = \WholebrainMinP$, for the mPFC seed, peaking in the
-left temporo-occipital fusiform cortex; Supplementary \cref{fig:s-wholebrain}).
-
-In sum, three of the five seeds, the amygdala, mPFC and PCC, were more strongly
-coupled with their targets in users, by a moderate effect
-($d = \HthreeDmin$--$\HthreeDmax$) spread over several targets; the voxelwise maps did not
-localise it to any site.
+Was the difference concentrated in one target or shared across them?
+\Cref{fig:h3}b shows the group difference for each seed--target pair, as an
+unadjusted effect size without a test per pair. For the amygdala, mPFC and
+PCC seeds, it was positive in \HthreeTargetPositive{} of their \HthreeTargetPairs{} seed--target pairs. The
+exception was amygdala--parahippocampal gyrus ($d = \HthreeTargetAmyPhg$). Among these
+three seeds, it was largest for mPFC--fusiform gyrus
+($d = \HthreeTargetMpfcFus$), PCC--parahippocampal gyrus
+($\HthreeTargetPccPhg$) and amygdala--frontal pole ($\HthreeTargetAmyFp$).
+No voxel survived family-wise error correction in the whole-brain
+seed-to-voxel maps, which the registration included as a descriptive
+analysis (Supplementary \cref{fig:s-wholebrain}). The mPFC and PCC outcomes were
+strongly correlated across participants ($r = \HthreeMpfcPccR$), so their
+two effects largely reflect one difference.
 
 \subsection{Sensitivity and robustness}
 
