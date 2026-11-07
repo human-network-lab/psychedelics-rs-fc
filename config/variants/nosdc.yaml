@@ -1,0 +1,10 @@
+# Sensitivity check: the primary cohort without the two participants whose
+# resting-state runs had no susceptibility distortion correction (sub-60,
+# sub-61; docs/fmriprep/). Inherits config/config.yaml; denoising and FC are
+# those of the primary run. N=62.
+base: config/config.yaml
+paths:
+  outputs: outputs_nosdc/
+  upstream: outputs/
+subjects:
+  exclude: [sub-60, sub-61]

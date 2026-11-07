@@ -19,6 +19,21 @@ before then use the old numbers:
 
 ---
 
+## 2026-11-07 — Sensitivity: without the two runs lacking distortion correction (N=62)
+
+Decision 017; `make sensitivity-nosdc` (`config/variants/nosdc.yaml`,
+`outputs_nosdc/`; denoising and FC of the primary run). sub-60 and sub-61
+(users) excluded: 30 users, 32 non-users.
+
+| Test | d primary → variant | p_FDR primary → variant |
+|---|---|---|
+| H3 amygdala | 0.58 → 0.57 | 0.045 → 0.056 |
+| H3 mPFC | 0.68 → 0.68 | 0.043 → 0.046 |
+| H3 PCC | 0.58 → 0.55 | 0.045 → 0.056 |
+
+H1, H2 and H4: same conclusions (H1a p_FDR 0.159, H2a 0.185; H4a/b
+one-sided BF₀₁ 8.45 and 4.76; putamen TOST p 0.051, thalamus 0.045).
+
 ## 2026-11-05 — E3–E4 with the plan's FC inputs; PERS-S (N=64, EXPLORATORY)
 
 Decision 016 (committed before the runs, `577b470`). Scripts 52–53; the

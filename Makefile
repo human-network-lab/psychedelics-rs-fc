@@ -20,7 +20,7 @@ PYTHON ?= python
 S := scripts
 
 .PHONY: all setup preprocessing fc qc hypotheses confirmatory robustness wholebrain exploratory \
-	sensitivity sensitivity-fd05 sensitivity-n67 sensitivity-fd03 sensitivity-fd02 \
+	sensitivity sensitivity-fd05 sensitivity-n67 sensitivity-fd03 sensitivity-fd02 sensitivity-nosdc \
 	qc-plots notebooks kernel test manifest check-inputs
 
 all: setup preprocessing fc qc confirmatory
@@ -83,7 +83,7 @@ exploratory:
 # and FC, fd03 reuses the primary run's (paths.upstream, 03_link_upstream.py).
 V := config/variants
 
-sensitivity: sensitivity-fd05 sensitivity-n67 sensitivity-fd03 sensitivity-fd02
+sensitivity: sensitivity-fd05 sensitivity-n67 sensitivity-fd03 sensitivity-fd02 sensitivity-nosdc
 
 sensitivity-fd05:
 	PSYCHEDELICS_RS_FC_CONFIG=$(V)/fd05.yaml $(MAKE) preprocessing fc qc hypotheses
@@ -95,6 +95,10 @@ sensitivity-n67: sensitivity-fd05
 sensitivity-fd03:
 	PSYCHEDELICS_RS_FC_CONFIG=$(V)/fd03.yaml $(PYTHON) $(S)/00_setup/03_link_upstream.py
 	PSYCHEDELICS_RS_FC_CONFIG=$(V)/fd03.yaml $(MAKE) qc hypotheses
+
+sensitivity-nosdc:
+	PSYCHEDELICS_RS_FC_CONFIG=$(V)/nosdc.yaml $(PYTHON) $(S)/00_setup/03_link_upstream.py
+	PSYCHEDELICS_RS_FC_CONFIG=$(V)/nosdc.yaml $(MAKE) qc hypotheses
 
 sensitivity-fd02:
 	PSYCHEDELICS_RS_FC_CONFIG=$(V)/fd02.yaml $(MAKE) preprocessing
