@@ -31,7 +31,8 @@ run (MNI152NLin2009cAsym, native 3 mm resolution). They are not in this
 repository; the resting-state images are available from the authors on
 reasonable request. The behavioural table used in E3–E4 and Table 1
 (`participants_data_final.csv`) is public on OSF (https://osf.io/46gmu).
-Paths to both are set in `config/config.yaml`.
+Paths to both are set in `config/config.yaml`. What the derivatives record
+about the fMRIPrep run is summarised in `docs/fmriprep/`.
 
 ## Running the analysis
 
@@ -81,6 +82,14 @@ and `make`. Where each item of the article comes from:
 | The article (main.pdf, supplement.pdf) | `manuscript/` (REVTeX) | `figures`, then `make` in `manuscript/` |
 
 The same values are in `reports/tables/` as TSV files (notebooks 01–11).
+
+## Provenance of the outputs
+
+Each make stage ends by adding an entry to `provenance.json` in the outputs
+folder of the active config: the commit (and whether tracked files had local
+changes), the time, the Python and package versions, and the config files
+with their checksums. The outputs behind the preprint were produced before
+this record existed; their runs are dated in `docs/analysis_log.md`.
 
 ## Checking a copy of the data
 

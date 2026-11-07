@@ -18,6 +18,9 @@
 
 PYTHON ?= python
 S := scripts
+# Adds the commit, package versions and config of each finished stage to
+# provenance.json in the outputs folder of the active config.
+PROV = PYTHONPATH=src $(PYTHON) -m psychedelics_rs_fc.provenance
 
 .PHONY: all setup preprocessing fc qc hypotheses confirmatory robustness wholebrain exploratory \
 	sensitivity sensitivity-fd05 sensitivity-n67 sensitivity-fd03 sensitivity-fd02 sensitivity-nosdc \
@@ -27,6 +30,7 @@ all: setup preprocessing fc qc confirmatory
 
 setup:
 	$(PYTHON) $(S)/00_setup/01_make_participants_tsv.py
+	$(PROV) setup
 
 manifest:
 	$(PYTHON) $(S)/00_setup/04_input_manifest.py
@@ -37,26 +41,31 @@ check-inputs:
 preprocessing:
 	$(PYTHON) $(S)/10_preprocessing/10_confound_regression.py
 	$(PYTHON) $(S)/10_preprocessing/11_scrub_and_bandpass.py
+	$(PROV) preprocessing
 
 fc:
 	$(PYTHON) $(S)/20_fc/20_parcel_timeseries.py
 	$(PYTHON) $(S)/20_fc/21_fc_matrix.py
 	$(PYTHON) $(S)/20_fc/22_seed_timeseries.py
+	$(PROV) fc
 
 qc:
 	$(PYTHON) $(S)/30_qc/30_motion_summary.py
 	$(PYTHON) $(S)/30_qc/31_qcfc_correlation.py
 	$(PYTHON) $(S)/30_qc/32_motion_match_groups.py
+	$(PROV) qc
 
 hypotheses:
 	$(PYTHON) $(S)/40_confirmatory/40_h1_within_dmn.py
 	$(PYTHON) $(S)/40_confirmatory/41_h2_dmn_between_network.py
 	$(PYTHON) $(S)/40_confirmatory/42_h3_seed_emotional.py
 	$(PYTHON) $(S)/40_confirmatory/43_h4_subcortical.py
+	$(PROV) hypotheses
 
 confirmatory: hypotheses
 	$(PYTHON) $(S)/40_confirmatory/45_sensitivity_meditation.py
 	$(PYTHON) $(S)/40_confirmatory/46_sensitivity_influential.py
+	$(PROV) confirmatory
 
 robustness:
 	$(PYTHON) $(S)/20_fc/20_parcel_timeseries.py --n-parcels 400
@@ -66,9 +75,11 @@ robustness:
 	$(PYTHON) $(S)/40_confirmatory/43_h4_subcortical.py --n-parcels 400
 	$(PYTHON) $(S)/40_confirmatory/42_h3_seed_emotional.py --power264
 	$(PYTHON) $(S)/40_confirmatory/43_h4_subcortical.py --power264
+	$(PROV) robustness
 
 wholebrain:
 	$(PYTHON) $(S)/40_confirmatory/44_h3_wholebrain.py
+	$(PROV) wholebrain
 
 exploratory:
 	$(PYTHON) $(S)/50_exploratory/50_e1_graph_theory.py
@@ -77,6 +88,7 @@ exploratory:
 	$(PYTHON) $(S)/50_exploratory/53_e4_bb_full.py
 	$(PYTHON) $(S)/50_exploratory/54_e5_transmodal_unimodal.py
 	$(PYTHON) $(S)/50_exploratory/55_e6_thalamic_nuclei.py
+	$(PROV) exploratory
 
 # Sensitivity variants (config/variants/*.yaml inherit config/config.yaml).
 # fd05 and fd02 denoise at their own FD threshold; n67 reuses fd05's denoising
