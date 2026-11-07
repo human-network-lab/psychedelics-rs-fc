@@ -17,6 +17,8 @@
 % \@@input works where LaTeX's \input cannot, at the start of a table row.
 \newcommand{\sitable}[1]{\@@input supplement/tables/#1.tex }
 \makeatother
+% Results quoted in the text, one macro each (numbers.tex, make numbers)
+\input{numbers}
 \renewcommand{\thesection}{S\arabic{section}}
 
 \begin{document}

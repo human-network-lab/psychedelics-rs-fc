@@ -79,7 +79,7 @@ figures` and `make`. Where each item of the article comes from:
 | Fig. S7 (sensitivity and robustness) | `notebooks/07_sensitivity.ipynb` → `fig-07` | `robustness`, `sensitivity`, `notebooks` |
 | Figs. S8–S12 (E1–E6) | `notebooks/08`–`11` → `fig-08` … `fig-11` | `exploratory`, `notebooks` |
 | Supplementary tables | `manuscript/supplement/make_tables.py` → `manuscript/supplement/tables/`, from `outputs/` and the variant folders `outputs_*/` | `si-tables` in `manuscript/` |
-| Numbers in Results, Discussion and Methods | `manuscript/make_numbers.py` → `manuscript/numbers.tex`, from `outputs*/` (power and the motion path: `scripts/60_reporting/61`, `62`); `manuscript/check_numbers.py` finds any result typed by hand | `all`, then `numbers` and `check-numbers` in `manuscript/` |
+| Numbers in Results, Discussion, Methods and the SI text | `manuscript/make_numbers.py` → `manuscript/numbers.tex`, from `outputs*/` (power and the motion path: `scripts/60_reporting/61`, `62`); `manuscript/check_numbers.py` finds any result typed by hand | `all`, then `numbers` and `check-numbers` in `manuscript/` |
 | The article (main.pdf, supplement.pdf) | `manuscript/` (REVTeX) | `figures`, then `make` in `manuscript/` |
 
 The same values are in `reports/tables/` as TSV files (notebooks 01–11).

@@ -10,13 +10,13 @@ this folder was its own repository (kfinc/psychedelics-rs-fc-paper) until
 ```bash
 make si-tables # table bodies of the SI and Tables 1-2 from ../outputs* (supplement/make_tables.py)
 make numbers   # numbers.tex: every result the text quotes, as a macro (make_numbers.py)
-make check-numbers  # no hand-typed result left in Results, Discussion, Methods
+make check-numbers  # no hand-typed result left in Results, Discussion, Methods, SI text
 make figures   # copy the PDF figures from ../reports/figures
 make           # supplement.pdf, then main.pdf (it cites SI labels)
 make watch     # rebuild main.pdf on every save
 ```
 
-Results, Discussion and Methods quote results only through the macros of
+Results, Discussion, Methods and the SI text quote results only through the macros of
 `numbers.tex` (`$d = \HthreeMpfcD$`); `make_numbers.py` also stops with the
 sentence when a statement in words ("three passed FDR correction") no longer
 matches the outputs. Design constants (thresholds, priors, versions) stay as

@@ -19,7 +19,7 @@ si-tables:  ## regenerate the SI tables and Tables 1-2 from the analysis outputs
 numbers:  ## regenerate numbers.tex, the results quoted in the text, from the analysis outputs
 	python3 make_numbers.py $(ANALYSIS)
 
-check-numbers:  ## no hand-typed result in Results, Discussion and Methods
+check-numbers:  ## no hand-typed result in Results, Discussion, Methods and the SI text
 	python3 check_numbers.py
 
 figures:  ## copy the PDF figures from the analysis repository
