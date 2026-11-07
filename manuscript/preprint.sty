@@ -1,0 +1,82 @@
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{preprint}[2026/10/31 Settings for two-column REVTeX preprints]
+
+\RequirePackage[T1]{fontenc}
+\RequirePackage{lmodern}
+\RequirePackage{microtype}
+\RequirePackage{graphicx}
+\RequirePackage{booktabs}
+\RequirePackage{xcolor}
+
+% Link colour: the blue of the figure palette.
+\definecolor{linkblue}{HTML}{184F95}
+\RequirePackage{hyperref}
+\hypersetup{colorlinks, linkcolor=linkblue, citecolor=linkblue,
+  urlcolor=linkblue, pdfborder={0 0 0}}
+\RequirePackage[capitalise, nameinlink]{cleveref}
+
+% DOIs as ordinary coloured links (REVTeX draws its own boxed link otherwise).
+\AtBeginDocument{\renewcommand*{\doi}[1]{\href{https://doi.org/#1}{doi:{\urlstyle{same}\nolinkurl{#1}}}}}
+
+% Open points: \tbd{S3} prints the placeholder as ⟦S3⟧ (stmaryrd brackets),
+% so it survives into the built PDF on purpose until the point is settled.
+\RequirePackage{stmaryrd}
+\newcommand{\tbd}[1]{\ensuremath{\llbracket}#1\ensuremath{\rrbracket}}
+
+% No vertical stretching of columns on pages shared with a full-page float.
+\raggedbottom
+
+% Floats: full-width figures and tables may share a page with text (REVTeX
+% otherwise fills whole pages with floats and pushes text past them), and
+% \FloatBarrier (main.tex) keeps each section's floats inside that section.
+\RequirePackage{placeins}
+\renewcommand{\topfraction}{0.9}
+\renewcommand{\dbltopfraction}{0.9}
+\renewcommand{\textfraction}{0.07}
+\renewcommand{\floatpagefraction}{0.7}
+\renewcommand{\dblfloatpagefraction}{0.7}
+\setcounter{topnumber}{3}
+\setcounter{dbltopnumber}{3}
+
+% Reference list (author-year): hanging indent and a little air between
+% entries. REVTeX/APS sets \bibsep to zero in its own hook, which runs before
+% this file is read, so the values are set at the start of the document.
+\AtBeginDocument{%
+  \setlength{\bibhang}{1.6em}%
+  \setlength{\bibsep}{3pt plus 1pt minus 0.5pt}%
+}
+
+% Captions: the label ("FIG. 3." / "TABLE II.") in bold, the text as before.
+\def\fnum@figure{\textbf{\figurename~\thefigure}}
+\def\fnum@table{\textbf{\tablename~\thetable}}
+\def\@caption@fignum@sep{\textbf{.}\ }
+% "FIGURE" like "TABLE" (the class says "FIG."); set after the class has set its own.
+\AtBeginDocument{\renewcommand\figurename{FIGURE}}
+
+% Page number: bottom centre on every page, the first one included
+% (REVTeX puts it in the top right corner and leaves it off the title page).
+\def\ps@titlepage{%
+  \def\@oddhead{}\let\@evenhead\@oddhead
+  \def\@oddfoot{\hfil\thepage\hfil}\let\@evenfoot\@oddfoot
+}
+\AtBeginDocument{%
+  \def\@oddhead{}\let\@evenhead\@oddhead
+  \def\@oddfoot{\hfil\thepage\hfil}\let\@evenfoot\@oddfoot
+}
+
+% Abstract heading (the reprint style prints none): centred bold capitals,
+% like the section headings.
+\def\frontmatter@abstractheading{%
+  \begingroup
+   \centering\normalsize\bfseries ABSTRACT\par
+   \vskip 0.4\baselineskip
+  \endgroup
+}
+
+\graphicspath{{figures/}}
+\bibliographystyle{unsrtnat}
+
+% Supplementary material: figures and tables numbered S1, S2, ...
+\newcommand{\beginsupplement}{%
+  \setcounter{figure}{0}\renewcommand{\thefigure}{S\arabic{figure}}%
+  \setcounter{table}{0}\renewcommand{\thetable}{S\arabic{table}}}

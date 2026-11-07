@@ -1,0 +1,142 @@
+\section{Implementation choices and added analyses}
+
+\begin{table}[!hp]  % not above the title, not below the heading at the page foot
+\caption{Implementation choices the registered text leaves open, and analyses
+added beyond it. The four deviations from the registered text are listed in
+the main text (Methods). Record: decision note in \texttt{docs/decisions/} of
+the analysis repository, written when the choice was made. The parcel-level
+definitions of the seeds and the list of target regions are in the analysis
+plan committed to the analysis repository on the day of registration
+(\texttt{preregistration/preregistration\_amendment.md}, \S4.2). PIQ,
+Psychological Insight Questionnaire (AMP, avoidance and maladaptive patterns;
+GAP, goals and adaptive patterns); JZS, Jeffreys--Zellner--Siow; TOST, two
+one-sided tests.}
+\label{tab:s-operationalisation}
+\footnotesize
+\setlength{\defaultaddspace}{2.5pt}  % tighter row gaps: the table fits under the title
+\begin{tabular}{@{}p{0.26\textwidth}p{0.62\textwidth}p{0.08\textwidth}@{}}
+\toprule
+Point & Implementation & Record \\
+\midrule
+\multicolumn{3}{@{}l}{\textit{Implementation choices}} \\
+\addlinespace
+Band-pass filter, 0.008--0.1~Hz, ``applied simultaneously with confound
+regression in a single GLM step'' &
+High-pass side: the fMRIPrep cosine drift regressors (128~s cutoff,
+$\approx 0.008$~Hz) in the confound matrix. Low-pass side: a Butterworth
+filter at 0.1~Hz applied to data and confounds in the same nilearn cleaning
+step, followed by one regression &
+-- \\
+\addlinespace
+Cortical seeds (mPFC, PCC, dACC, DLPFC) &
+Schaefer 200 parcels of the named network within the named region
+(\cref{tab:s-regions}) &
+013 \\
+\addlinespace
+H1b seed signals &
+Mean of the time series of the seed's parcels, each parcel weighted equally &
+013 \\
+\addlinespace
+7-network labels for H2 &
+Labels of the same parcels in the Schaefer 200 7-network atlas; the
+17-network names collapsed into their 7-network families as a sensitivity
+analysis with its own FDR family (\cref{tab:s-alternative}) &
+013 \\
+\addlinespace
+Meditation covariate &
+Lifetime meditation in hours (\texttt{Meditation\_index} of
+\citealp{orlowski2026}), untransformed &
+014 \\
+\addlinespace
+Cohen's $d$, Bayes factor, TOST &
+Computed on the unadjusted group difference; the ANCOVA and the permutation
+test are covariate-adjusted &
+006 \\
+\addlinespace
+Permutation test &
+Group labels shuffled with the covariates fixed (Draper--Stoneman), 10,000
+permutations, seed 42 &
+006 \\
+\addlinespace
+Bayes factor for H4a and H4b &
+One-sided JZS Bayes factor (half-Cauchy prior on $\delta > 0$), matching the
+one-tailed test; the two-sided Bayes factor is reported alongside
+(\cref{tab:s-alternative}) &
+005 \\
+\addlinespace
+E1 ``thresholded'' graph &
+Weighted graph of the positive Fisher-$z$ edges (negative edges and the
+diagonal set to zero); 10\% edge density as a sensitivity analysis; modularity
+of a Louvain consensus partition &
+014 \\
+\addlinespace
+E1 ``mean FC'' &
+Mean node strength of the weighted positive graph &
+014 \\
+\addlinespace
+E3--E4 behavioural variables (``full list specified in the analysis plan'') &
+Lifetime number of psychedelic experiences, PIQ AMP and GAP (users only),
+lifetime meditation hours; partial Spearman correlations add age, sex and
+mean FD &
+014 \\
+\addlinespace
+E3--E4 sample &
+$N = 32$ users (E3) and $N = 64$ (E4) instead of the registered 33 and 67,
+following the primary cohort &
+011 \\
+\addlinespace
+E5 outcomes &
+Mean of the three pairs of \citet{girn2026} as the primary outcome; the three
+pairs; a broad transmodal $\times$ unimodal set with and without the dorsal
+attention networks &
+014 \\
+\addlinespace
+E6 ventral and dorsal thalamus &
+\citet{saranathan2021} atlas: ventral = VA, VLa, VLP, VPL; dorsal = AV, MD,
+Pul &
+014 \\
+\midrule
+\multicolumn{3}{@{}l}{\textit{Added analyses (not registered)}} \\
+\addlinespace
+Full sample at the first-pass threshold &
+FD 0.5~mm, $N = 67$; sensitivity variant of H1--H4
+(\cref{tab:s-sensitivity}) &
+011 \\
+\addlinespace
+Cohort without the five flagged participants ($N = 62$) &
+Five participants with mean FD $\ge 0.2$~mm or single-volume FD $\ge 5$~mm excluded, at
+FD 0.5 and 0.3~mm; sensitivity variants of H1--H4 (\cref{tab:s-sensitivity}) &
+009, 011 \\
+\addlinespace
+H4a and H4b two-tailed &
+Reported alongside the registered one-tailed tests (\cref{tab:s-alternative}) &
+005 \\
+\addlinespace
+H3 with overlapping voxels &
+Voxels shared by a seed and a target kept in both (\cref{tab:s-alternative}) &
+010 \\
+\addlinespace
+H3 per-target effect sizes &
+Unadjusted Cohen's $d$ for each seed--target pair, descriptive
+(\cref{tab:s-h3targets}) &
+-- \\
+\addlinespace
+E6 with the Tian S3 parcellation &
+Thalamic parcellation of \citet{tian2020}, as used by \citet{girn2026}
+(\cref{tab:s-e6}) &
+014 \\
+\addlinespace
+E3--E4 with the analysis plan's indices &
+H1b, the five H3 seeds and the E5 mean from the analysis plan; own FDR family
+(\cref{tab:s-e3e4plan}) &
+016 \\
+\addlinespace
+Emotional reactivity (PERS-S) &
+By group (main text, Table~1) and against the five H3 seeds; own FDR family
+(\cref{tab:s-e3e4pers}) &
+016 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\FloatBarrier

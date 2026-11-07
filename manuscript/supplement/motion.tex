@@ -1,0 +1,45 @@
+\section{Motion and QC--FC}
+
+\begin{table}
+\caption{Motion quality control along the registered threshold path. At each
+framewise displacement (FD) threshold, volumes above it and the following
+volume are flagged and regressed out, and participants with more than 30\% of
+volumes flagged are excluded. Flagged volumes: number per retained
+participant, mean (SD) by group, the registered measure of the loss of
+temporal degrees of freedom; \%: mean share over all retained participants.
+$\rho$: Spearman correlation between participants' mean connectivity and mean
+FD, the registered QC--FC criterion. QC--FC edges: share of the 19,900 edges
+whose connectivity correlates with mean FD across participants (Spearman,
+$p < 0.05$ uncorrected); distance $r$: Pearson correlation of these edge-wise
+correlations with the Euclidean distance between parcel centroids. Welch $p$:
+group comparison of mean FD. The primary analysis uses FD 0.3~mm; at FD
+0.2~mm only motion quality control was computed.}
+\label{tab:s-motion}
+\small
+\begin{tabular}{@{}lllrrrrrrrrr@{}}
+\toprule
+& & & \multicolumn{3}{c}{Flagged volumes} & \multicolumn{2}{c}{Mean FC--mean FD} &
+\multicolumn{3}{c}{QC--FC edges} & \\
+\cmidrule(lr){4-6}\cmidrule(lr){7-8}\cmidrule(lr){9-11}
+FD (mm) & $N$ (users / non-users) & Excluded & users & non-users & \% &
+$\rho$ & $p$ & \% & distance $r$ & $p$ & Welch $p$ \\
+\midrule
+\sitable{motion}
+\end{tabular}
+\end{table}
+
+\begin{figure}
+\centering
+\includegraphics[width=\textwidth]{fig-02_motion-qc}
+\caption{Head motion and its relation to connectivity in the primary analysis
+(FD 0.3~mm, $N = 64$). (a) Mean FD of each participant by group, with the
+group mean and its 95\% confidence interval (black). (b) Mean connectivity
+(the mean of the Fisher-$z$ matrix) against mean FD; their Spearman
+correlation is the registered QC--FC criterion. (c) Distribution of the
+edge-wise QC--FC correlations (Spearman correlation between each edge's
+connectivity and mean FD across participants); 9.6\% of edges have
+$p < 0.05$ (uncorrected).}
+\label{fig:s-motion}
+\end{figure}
+
+\FloatBarrier
