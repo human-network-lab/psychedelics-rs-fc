@@ -3,7 +3,7 @@
 ## 1. Setup
 
 ```bash
-git clone https://github.com/kfinc/psychedelics-rs-fc.git
+git clone https://github.com/human-network-lab/psychedelics-rs-fc.git
 cd psychedelics-rs-fc
 conda env create -f environment.yml
 conda activate psychedelics-rs-fc
