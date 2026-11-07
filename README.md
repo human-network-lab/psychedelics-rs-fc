@@ -48,7 +48,10 @@ Scripts in `scripts/` are numbered in run order and grouped by stage
 sensitivity variants (`config/variants/*.yaml`) inherit `config/config.yaml`
 and change only the FD threshold, the exclusion list and the output folder
 (decision 011). `environment.lock.yml` records the exact package
-versions used for the reported results. Setup details and conventions:
+versions used for the reported results (a conda export from macOS arm64);
+`constraints.txt` pins the same Python package versions for a pip install on
+any platform (`pip install -c constraints.txt -e ".[dev]"`), and the
+continuous integration tests run with them. Setup details and conventions:
 `CONTRIBUTING.md`.
 
 ## Atlases
