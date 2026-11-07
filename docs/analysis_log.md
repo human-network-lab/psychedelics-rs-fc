@@ -19,6 +19,23 @@ before then use the old numbers:
 
 ---
 
+## 2026-11-07 — Numbers in the manuscript taken from the outputs
+
+`make reporting` (part of `make all`) writes Table 1, the power analysis and
+the exclusions along the FD threshold path to `outputs/reporting/`. In
+`manuscript/`, `make si-tables` now also writes Tables 1 and 2, and
+`make numbers` writes `numbers.tex`, 178 macros for the results the text
+quotes; `make_numbers.py` stops when a statement in words no longer matches
+the outputs, and `check_numbers.py` (also in CI) finds any decimal typed by
+hand outside a list of design constants.
+
+The PDF text is unchanged except one value. Smallest d detectable with 80%
+power (two-tailed two-sample t-test, alpha 0.05): N = 67 (33/34) 0.6949,
+N = 64 (32/32) 0.7115. The text gave 0.70 and 0.71; both are now rounded up
+(0.70, 0.72), because the rounded-down value has less than 80% power.
+Motion rule along the path: 0, 3, 10 and 33 participants excluded at FD 0.5,
+0.3, 0.2 and 0.15 mm (N = 67, 64, 57, 34).
+
 ## 2026-11-07 — Rerun from scratch: every result reproduced
 
 Commit `57461e3` plus the exploratory order fix below, fresh outputs folder
