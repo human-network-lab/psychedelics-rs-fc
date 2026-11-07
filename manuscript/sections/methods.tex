@@ -121,6 +121,8 @@ normalisation of the anatomical image; slice-timing and head-motion
 correction, susceptibility distortion correction from the
 reverse-phase-encoded images, boundary-based coregistration and a single
 resampling into MNI152NLin2009cAsym space at the native 3~mm resolution.
+For two users, no fieldmap was available for the resting-state run, so their
+runs were not corrected for susceptibility distortion.
 Denoising was done in nilearn \citep{abraham2014} as one regression per
 participant, with 24 head-motion parameters (six rigid-body parameters,
 their temporal derivatives and the squares of both), the first five
@@ -269,13 +271,14 @@ Registered sensitivity analyses re-ran all confirmatory models with
 lifetime meditation hours as an additional covariate and checked for
 influential observations, participants whose internally studentised
 ANCOVA residual exceeded 3.5 in absolute value, which would have triggered
-a rerun without them. Three cohort variants, not registered, are reported
+a rerun without them. Four cohort variants, not registered, are reported
 alongside: the full sample at the first-pass threshold ($N = 67$, FD
 0.5~mm) and a cohort without the five participants flagged by a visual
 review of carpet plots for mean FD $\ge 0.2$~mm or a single-volume FD
 $\ge 5$~mm, at FD 0.5 and 0.3~mm ($N = 62$); the review preceded any group
 result, and three of the five are also removed by the registered rule at
-0.3~mm. Analyses were run in Python 3.11 with nilearn 0.14.1, SciPy 1.17,
+0.3~mm. The fourth is the primary cohort without the two users whose runs
+were not corrected for susceptibility distortion ($N = 62$). Analyses were run in Python 3.11 with nilearn 0.14.1, SciPy 1.17,
 statsmodels 0.15, pingouin 0.7 and bctpy 0.6.1; the environment
 specification, the code and the derived results are in the analysis
 repository (Data and code availability).
