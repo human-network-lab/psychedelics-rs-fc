@@ -83,6 +83,14 @@ and `make`. Where each item of the article comes from:
 
 The same values are in `reports/tables/` as TSV files (notebooks 01–11).
 
+## Provenance of the outputs
+
+Each make stage ends by adding an entry to `provenance.json` in the outputs
+folder of the active config: the commit (and whether tracked files had local
+changes), the time, the Python and package versions, and the config files
+with their checksums. The outputs behind the preprint were produced before
+this record existed; their runs are dated in `docs/analysis_log.md`.
+
 ## Checking a copy of the data
 
 `docs/input_manifest.tsv` lists every input file of the reported results
