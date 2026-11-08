@@ -13,6 +13,8 @@
 #   make test         unit tests and lint
 #   make manifest     record SHA-256 checksums of the input files (docs/input_manifest.tsv)
 #   make check-inputs compare the local input files with docs/input_manifest.tsv
+#   make deposit      pack the derived data for upload (deposit/; DEPOSIT_FLAGS=--with-participants
+#                     adds group, age and sex of each participant)
 #
 # Order for the full set of results read by the notebooks:
 #   make all robustness wholebrain exploratory sensitivity notebooks
@@ -25,7 +27,7 @@ PROV = PYTHONPATH=src $(PYTHON) -m psychedelics_rs_fc.provenance
 
 .PHONY: all setup preprocessing fc qc hypotheses confirmatory robustness wholebrain exploratory \
 	sensitivity sensitivity-fd05 sensitivity-n67 sensitivity-fd03 sensitivity-fd02 sensitivity-nosdc \
-	qc-plots notebooks kernel test manifest check-inputs reporting
+	qc-plots notebooks kernel test manifest check-inputs reporting deposit
 
 all: setup preprocessing fc qc confirmatory reporting
 
@@ -76,6 +78,10 @@ reporting:
 	$(PYTHON) $(S)/60_reporting/61_power.py
 	$(PYTHON) $(S)/60_reporting/62_motion_rule_path.py
 	$(PROV) reporting
+
+# Derived data for a public deposit; nothing is uploaded.
+deposit:
+	$(PYTHON) $(S)/70_deposit/70_build_deposit.py $(DEPOSIT_FLAGS)
 
 robustness:
 	$(PYTHON) $(S)/20_fc/20_parcel_timeseries.py --n-parcels 400

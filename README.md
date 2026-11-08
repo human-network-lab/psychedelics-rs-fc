@@ -100,6 +100,17 @@ size and SHA-256 checksum, relative to the folders set in
 `config/config.yaml`. With the data in place, `make check-inputs` confirms
 that a copy is identical to the one behind the article.
 
+## Derived data
+
+`make deposit` copies the participant-level connectivity (parcel and seed
+matrices) and every group-level table and map of the primary analysis, with
+the tables of the sensitivity variants, into `deposit/` (not committed), in
+the layout of this repository, with a README, a checksum manifest and a zip
+archive. The files that state each participant's group, age or sex are added
+only with `make deposit DEPOSIT_FLAGS=--with-participants`; given that
+folder, `manuscript/make_numbers.py` and `manuscript/supplement/make_tables.py`
+rebuild every number and table of the article. Nothing is uploaded.
+
 ## Atlases
 
 The Schaefer (2018) and Harvard–Oxford atlases and the Power (2011)

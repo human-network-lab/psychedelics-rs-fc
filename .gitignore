@@ -5,6 +5,9 @@ data/
 outputs/
 outputs_*/
 
+# Derived-data deposit (make deposit), built from outputs*/
+deposit/
+
 # Local config with paths (template is committed; local copies are not)
 config/config.yaml
 config/config_*.yaml
