@@ -228,9 +228,10 @@ ContB\_PFCl parcels, its DLPFC seed is the 12 ContA\_PFCl and ContB\_PFCld
 parcels. The second was the 264 regions of \citet{power2011} as 5~mm
 spheres. Each sphere was assigned to the Schaefer parcel containing its
 centre, and a cortical seed comprised the spheres inside its parcels. The
-subcortical seeds are atlas-defined and identical across versions. For the
-registered descriptive whole-brain maps, each H3 seed signal was correlated
-with every voxel of the group brain mask, the intersection of the
+subcortical seeds are atlas-defined and identical across versions. The
+registration added whole-brain maps to H3 as a descriptive supplement, not
+used for confirmatory inference. For these maps, each H3 seed signal was
+correlated with every voxel of the group brain mask, the intersection of the
 participants' fMRIPrep masks. The Fisher-$z$ maps were smoothed at 6~mm
 FWHM. The group model of the hypothesis tests was then fitted with
 permutation inference (Freedman--Lane) and threshold-free cluster
@@ -274,11 +275,16 @@ registered interpretation rule, a corrected $p < 0.05$ in the direction of
 the acute literature counts as persistence of the acute signature, and the
 opposite direction as a compensatory or rebound effect. A
 $\mathrm{BF}_{01}$ above 3 is moderate and above 10 strong evidence against
-a trait-level effect, and a value below 3 is inconclusive. A significant
+a trait-level effect, and the registered rule calls lower values
+inconclusive. It does not name evidence for an effect, which we read
+symmetrically: a $\mathrm{BF}_{10}$ above 3, that is a $\mathrm{BF}_{01}$
+below 1/3, is moderate evidence for a difference. A significant
 TOST, with both one-sided tests at $\alpha = 0.05$, means that the effect is
 smaller than $d = 0.5$. With $N = \NscannedTotal$ fixed by the dataset,
 power was \PowerHalf\% for $d = 0.5$ and \PowerSevenTenths\% for $d = 0.7$
-(two-tailed $\alpha = 0.05$; the registration gave 56\% and 86\%). The
+(two-tailed $\alpha = 0.05$). The registration gave 56\% and 86\%, values
+that do not match its own smallest detectable effect of about $d = 0.7$, so
+we recomputed them. The
 smallest effect detectable with 80\% power was $d = \PowerScannedMde$, and
 $d = \PowerPrimaryMde$ for the primary sample of \Nprimary.
 
