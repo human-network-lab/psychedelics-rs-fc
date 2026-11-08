@@ -57,9 +57,6 @@ def ceil_to(x: float, digits: int) -> str:
     return fmt(math.ceil(x * 10**digits - 1e-9) / 10**digits, digits)
 
 
-def floor_to(x: float, digits: int) -> str:
-    """Lower bound at ``digits`` decimals (for "all at least ...")."""
-    return fmt(math.floor(x * 10**digits + 1e-9) / 10**digits, digits)
 
 
 def define(name: str, text: str) -> None:
@@ -266,12 +263,12 @@ def sensitivity(analysis: Path) -> None:
           "passing the correction in three of them and, for the mPFC, in a fourth")
     claim(passing["power264"] == [], "lost in three of these variants, including the Power 264 atlas")
 
-    for name, stem in (("meditation", "SensMeditation"), ("n67", "SensNsixtyseven"), ("schaefer400", "SensSchaefer")):
-        for seed in H3_SIGNIFICANT:
-            define(f"{stem}{TEST_STEM[seed][6:]}Pfdr", fmt(res[name][seed]["ancova_p_fdr"], 3))
+    define("SensPassPfdrMax", fmt(max(res[n][s]["ancova_p_fdr"] for n in all_three for s in H3_SIGNIFICANT), 3))
+    claim(res["schaefer400"]["mPFC"]["cohens_d"] == max(ds), "With Schaefer 400, the mPFC effect was the largest of all variants")
     define("SensSchaeferMpfcD", fmt(res["schaefer400"]["mPFC"]["cohens_d"]))
     define("SensSchaeferMpfcBFten", fmt(res["schaefer400"]["mPFC"]["bf10_r0.7071"], 0))
     review = [r["ancova_p_fdr"] for n in ("n62fd05", "n62fd03") for r in res[n].values()]
+    claim(all(SIG <= p < 0.06 for p in review), "all three fell just short of significance")
     define("SensReviewPfdrMin", fmt(min(review), 3))
     define("SensReviewPfdrMax", fmt(max(review), 3))
     power = res["power264"]
@@ -283,9 +280,6 @@ def sensitivity(analysis: Path) -> None:
     define("SensNosdcDmin", fmt(min(r["cohens_d"] for r in nosdc.values())))
     define("SensNosdcDmax", fmt(max(r["cohens_d"] for r in nosdc.values())))
     define("SensNosdcMpfcPfdr", fmt(nosdc["mPFC"]["ancova_p_fdr"], 3))
-    claim(fmt(nosdc["amygdala"]["ancova_p_fdr"], 3) == fmt(nosdc["PCC"]["ancova_p_fdr"], 3),
-          "0.056 for the amygdala and PCC")
-    define("SensNosdcAmyPfdr", fmt(nosdc["amygdala"]["ancova_p_fdr"], 3))
 
     for name, folder, sub in variants:
         for label, path, outcome in CONFIRMATORY:
@@ -329,7 +323,6 @@ def exploratory(analysis: Path) -> None:
     m = e1["modularity"]
     claim(m["cohens_d"] > 0, "modularity was slightly higher in users")
     define("EoneModularityD", fmt(m["cohens_d"]))
-    define("EoneModularityPfdr", fmt(m["ancova_p_fdr"], 3))
     define("EoneModularityBF", fmt(bf01(m)))
     rest = [bf01(e1[o]) for o in ("global_efficiency", "mean_strength", "participation")]
     claim(min(rest) > 3, "global efficiency, mean strength and participation gave moderate evidence for no difference")
@@ -338,22 +331,16 @@ def exploratory(analysis: Path) -> None:
     dna = e2["e2dna"]
     claim(1 / 3 < bf01(dna) < 3, "The participation coefficient of the DMN (E2) was inconclusive")
     define("EtwoD", fmt(dna["cohens_d"]))
-    define("EtwoPfdr", fmt(dna["ancova_p_fdr"], 3))
     define("EtwoBF", fmt(bf01(dna)))
     claim(bf01(e5["e5"]) > 3, "The transmodal--unimodal signature of the acute state (E5) was absent")
     define("EfiveD", fmt(e5["e5"]["cohens_d"]))
     define("EfiveBF", fmt(bf01(e5["e5"])))
     dan = e5["e5broaddan"]
     claim(dan["tost_p"] < SIG, "a broad transmodal x unimodal set including the DAN was equivalent between groups")
-    define("EfiveDanD", fmt(dan["cohens_d"]))
-    define("EfiveDanBF", fmt(bf01(dan)))
     define("EfiveDanTost", fmt(dan["tost_p"], 3))
-    claim(e6["e6dtha"]["tost_p"] < SIG, "dorsal group: TOST p = 0.033")
+    claim(all(bf01(r) > 3 for r in e6.values()), "All four Bayes factors gave moderate evidence for no difference")
     define("EsixVentralD", fmt(e6["e6vtha"]["cohens_d"]))
-    define("EsixVentralBF", fmt(bf01(e6["e6vtha"])))
     define("EsixDorsalD", fmt(e6["e6dtha"]["cohens_d"]))
-    define("EsixDorsalBF", fmt(bf01(e6["e6dtha"])))
-    define("EsixDorsalTost", fmt(e6["e6dtha"]["tost_p"], 3))
     define("EsixTianVentralD", fmt(e6["e6vthatian"]["cohens_d"]))
     define("EsixTianDorsalD", fmt(e6["e6dthatian"]["cohens_d"]))
 
@@ -364,7 +351,6 @@ def exploratory(analysis: Path) -> None:
     claim(min(float(r["p_fdr"]) for r in e3) >= SIG and min(float(r["partial_p_fdr"]) for r in e3) >= SIG,
           "none of the Spearman correlations survived FDR correction")
     define("EthreeMinPfdr", fmt(min(float(r["p_fdr"]) for r in e3), 3))
-    define("EthreeMinPartialPfdr", fmt(min(float(r["partial_p_fdr"]) for r in e3), 3))
     top = max(e3, key=lambda r: abs(float(r["rho"])))
     claim((top["fc"], top["behaviour"]) == ("h4c", "piq_gap") and float(top["rho"]) < 0,
           "the largest was a negative correlation between thalamus--SMN_B connectivity and the goals-and-adaptive-patterns scale")
@@ -374,8 +360,8 @@ def exploratory(analysis: Path) -> None:
     claim({r["behaviour"] for r in e4} == {"lifetime_psychedelics", "meditation_hours"},
           "In the full sample (E4), the correlations with lifetime psychedelic experiences and meditation hours")
     define("EfourMaxAbsRho", ceil_to(max(abs(float(r["rho"])) for r in e4), 2))
-    define("EfourMinPfdr", floor_to(min(float(r["p_fdr"]) for r in e4), 2))
-    define("EfourMinPartialPfdr", floor_to(min(float(r["partial_p_fdr"]) for r in e4), 2))
+    claim(all(float(r["p_fdr"]) >= SIG and float(r["partial_p_fdr"]) >= SIG for r in e4),
+          "Across both groups (E4) ... none passed correction")
 
     # Discussion: H3 seeds against lifetime use (plan list, decision 016) and PERS-S
     plan = [r for r in read_tsv(analysis / EXPL / "e3_bb_users" / "group_desc-e3plan_stats.tsv")

@@ -230,76 +230,82 @@ two effects largely reflect one difference.
 
 \subsection{Sensitivity and robustness}
 
-We then asked how far these results depend on analytic choices. The registered
-checks added lifetime meditation hours as a covariate, repeated H3 and H4
-with two other parcellations and looked for influential observations; we
-added variants with other motion thresholds and exclusions (Methods). The
-conclusions for H1, H2 and H4 were the same in every registered
-sensitivity and robustness analysis (Supplementary \cref{tab:s-sensitivity} and
-\cref{fig:s-sensitivity}). For H3, the amygdala, mPFC and PCC effects kept their
-direction and most of their size in every variant ($d = \SensDmin$--$\SensDmax$), and
-only their FDR verdict moved around the 0.05 line. Adding lifetime
-meditation hours as a covariate left them significant ($p_\mathrm{FDR} =
-\SensMeditationAmyPfdr$, $\SensMeditationMpfcPfdr$ and $\SensMeditationPccPfdr$), as did the full sample at the first-pass
-threshold ($N = \NscannedTotal$, FD 0.5~mm; $p_\mathrm{FDR} = \SensNsixtysevenAmyPfdr$, $\SensNsixtysevenMpfcPfdr$ and
-$\SensNsixtysevenPccPfdr$) and the Schaefer 400 parcellation ($p_\mathrm{FDR} = \SensSchaeferAmyPfdr$,
-$\SensSchaeferMpfcPfdr$ and $\SensSchaeferPccPfdr$; mPFC $d = \SensSchaeferMpfcD$, $\mathrm{BF}_{10} = \SensSchaeferMpfcBFten$). Two variants
-with two further participants excluded for high mean or peak FD ($N = \NreviewCohort$,
-at FD 0.5 and 0.3~mm) gave $p_\mathrm{FDR} = \SensReviewPfdrMin$--$\SensReviewPfdrMax$, and the Power
-264 atlas, whose cortical seeds are 5-mm spheres, kept the direction and
-most of the size ($d = \SensPowerDmin$--$\SensPowerDmax$) but not the FDR verdict
-($p_\mathrm{FDR} = \SensPowerPfdr$). Without the two users whose runs were not
-corrected for susceptibility distortion ($N = \Nnosdc$), the effect sizes were
-unchanged ($d = \SensNosdcDmin$--$\SensNosdcDmax$), with $p_\mathrm{FDR} = \SensNosdcMpfcPfdr$ for the mPFC
-and $\SensNosdcAmyPfdr$ for the amygdala and PCC. No participant was an influential observation
-under the registered criterion (largest internally studentised residual \InfluentialMaxResidual, below
-3.5), so no model was rerun.
+These results could depend on the motion threshold, on who was excluded and
+on the parcellation. The registered checks added lifetime meditation hours as
+a covariate, repeated H3 and H4 with the Schaefer 400 and Power 264
+parcellations instead of Schaefer 200, and looked for influential
+observations. We added variants with other motion thresholds and exclusions,
+including one without the two users whose runs lacked distortion correction
+(Methods). Supplementary \cref{tab:s-sensitivity} and \cref{fig:s-sensitivity}
+give every test in every variant. The conclusions for H1, H2 and H4 were the
+same in all of them. No participant was an influential observation under the
+registered criterion (largest internally studentised residual
+\InfluentialMaxResidual, below 3.5), so no model was rerun.
 
-Taken together, no variant changed the
-conclusions for H1, H2 or H4, and the H3 effect kept its direction and most
-of its size in all seven variants while passing the correction in three of
-them and, for the mPFC, in a fourth.
+Across the variants, the amygdala, mPFC and PCC effects kept their direction
+and a moderate size ($d = \SensDmin$--$\SensDmax$), but whether they passed
+correction depended on the variant. All three passed in three variants
+($p_\mathrm{FDR} \le \SensPassPfdrMax$): with meditation hours as a
+covariate, with all \NscannedTotal{} participants at the first-pass
+threshold of FD 0.5~mm, and with the Schaefer 400 parcellation. With
+Schaefer 400, the mPFC effect was the largest of all variants
+($d = \SensSchaeferMpfcD$, $\mathrm{BF}_{10} = \SensSchaeferMpfcBFten$). In
+the two variants that also excluded participants flagged for high mean or
+peak motion ($N = \NreviewCohort$), all three fell just short of
+significance ($p_\mathrm{FDR} = \SensReviewPfdrMin$--$\SensReviewPfdrMax$).
+The Power 264 atlas, whose cortical seeds are small 5-mm spheres, kept the direction ($d = \SensPowerDmin$--$\SensPowerDmax$), but no
+effect passed correction ($p_\mathrm{FDR} = \SensPowerPfdr$). Without the
+two users whose runs lacked distortion correction ($N = \Nnosdc$), the
+effect sizes stayed close to those of the primary analysis
+($d = \SensNosdcDmin$--$\SensNosdcDmax$, against
+$\HthreeDmin$--$\HthreeDmax$). In this variant, the mPFC effect alone passed
+correction ($p_\mathrm{FDR} = \SensNosdcMpfcPfdr$).
 
 \subsection{Exploratory analyses}
 
-Finally, we extended the comparison in exploratory analyses to the global
-organisation of the network, to the transmodal--unimodal coupling that marks
-the acute state and to the thalamic nuclei, and asked whether connectivity
-scales with the amount of psychedelic experience; these analyses carry no
-confirmatory inference.
-None of the exploratory group comparisons (E1, E2, E5, E6), run with the
-same model and reported in Supplementary \cref{tab:s-e1e2,tab:s-e5,tab:s-e6}, showed a
-difference. Graph measures of the whole-brain network (E1) did not differ:
-modularity was slightly higher in users ($d = \EoneModularityD$; $p_\mathrm{FDR} =
-\EoneModularityPfdr$; $\mathrm{BF}_{01} = \EoneModularityBF$), the opposite direction to the acute
-decrease, and global efficiency, mean strength and the mean participation
-coefficient gave moderate evidence for no difference ($\mathrm{BF}_{01} =
-\EoneBFmin$--$\EoneBFmax$). The participation coefficient of the DMN (E2) was inconclusive
-(DN\_A: $d = \EtwoD$; $p_\mathrm{FDR} = \EtwoPfdr$; $\mathrm{BF}_{01} = \EtwoBF$).
-The transmodal--unimodal signature of the acute state (E5) was absent: the
-mean of the three a priori network pairs differed by $d = \EfiveD$
-($\mathrm{BF}_{01} = \EfiveBF$), and a broad transmodal $\times$ unimodal set
-including the dorsal attention network was equivalent between groups
-($d = \EfiveDanD$; $\mathrm{BF}_{01} = \EfiveDanBF$; TOST $p = \EfiveDanTost$). Splitting the
-thalamus into ventral and dorsal nuclei (E6) revealed no nucleus-specific
-effect hidden in H4c: with the registered thalamic atlas, $d = \EsixVentralD$
-($\mathrm{BF}_{01} = \EsixVentralBF$) for the ventral and $\EsixDorsalD$ ($\mathrm{BF}_{01} =
-\EsixDorsalBF$; TOST $p = \EsixDorsalTost$) for the dorsal group, and the parcellation used by
-the mega-analysis gave the same picture ($d = \EsixTianVentralD$ and $\EsixTianDorsalD$).
+The exploratory analyses extended the comparison beyond the registered
+hypotheses and carry no confirmatory inference (Methods). We first compared
+graph measures of the whole-brain network (E1) and the participation
+coefficient of the DMN (E2; Supplementary \cref{tab:s-e1e2}). A region's
+participation coefficient is high when its connections are spread evenly
+across networks. Modularity was slightly higher in users
+($d = \EoneModularityD$, $\mathrm{BF}_{01} = \EoneModularityBF$), the
+opposite direction to the decrease in modularity under LSD
+\citep{tagliazucchi2016}. Global
+efficiency, mean strength and the mean participation coefficient gave
+moderate evidence for no difference ($\mathrm{BF}_{01} =
+\EoneBFmin$--$\EoneBFmax$). For the DMN, participation was inconclusive
+($d = \EtwoD$, $\mathrm{BF}_{01} = \EtwoBF$).
 
-Connectivity did not scale with psychedelic experience. Within users (E3;
-$N = \NprimaryUsers$), none of the \EthreeCount{} Spearman correlations between the six registered
-connectivity indices and lifetime psychedelic experiences, the two
-Psychological Insight Questionnaire scales or meditation hours survived FDR
-correction (smallest $p_\mathrm{FDR} = \EthreeMinPfdr$; $\EthreeMinPartialPfdr$ for the partial
-correlations controlling for age, sex and mean FD); the largest was a negative
-correlation between thalamus--SMN\_B connectivity and the questionnaire's
-goals-and-adaptive-patterns scale ($\rho = \EthreeTopRho$, uncorrected $p = \EthreeTopP$).
-In the full sample (E4; $N = \Nprimary$), the correlations with lifetime
-psychedelic experiences and meditation hours were all $|\rho| \le \EfourMaxAbsRho$
-($p_\mathrm{FDR} \ge \EfourMinPfdr$; $\ge \EfourMinPartialPfdr$ for the partial correlations). The registered stratification of users by
-primary substance could not be run, because the primary substance was not
-recorded (Methods).
+During drug action, connectivity between transmodal and unimodal networks
+increases \citep{girn2026}. In users at rest, this pattern was absent (E5;
+Supplementary \cref{tab:s-e5}). The mean over three a priori network pairs
+(Methods) differed little ($d = \EfiveD$), with moderate evidence for no
+difference ($\mathrm{BF}_{01} = \EfiveBF$). A broad transmodal $\times$
+unimodal set including the dorsal attention network was also equivalent
+between groups (TOST $p = \EfiveDanTost$). Because H4c averaged over the
+whole thalamus, it could miss a difference confined to some of its nuclei.
+Splitting the thalamus into ventral and dorsal nuclei (E6; Supplementary
+\cref{tab:s-e6}) showed no such difference. With the registered thalamic
+atlas, $d$ was $\EsixVentralD$ for the ventral and $\EsixDorsalD$ for the
+dorsal nuclei, and the parcellation of the mega-analysis gave
+$\EsixTianVentralD$ and $\EsixTianDorsalD$. All four Bayes factors gave
+moderate evidence for no difference.
 
-In sum, no exploratory measure separated the groups, and connectivity did not
-vary with lifetime psychedelic experience after correction.
+We also asked whether connectivity scales with the amount of psychedelic
+experience, as it might if repeated use changed it. Within users (E3;
+$N = \NprimaryUsers$), we correlated the six registered connectivity indices
+with four measures: lifetime psychedelic experiences, the two scales of the
+Psychological Insight Questionnaire and meditation hours. None of the
+\EthreeCount{} Spearman correlations passed FDR correction (smallest
+$p_\mathrm{FDR} = \EthreeMinPfdr$), and neither did the partial correlations
+controlling for age, sex and mean FD. The largest was a negative correlation
+between thalamus--SMN\_B connectivity and the goals-and-adaptive-patterns
+scale ($\rho = \EthreeTopRho$, uncorrected $p = \EthreeTopP$). Across both
+groups (E4; $N = \Nprimary$), correlations with lifetime psychedelic
+experiences and meditation hours were small (all
+$|\rho| \le \EfourMaxAbsRho$), and none passed correction. The registered
+stratification of users by primary substance could not be run, because the
+primary substance was not recorded (Methods). In sum, no exploratory measure
+separated the groups, and connectivity did not scale with psychedelic
+experience.
