@@ -1,0 +1,78 @@
+\section{Definitions of the measures}
+\label{sec:s-measures}
+
+This section defines the quantities whose computation involves a choice
+beyond the textbook formula: the Bayes factor, the equivalence test and the
+graph measures of E1 and E2. Each definition follows the code of the
+analysis repository (\texttt{src/psychedelics\_rs\_fc/stats.py} and
+\texttt{graph.py}).
+
+\paragraph{Bayes factor.} For each test, $t$ is the two-sample Student $t$
+statistic of the unadjusted outcome values, with $\nu = n_\mathrm{u} +
+n_\mathrm{n} - 2$ degrees of freedom and $n_\mathrm{eff} = n_\mathrm{u}
+n_\mathrm{n} / (n_\mathrm{u} + n_\mathrm{n})$, where $n_\mathrm{u}$ and
+$n_\mathrm{n}$ are the numbers of users and non-users. The
+Jeffreys--Zellner--Siow Bayes factor for a group difference
+\citep{rouder2009} is
+\begin{equation}
+\mathrm{BF}_{10} = \frac{\int f_\nu\!\left(t \mid \delta\sqrt{n_\mathrm{eff}}\right)
+\pi(\delta)\,\mathrm{d}\delta}{f_\nu(t \mid 0)}, \qquad
+\mathrm{BF}_{01} = 1 / \mathrm{BF}_{10},
+\label{eq:s-bf}
+\end{equation}
+where $f_\nu(\cdot \mid \lambda)$ is the density of the noncentral $t$
+distribution with noncentrality $\lambda$ and $\delta$ is the standardised
+effect. For two-tailed tests, the prior $\pi(\delta)$ is a Cauchy distribution
+centred on zero with scale $r \in \{0.3, 0.5, \sqrt{2}/2, 1\}$. For the
+one-tailed tests H4a and H4b, it is the same Cauchy distribution restricted to
+$\delta > 0$ and doubled there \citep{morey2014}. The integral is evaluated
+numerically.
+
+\paragraph{Equivalence test.} With $s_\mathrm{p}$ the pooled standard
+deviation of the unadjusted outcome values, the equivalence bound is $\Delta =
+0.5\,s_\mathrm{p}$. Two one-sided Student $t$ tests examine
+$H_{0,1}\colon \mu_\mathrm{u} - \mu_\mathrm{n} \le -\Delta$ and
+$H_{0,2}\colon \mu_\mathrm{u} - \mu_\mathrm{n} \ge \Delta$
+\citep{lakens2017}, and
+\begin{equation}
+p_\mathrm{TOST} = \max(p_1, p_2).
+\label{eq:s-tost}
+\end{equation}
+An effect counts as equivalent to zero within $d = \pm 0.5$ when
+$p_\mathrm{TOST} < 0.05$.
+
+\paragraph{Graph measures.} For each participant, the graph has the $N = 200$
+Schaefer parcels as nodes and weights $w_{ij} = \max(z_{ij}, 0)$, where
+$z_{ij}$ is the Fisher-$z$ connectivity of parcels $i$ and $j$; the diagonal
+is zero and the weights are not rescaled. The strength of node $i$ is $s_i =
+\sum_j w_{ij}$, and mean strength averages it over nodes. Modularity is
+\begin{equation}
+Q = \frac{1}{2m} \sum_{i,j} \left( w_{ij} - \frac{s_i s_j}{2m} \right)
+\delta(c_i, c_j), \qquad 2m = \sum_{i,j} w_{ij},
+\label{eq:s-modularity}
+\end{equation}
+where $c_i$ is the community of node $i$ in a consensus partition
+\citep{lancichinetti2012}, and $\delta(c_i, c_j)$ is 1 when two nodes share a
+community and 0 otherwise. The Louvain algorithm \citep{blondel2008} with
+resolution 1 was run 100 times. The agreement matrix of these partitions,
+which holds the fraction of runs in which two nodes share a community, was
+thresholded at 0.5 and partitioned again by 100 Louvain runs. This step was
+repeated until all runs gave the same partition. The participation
+coefficient of node $i$ \citep{rubinov2010} is
+\begin{equation}
+P_i = 1 - \sum_{k=1}^{17} \left( \frac{s_{ik}}{s_i} \right)^2,
+\qquad s_{ik} = \sum_{j \in k} w_{ij},
+\label{eq:s-participation}
+\end{equation}
+where $k$ runs over the 17 networks of the Schaefer atlas, an a priori
+partition and not the one found by the Louvain algorithm. E1 reports $P_i$
+averaged over all nodes, and E2 averages it over the DN\_A parcels and over
+the Default A, B and C parcels. Global efficiency \citep{rubinov2010} is
+\begin{equation}
+E = \frac{1}{N(N-1)} \sum_{i \ne j} \frac{1}{d_{ij}},
+\label{eq:s-efficiency}
+\end{equation}
+where $d_{ij}$ is the length of the shortest path between nodes $i$ and $j$,
+with the length of each edge set to $1/w_{ij}$. In the sensitivity analysis
+at 10\% density, only the strongest 10\% of edges were kept before the same
+measures were computed.
