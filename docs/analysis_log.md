@@ -19,6 +19,19 @@ before then use the old numbers:
 
 ---
 
+## 2026-11-08 — Derived-data deposit
+
+`make deposit` (`scripts/70_deposit/70_build_deposit.py`) packs the outputs
+the article rests on: 1,700 files of the primary run (64 parcel matrices,
+seed matrices for three atlases, values and results of every test, H3
+whole-brain group maps), 121 tables of the five variants, MANIFEST.tsv and
+README.md; 89 MB, 35.5 MB as zip. Per-participant group, age and sex (7 files:
+`config/participants.tsv` and `qc/motion_matched_sample.tsv` of each run) go in only with
+`--with-participants`; with them, `make_numbers.py` and `make_tables.py`
+run on the deposit alone gave `numbers.tex` and all 17 table bodies
+identical to the committed ones. Not uploaded; what goes public is the
+team's decision.
+
 ## 2026-11-07 — Numbers in the manuscript taken from the outputs
 
 `make reporting` (part of `make all`) writes Table 1, the power analysis and
