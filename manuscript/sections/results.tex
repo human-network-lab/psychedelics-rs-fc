@@ -7,7 +7,7 @@ motion could confound a group comparison of connectivity. Of the \NscannedTotal{
 Methods), \Nprimary{} entered the analysis. The preregistered motion path excludes a participant
 when more than 30\% of their volumes are flagged for framewise displacement
 (FD) above the threshold; at FD 0.3~mm, the threshold the quality-control
-path led to (next paragraph), three participants crossed this rule (two
+path led to, three participants crossed this rule (two
 non-users, one user), leaving \NprimaryUsers{} users and \NprimaryNonusers{} non-users. Users and non-users
 did not differ in age (\SampleAgeUsers{} vs \SampleAgeNonusers{} years), sex (\SampleWomen{} women and \SampleMen{} men in each
 group), mean FD (\SampleFdUsers{} vs \SampleFdNonusers~mm, Welch $p = \SampleFdP$) or the share of flagged
@@ -48,9 +48,10 @@ the correlation weakened but remained ($\rho = \QcfcRho$, $p = \QcfcP$,
 $N = \Nprimary$), the share of edges whose connectivity correlated with motion
 (QC--FC) fell from \QcfcEdgesFirst\% to \QcfcEdges\%, and this edge-wise relation depended
 only weakly on the distance between nodes ($r = \QcfcDistanceR$). Tightening stopped at
-0.3~mm, a deviation from the registered rule described in Methods
-(Supplementary \cref{tab:s-motion} gives the path down to FD 0.2~mm); mean FD is
-a covariate in every model below.
+0.3~mm, a deviation from the registered rule described in Methods. At FD
+0.2~mm the correlation did not change ($\rho = \QcfcFdPointTwoRho$), while ten
+participants exceeded the 30\% rule (Supplementary \cref{tab:s-motion}). Mean
+FD is a covariate in every model below.
 
 \subsection{Confirmatory tests}
 
@@ -133,7 +134,7 @@ Acute psychedelics weaken connectivity within networks \citep{girn2026} and
 change the connectivity of the DMN with other networks
 \citep{roseman2014,tagliazucchi2016}. For users tested at rest, the
 registration made no directional prediction for these DMN measures. No DMN
-test passed correction. Connectivity within DN\_A and between the mPFC and
+test passed false discovery rate (FDR) correction. Connectivity within DN\_A and between the mPFC and
 PCC was higher in users ($d = \HoneAD$ and $\HoneBD$), as was DMN--CON
 connectivity ($d = \HtwoAD$). For these three outcomes, the Bayes factors
 favoured neither a difference nor its absence ($\mathrm{BF}_{01} =
@@ -143,7 +144,7 @@ moderate evidence for no difference ($\mathrm{BF}_{01} = \HtwoBBF$), but the
 estimate was not precise enough to show equivalence within $d = \pm 0.5$.
 The same held when parcels were assigned to the networks through their
 17-network labels, the registered alternative (Supplementary
-\cref{tab:s-alternative}). With this sample,
+\cref{tab:s-alternative}).
 
 H4 was the only network hypothesis with a registered direction. During drug
 action, the caudate and putamen become more strongly coupled with
@@ -248,8 +249,9 @@ covariate, with all \NscannedTotal{} participants at the first-pass
 threshold of FD 0.5~mm, and with the Schaefer 400 parcellation. With
 Schaefer 400, the mPFC effect was the largest of all variants
 ($d = \SensSchaeferMpfcD$, $\mathrm{BF}_{10} = \SensSchaeferMpfcBFten$). In
-the two variants that also excluded participants flagged for high mean or
-peak motion ($N = \NreviewCohort$), all three fell just short of
+the two variants that also excluded the five participants flagged by visual
+review of motion (mean FD $\ge 0.2$~mm or a single-volume FD $\ge 5$~mm; not
+registered; $N = \NreviewCohort$), all three fell just short of
 significance ($p_\mathrm{FDR} = \SensReviewPfdrMin$--$\SensReviewPfdrMax$).
 The Power 264 atlas, whose cortical seeds are small 5-mm spheres, kept the direction ($d = \SensPowerDmin$--$\SensPowerDmax$), but no
 effect passed correction ($p_\mathrm{FDR} = \SensPowerPfdr$). Without the
