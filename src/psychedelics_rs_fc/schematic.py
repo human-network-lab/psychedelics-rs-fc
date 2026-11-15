@@ -37,7 +37,7 @@ REGION_COLORS = {
     "DLPFC": "#8c510a",
     "amygdala": "#c51b7d",
     "caudate": "#004949",
-    "putamen": "#6b6ecf",
+    "putamen": "#e8601c",  # vermilion: apart from the caudate on the axial slice
     "thalamus": "#882255",
     "H3 targets": "#f4bfd1",  # light pink fill under the H3 seeds
 }
