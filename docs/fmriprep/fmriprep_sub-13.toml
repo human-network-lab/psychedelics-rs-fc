@@ -1,3 +1,5 @@
+# Paths of the machine the processing ran on are replaced by <home> (2026-11-16);
+# nothing else in this file is changed.
 [environment]
 cpu_count = 10
 exec_env = "singularity"
@@ -9,24 +11,24 @@ templateflow_version = "24.2.0"
 version = "24.0.1"
 
 [execution]
-bids_dir = "/home/aleksandra/DATA/BOLA/BIDS"
-bids_database_dir = "/home/aleksandra/DATA/BOLA/scripts/work/20250318-143626_26844bc0-317c-447c-ad72-e1ba2e81b3e3/bids_db"
+bids_dir = "<home>/DATA/BOLA/BIDS"
+bids_database_dir = "<home>/DATA/BOLA/scripts/work/20250318-143626_26844bc0-317c-447c-ad72-e1ba2e81b3e3/bids_db"
 bids_description_hash = "9a2843316000fa2bab4fab2384eb01a168ae820a1d42f4caa504aaf0438d057a"
 boilerplate_only = false
 sloppy = false
 debug = []
-fmriprep_dir = "/home/aleksandra/DATA/BOLA/fmriprep_output"
-fs_license_file = "/home/aleksandra/DATA/FSlicense/license.txt"
-fs_subjects_dir = "/home/aleksandra/freesurfer"
-layout = "BIDS Layout: ...home/aleksandra/DATA/BOLA/BIDS | Subjects: 1 | Sessions: 0 | Runs: 2"
-log_dir = "/home/aleksandra/DATA/BOLA/fmriprep_output/logs"
+fmriprep_dir = "<home>/DATA/BOLA/fmriprep_output"
+fs_license_file = "<home>/DATA/FSlicense/license.txt"
+fs_subjects_dir = "<home>/freesurfer"
+layout = "BIDS Layout: ...<home>/DATA/BOLA/BIDS | Subjects: 1 | Sessions: 0 | Runs: 2"
+log_dir = "<home>/DATA/BOLA/fmriprep_output/logs"
 log_level = 25
 low_mem = false
 md_only_boilerplate = true
 notrack = false
 track_carbon = false
 country_code = "CAN"
-output_dir = "/home/aleksandra/DATA/BOLA/fmriprep_output"
+output_dir = "<home>/DATA/BOLA/fmriprep_output"
 me_output_echos = false
 aggr_ses_reports = 4
 output_layout = "bids"
@@ -34,8 +36,8 @@ output_spaces = "T1w MNI152NLin2009cAsym:res-native"
 reports_only = false
 run_uuid = "20250318-143626_26844bc0-317c-447c-ad72-e1ba2e81b3e3"
 participant_label = [ "13",]
-templateflow_home = "/home/aleksandra/.cache/templateflow"
-work_dir = "/home/aleksandra/DATA/BOLA/scripts/work"
+templateflow_home = "<home>/.cache/templateflow"
+work_dir = "<home>/DATA/BOLA/scripts/work"
 write_graph = false
 
 [workflow]
@@ -84,8 +86,8 @@ numpy = 9206
 [execution.derivatives]
 
 [execution.dataset_links]
-raw = "/home/aleksandra/DATA/BOLA/BIDS"
-templateflow = "/home/aleksandra/.cache/templateflow"
+raw = "<home>/DATA/BOLA/BIDS"
+templateflow = "<home>/.cache/templateflow"
 
 [nipype.plugin_args]
 maxtasksperchild = 1
