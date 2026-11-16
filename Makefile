@@ -114,7 +114,8 @@ exploratory:
 
 # Sensitivity variants (config/variants/*.yaml inherit config/config.yaml).
 # fd05 and fd02 denoise at their own FD threshold; n67 reuses fd05's denoising
-# and FC, fd03 reuses the primary run's (paths.upstream, 03_link_upstream.py).
+# and FC, fd03 and nosdc reuse the primary run's (paths.upstream,
+# 03_link_upstream.py).
 V := config/variants
 
 sensitivity: sensitivity-fd05 sensitivity-n67 sensitivity-fd03 sensitivity-fd02 sensitivity-nosdc

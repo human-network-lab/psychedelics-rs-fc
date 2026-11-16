@@ -16,6 +16,11 @@ make           # supplement.pdf, then main.pdf (it cites SI labels)
 make watch     # rebuild main.pdf on every save
 ```
 
+`make si-tables numbers ANALYSIS=/path/to/deposit` rebuilds the tables and
+numbers from the derived-data deposit (`make deposit --with-participants` in
+the analysis repository) instead of `../outputs*`. The PDFs need a TeX
+distribution with `latexmk` and REVTeX 4.2.
+
 Results, Discussion, Methods and the SI text quote results only through the macros of
 `numbers.tex` (`$d = \HthreeDmin$--$\HthreeDmax$`); `make_numbers.py` also stops with the
 sentence when a statement in words ("three passed FDR correction") no longer

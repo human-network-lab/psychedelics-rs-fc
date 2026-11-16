@@ -11,6 +11,35 @@ The registered text is mirrored verbatim in
 `preregistration/osf_28mjc_registered.md`; every deviation or addition is
 listed in `docs/deviations.md`.
 
+## What is tested
+
+Functional connectivity (FC) is the Pearson correlation between denoised
+BOLD time series, Fisher-z transformed. Every confirmatory test is an ANCOVA
+of the FC index on group with age, sex and mean framewise displacement (FD,
+head motion) as covariates, with a permutation test, Bayes factors (BF) and
+an equivalence test (TOST) alongside; p-values are FDR-corrected within each
+family (`src/psychedelics_rs_fc/stats.py`).
+
+- **H1** within-default-mode-network FC: the DN_A network of the Schaefer
+  17-network parcellation (H1a) and the mPFC–PCC pair (H1b) differ between
+  users and non-users.
+- **H2** FC between the default mode network (DMN) and the control network
+  (H2a) and the salience / ventral attention network (H2b) differs between
+  groups.
+- **H3** seed-to-target FC of five emotional-processing seeds (amygdala,
+  dACC, DLPFC, mPFC, PCC) differs between groups; the seed-to-voxel maps are
+  descriptive.
+- **H4** FC between subcortical seeds and the sensorimotor network (SMN_B):
+  higher in users for the caudate (H4a) and the putamen (H4b, one-tailed); a
+  null-replication test for the thalamus (H4c, BF01 as the primary quantity).
+- **E1–E6**, exploratory: graph measures (E1), DMN participation (E2),
+  brain–behaviour correlations within users (E3) and in the full sample
+  (E4), transmodal–unimodal FC (E5), thalamic nuclei (E6).
+
+Registered sensitivity analyses: meditation hours as an added covariate,
+Schaefer 400 and Power 264 instead of Schaefer 200, the influential-observation
+check, and the motion-path variants of the table below.
+
 ## Status
 
 Complete for the preprint. Preprocessing and motion QC (§4.1), the
@@ -33,6 +62,14 @@ reasonable request. The behavioural table used in E3–E4 and Table 1
 (`participants_data_final.csv`) is public on OSF (https://osf.io/46gmu).
 Paths to both are set in `config/config.yaml`. What the derivatives record
 about the fMRIPrep run is summarised in `docs/fmriprep/`.
+
+A full rerun needs a third input: the original study's scheduling sheet
+(`subjects.source_xlsx`, not public), from which
+`scripts/00_setup/01_make_participants_tsv.py` builds the gitignored
+`config/participants.tsv` (group, age and sex per participant;
+`docs/data_dictionary.md`, decision 007). Without the derivatives and the
+sheet, every number and table of the article can still be rebuilt from the
+derived-data deposit (`make deposit` with `--with-participants`, below).
 
 ## Running the analysis
 
@@ -59,8 +96,46 @@ upstream folder (decisions 011, 017; table below). `environment.lock.yml`
 records the exact package versions used for the reported results (a conda
 export from macOS arm64); `constraints.txt` pins the same Python package versions for a pip install on
 any platform (`pip install -c constraints.txt -e ".[dev]"`), and the
-continuous integration tests run with them. Setup details and conventions:
-`CONTRIBUTING.md`.
+continuous integration tests run with them; to match the reported numbers,
+use one of these two rather than `environment.yml` alone. Setup details and
+conventions: `CONTRIBUTING.md`.
+
+A full run (`make all robustness wholebrain exploratory`) takes about 2 h on
+an Apple M1 Pro (16 GB); each of the two variants that denoise on their own
+(`fd05`, `fd02`) about 1.5 h. Disk: about 20 GB for the primary outputs and
+16–19 GB for each self-denoising variant, most of it the denoised 4D data in
+`cleaned/`, which scripts 20, 22, 35 and 44 read and script 11 regenerates.
+The per-subject scripts (10, 11, 20, 21, 22) take `--subject sub-01` to run
+one participant.
+
+## Layout
+
+```
+scripts/                numbered in run order; folders are stages (order: Makefile header)
+  00_setup/             participant table (01), OSF registration export (02), variant links (03),
+                        input manifest (04); 00 trims a fresh fMRIPrep download
+  10_preprocessing/     confound regression (10), scrubbing and band-pass (11)
+  20_fc/                parcel and seed timeseries, FC matrices (20–22)
+  30_qc/                motion summary (30), QC-FC (31), group matching (32), effective DOF (33);
+                        optional plots (35–38)
+  40_confirmatory/      H1–H4 (40–43), whole-brain maps (44), sensitivity checks (45–46) — locked
+  50_exploratory/       E1–E6 (50–55)
+  60_reporting/         values the manuscript reports: Table 1 (60), power (61), motion path (62),
+                        Cohen's d per H3 target (63), largest residual per test (64)
+  70_deposit/           derived-data deposit (70)
+src/psychedelics_rs_fc/ the library: config, io, registered, confounds, denoise, parcellation, fc,
+                        qc, seeds, network, graph, stats, participants, report, plotting, schematic,
+                        provenance, manifest, deposit
+tests/                  pytest unit tests of the library
+notebooks/              results as in the manuscript (00–11); archive/: the earlier QC review
+reports/                figures and tables written by the notebooks
+manuscript/             article and SI (REVTeX); numbers and tables generated from outputs*/
+preregistration/        registered OSF text (authoritative), the working amendment and its PDF
+config/                 config.template.yaml and variants/; config.yaml and participants.tsv are local
+docs/                   analysis log, decisions, deviations, data dictionary, naming and style
+                        guides, fMRIPrep notes, input manifest
+outputs/, outputs_*/    pipeline outputs, primary and variants — never committed
+```
 
 ## Sensitivity variants
 
@@ -109,7 +184,11 @@ Each make stage ends by adding an entry to `provenance.json` in the outputs
 folder of the active config: the commit (and whether tracked files had local
 changes), the time, the Python and package versions, and the config files
 with their checksums. The outputs behind the preprint were produced before
-this record existed; their runs are dated in `docs/analysis_log.md`.
+this record existed; their runs are dated in `docs/analysis_log.md`. On
+2026-11-07 the whole pipeline was re-run from the fMRIPrep derivatives into
+a fresh folder: 2,593 result files identical to the reported ones, the
+variants identical, `participants.tsv` rebuilt byte-identical
+(`docs/analysis_log.md`, entry of 2026-11-07).
 
 ## Checking a copy of the data
 
@@ -155,10 +234,25 @@ tests); `notebooks/01–11` present every result as in the manuscript: sample, m
 QC, H1–H4, sensitivity analyses and the exploratory analyses E1–E6. They only
 read what the scripts wrote to `outputs/` and the variant folders `outputs_*/`
 (nothing is recomputed), run in
-under a minute (`make notebooks`, after `make kernel` once) and write the
-figures to `reports/figures/` (SVG, PNG, PDF) and the tables to `reports/tables/`.
+about two and a half minutes on an Apple M1 Pro (`make notebooks`, after
+`make kernel` once) and write the figures to `reports/figures/` (SVG, PNG,
+PDF) and the tables to `reports/tables/`.
 The executed notebooks are committed, so the results can be read on GitHub
 without running anything.
+
+## Documentation
+
+- `docs/analysis_log.md` — a dated entry for every result that feeds the paper, newest first
+- `docs/decisions/` — one note per analysis choice (001–018); `docs/deviations.md` — every
+  departure from or addition to the registered text
+- `docs/data_dictionary.md` — columns of the inputs and of the output tables
+- `docs/naming.md`, `docs/style.md` — file names and code style; `CONTRIBUTING.md` — setup,
+  branches, the confirmatory lock
+- `docs/fmriprep/` — what the derivatives record about the fMRIPrep run;
+  `docs/input_manifest.tsv` — checksums of the inputs; `docs/audit_2026-10-29.md` — a
+  historical code audit
+- `preregistration/README.md` — the three preregistration files; `manuscript/README.md` —
+  building the article
 
 ## Licence and citation
 
