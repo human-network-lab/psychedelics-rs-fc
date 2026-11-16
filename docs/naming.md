@@ -63,11 +63,15 @@ Two widths of the subject ID coexist (decision 002): fMRIPrep folders,
 
 Follow fMRIPrep output naming exactly. Do not rename derivative files.
 
-### Confound regressors
+### Confound regressors and denoised BOLD
 
 ```
-sub-[NNN]_task-rest_desc-confounds_regressors.tsv
+sub-[NNN]_task-rest_desc-confounds_regressors.tsv    outputs/confounds/ (script 11)
+sub-[NNN]_task-rest_desc-cleaned_bold.nii.gz         outputs/cleaned/ (script 11)
 ```
+
+Script 11 also writes `outputs/confounds/scrub_summary.tsv`, one row per
+subject (flagged volumes; a fixed name, see below).
 
 ### Parcel timeseries
 
@@ -96,7 +100,9 @@ sub-[NNN]_task-rest_atlas-[name]_desc-h3targets_timeseries.tsv
 ```
 
 The voxel overlap between H3 seeds and targets (decision 010) is written
-once per atlas: `group_atlas-[name]_desc-h3overlap_voxels.tsv`.
+once per atlas: `group_atlas-[name]_desc-h3overlap_voxels.tsv`. The Power 264
+spheres assigned to Schaefer 200 parcels (H4 robustness):
+`group_atlas-power264_desc-schaefer200_assignment.tsv` in `outputs/timeseries/`.
 
 ### Seed-to-parcel FC
 
@@ -104,19 +110,56 @@ once per atlas: `group_atlas-[name]_desc-h3overlap_voxels.tsv`.
 sub-[NNN]_task-rest_seed-[label]_atlas-[name]_metric-pearson_seedfc.tsv
 ```
 
+### Per-subject values of an analysis
+
+```
+group_desc-[analysis]_values.tsv
+```
+
+One row per participant, one column per outcome of the analysis
+(`group_desc-h1_values.tsv`: `sub`, `h1a`, `h1b`; the `h2` file also holds
+`h2acollapse` and `h2bcollapse`, the `h3` file the `…overlap` variants).
+
 ### Group-level results
 
 ```
-group_desc-[hypothesis-label]_stats.tsv
+group_desc-[outcome]_stats.tsv                one outcome per file (H1, H2)
+group_seed-[seed]_desc-[target]_stats.tsv     one seed per file (H3: desc-roi; H4: desc-smnb)
+group_desc-[family][variant]_stats.tsv        one family per file
 ```
 
-Examples:
-- `group_desc-h1a_stats.tsv`
-- `group_seed-caudate_desc-smnb_stats.tsv`
-
+Family files in use: the registered alternatives `h2collapse`, `h3overlap`
+and `h4twotailed` (next to the primary files); `h1meditation` …
+`h4meditation` (`confirmatory/sensitivity_meditation/`); `h1influential` …
+`h4influential` and `group_desc-influential_subjects.tsv`
+(`confirmatory/sensitivity_influential/`); `e1`, `e1density10`, `e2`,
+`e2density10`, `e3`, `e3plan`, `e3pers`, `e4`, `e4plan`, `e4pers`, `e5`,
+`e5pairs`, `e5broad`, `e6saranathan`, `e6tian` (`exploratory/`).
 Robustness atlases (§4.2) write the same filenames into
 `outputs/confirmatory/h{3,4}_*/robustness/[atlas]/`, so primary results are
 never overwritten.
+
+### Whole-brain maps (script 44)
+
+```
+sub-[NNN]_task-rest_seed-[seed]_metric-pearson_desc-voxel_seedfc.nii.gz   outputs/seed_voxel/
+group_desc-brainmask_mask.nii.gz
+group_seed-[seed]_desc-wholebrain_[tstat|tfce|logpfwe].nii.gz
+group_desc-wholebrain_summary.tsv
+```
+
+The group files live in `outputs/confirmatory/h3_seed_emotional/wholebrain/`.
+
+### Fixed names (the exception)
+
+The QC and reporting tables have fixed, descriptive names, one file per
+quantity, without entities: `outputs/confounds/scrub_summary.tsv`;
+`outputs/qc/motion_summary.tsv`, `qcfc_summary.tsv`,
+`group_desc-qcfc_matrix.tsv`, `motion_match_log.tsv`,
+`motion_matched_sample.tsv`, `effective_dof.tsv`;
+`outputs/reporting/sample_characteristics.tsv`, `power.tsv`,
+`motion_rule_path.tsv`, `h3_target_effects.tsv`, `influential_residuals.tsv`.
+Their columns are in `data_dictionary.md`.
 
 ### Figures
 
@@ -134,19 +177,10 @@ Example: `fig-03_h1-within-dmn.svg`
 
 ## Script naming
 
-Scripts in `scripts/` are numbered in execution order; each stage folder
-carries the first number of its range:
-
-| Range | Folder | Stage |
-|---|---|---|
-| `00–09` | `00_setup/` | Participant table, OSF registration export, variant links, input manifest; optional fMRIPrep trimming |
-| `10–19` | `10_preprocessing/` | Confound regression, scrubbing, band-pass |
-| `20–29` | `20_fc/` | Parcel and seed timeseries, FC matrices |
-| `30–39` | `30_qc/` | Motion QC, QC-FC, group matching, effective DOF (30–34); optional plots (35–39) |
-| `40–49` | `40_confirmatory/` | H1–H4 (40–43, preregistered), whole-brain maps (44), sensitivity checks (45–46) |
-| `50–59` | `50_exploratory/` | E1–E6 |
-| `60–69` | `60_reporting/` | Values the manuscript reports (Table 1, power, motion path, Cohen's d per H3 target, largest residual per test) |
-| `70–79` | `70_deposit/` | Derived-data deposit |
+Scripts in `scripts/` are numbered in execution order and each stage folder
+carries the first number of its range (`00_setup/` holds 00–09, and so on);
+the folders and what each stage writes are the tree in `README.md`, the run
+order is the header of the `Makefile`.
 
 Format: `##_verb_description.py`
 Examples: `10_confound_regression.py`, `40_h1_within_dmn.py`, `55_e6_thalamic_nuclei.py`

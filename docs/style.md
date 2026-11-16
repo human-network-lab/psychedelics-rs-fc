@@ -172,6 +172,6 @@ docstring.
   wherever randomness enters — never a bare `np.random` call without it.
 - Don't mutate inputs in place unless the function name says so
   (`_inplace` suffix); return new arrays/frames.
-- The scripts in `scripts/40_confirmatory/` (40–46) are locked to
-  the preregistration — do not change their statistical logic without a
-  PI decision logged in `docs/decisions/`.
+- The scripts in `scripts/40_confirmatory/` (40–46) are locked to the
+  preregistration (`CONTRIBUTING.md` §4; shape-only changes with
+  byte-identical outputs: decision 018).
