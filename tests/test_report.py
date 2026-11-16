@@ -78,10 +78,25 @@ def test_plot_overview_returns_figure():
     assert isinstance(report.plot_overview(stats), Figure)
 
 
-def test_cohens_d_pooled():
-    users = pd.Series([2.0, 3.0, 4.0])
-    nonusers = pd.Series([1.0, 2.0, 3.0])
-    assert report.cohens_d(users, nonusers) == pytest.approx(1.0)
+def test_h3_target_effects_reads_grid(tmp_path):
+    pairs = [
+        (seed, target)
+        for seed in report.H3_SEEDS
+        for target in report.H3_TARGET_LABELS
+        if (seed, target) != ("amygdala", "amygdala")
+    ]
+    rows = [
+        {"seed": s, "target": t, "cohens_d": 0.1 * i} for i, (s, t) in enumerate(pairs)
+    ]
+    (tmp_path / "reporting").mkdir()
+    pd.DataFrame(rows).to_csv(
+        tmp_path / "reporting" / "h3_target_effects.tsv", sep="\t", index=False
+    )
+    grid = report.h3_target_effects(tmp_path)
+    assert list(grid.index) == report.H3_SEEDS
+    assert list(grid.columns) == list(report.H3_TARGET_LABELS)
+    assert np.isnan(grid.loc["amygdala", "amygdala"])
+    assert int(grid.notna().sum().sum()) == len(rows)
 
 
 def test_plot_h3_figure_returns_figure():

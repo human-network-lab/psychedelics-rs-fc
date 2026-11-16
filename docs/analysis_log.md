@@ -34,9 +34,34 @@ robustness atlases and H3 seed-to-voxel maps: 2026-10-30; FD 0.2 motion path:
 2026-10-31; effective degrees of freedom: 2026-11-01; E3–E4 plan inputs and
 PERS-S: 2026-11-05; variant without distortion correction and the rerun from
 scratch: 2026-11-07; manuscript numbers and the deposit: 2026-11-07 and
-2026-11-08.
+2026-11-08; per-target H3 effects and largest residuals as outputs:
+2026-11-16.
 
 ---
+
+## 2026-11-16 — Per-target H3 effects and largest residuals written by the pipeline
+
+Two values the article reported without a file in `outputs/` now have one,
+with a single implementation each (`make reporting`, scripts 63 and 64):
+
+- `outputs/reporting/h3_target_effects.tsv` (`scripts/60_reporting/63_h3_target_effects.py`):
+  unadjusted Cohen's d with 95% CI per H3 seed and Harvard–Oxford target,
+  `stats.cohens_d_ci`, the function of the confirmatory tests. Fig. 3b
+  (`report.h3_target_effects`), notebook 05, the SI table of per-target effects
+  and the Results macros read it; before, `report.py`, notebook 05 and
+  `manuscript/supplement/make_tables.py` each computed it.
+- `outputs/reporting/influential_residuals.tsv` (`scripts/60_reporting/64_influential_residuals.py`):
+  the largest internally studentised ANCOVA residual per confirmatory outcome
+  and its participant, `stats.studentised_residuals` (the quantity behind
+  `influential_subjects` of script 46, which is unchanged). The SI table of
+  influential observations and `\InfluentialMaxResidual` read it; before,
+  `make_tables.py` refitted the ANCOVA with its own matrix inversion.
+
+Check: `numbers.tex`, Tables 1–2 and every SI table are byte-identical before
+and after; the 34 per-target d agree with the old pooled formula to 1e-15 and
+the 12 residuals to 1e-14, same participants; `fig-00c` unchanged, `fig-05b`
+(not in the article) has its columns in the order of Fig. 3b. `make deposit`
+packs the two files with the rest of `outputs/reporting/`.
 
 ## 2026-11-08 — Derived-data deposit
 

@@ -145,7 +145,7 @@ carries the first number of its range:
 | `30–39` | `30_qc/` | Motion QC, QC-FC, group matching, effective DOF (30–34); optional plots (35–39) |
 | `40–49` | `40_confirmatory/` | H1–H4 (40–43, preregistered), whole-brain maps (44), sensitivity checks (45–46) |
 | `50–59` | `50_exploratory/` | E1–E6 |
-| `60–69` | `60_reporting/` | Values the manuscript reports (Table 1, power, motion path) |
+| `60–69` | `60_reporting/` | Values the manuscript reports (Table 1, power, motion path, Cohen's d per H3 target, largest residual per test) |
 | `70–79` | `70_deposit/` | Derived-data deposit |
 
 Format: `##_verb_description.py`

@@ -5,14 +5,15 @@ Usage: python supplement/make_tables.py ..  (`make si-tables`)
 The SI tables go to supplement/tables/, Tables 1 and 2 of the main text to
 tables/.
 
-Reads only files under the analysis repository's outputs*/ and config/ folders,
-so every number in the SI tables comes from there. Standard library only.
+Reads only files under the analysis repository's outputs*/ and config/ folders
+and formats them, so every number in the tables comes from there and no
+statistic is computed here. Standard library only.
 """
 
 import csv
 import sys
 from pathlib import Path
-from statistics import mean, stdev, variance
+from statistics import mean, stdev
 
 OUT_DIR = Path(__file__).parent / "tables"
 MAIN_DIR = Path(__file__).parents[1] / "tables"
@@ -39,6 +40,7 @@ def num(x: float, digits: int = 2) -> str:
 
 
 CONF = Path("outputs") / "confirmatory"
+REPORTING = Path("outputs") / "reporting"  # scripts/60_reporting
 # (row label, stats file under outputs/confirmatory, outcome); dagger = one-tailed
 CONFIRMATORY = [
     ("H1a within-DN\\_A", "h1_within_dmn/group_desc-h1a_stats.tsv", "h1a"),
@@ -122,6 +124,7 @@ def alternative_table(analysis: Path) -> str:
 
 
 H3_SEEDS = ("amygdala", "dACC", "DLPFC", "mPFC", "PCC")
+# column order of the per-target table
 H3_TARGETS = ("ACC", "FMC", "frontalpole", "MFG", "fusiform", "parahippocampal", "amygdala")
 # Harvard-Oxford label (25%, cortical / subcortical) at each whole-brain peak,
 # looked up with nilearn on 2026-11-04; same as docs/analysis_log.md (2026-10-30).
@@ -141,26 +144,11 @@ def primary_cohort(analysis: Path) -> dict[str, str]:
     return {r["sub"]: groups[r["sub"]] for r in motion if r["excluded"] == "False"}
 
 
-def pooled_d(users: list[float], nonusers: list[float]) -> float:
-    """Cohen's d as in notebook 05 (users - non-users, pooled SD)."""
-    nu, nn = len(users), len(nonusers)
-    pooled = ((nu - 1) * variance(users) + (nn - 1) * variance(nonusers)) / (nu + nn - 2)
-    return (mean(users) - mean(nonusers)) / pooled**0.5
-
-
 def h3_target_d(analysis: Path) -> dict[str, dict[str, float | None]]:
-    """Unadjusted Cohen's d per seed and target (None: the seed's own region)."""
-    cohort = primary_cohort(analysis)
-    effects = {}
-    for seed in H3_SEEDS:
-        z = {t: {"users": [], "nonusers": []} for t in H3_TARGETS}
-        for sub, group in cohort.items():
-            name = f"sub-{int(sub[4:]):03d}_task-rest_seed-{seed}_atlas-schaefer200-17networks_metric-pearson_seedfc.tsv"
-            for r in read_tsv(analysis / "outputs" / "seed_fc" / name):
-                if r["target_set"] == "harvardoxford-exclusive" and r["target"] in z:
-                    z[r["target"]][group].append(float(r["z"]))
-        effects[seed] = {t: pooled_d(v["users"], v["nonusers"]) if v["users"] else None for t, v in z.items()}
-    return effects
+    """Unadjusted Cohen's d per seed and target (script 63; None: the seed's own region)."""
+    rows = read_tsv(analysis / REPORTING / "h3_target_effects.tsv")
+    d = {(r["seed"], r["target"]): float(r["cohens_d"]) for r in rows}
+    return {seed: {t: d.get((seed, t)) for t in H3_TARGETS} for seed in H3_SEEDS}
 
 
 def h3targets_table(analysis: Path) -> str:
@@ -275,70 +263,19 @@ def atlases_table(analysis: Path) -> str:
     return group_rows(sections, 10)
 
 
-# Influential observations (registered check, script 46): internally studentised
-# ANCOVA residuals, recomputed here with the design of stats.build_design_matrix.
-INFLUENTIAL_VALUES = {
-    "h1": "h1_within_dmn/group_desc-h1_values.tsv",
-    "h2": "h2_dmn_between/group_desc-h2_values.tsv",
-    "h3": "h3_seed_emotional/group_desc-h3_values.tsv",
-    "h4": "h4_subcortical/group_desc-h4_values.tsv",
-}
-
-
-def _solve_inverse(a: list[list[float]]) -> list[list[float]]:
-    n = len(a)
-    m = [row[:] + [float(i == j) for j in range(n)] for i, row in enumerate(a)]
-    for c in range(n):
-        piv = max(range(c, n), key=lambda r: abs(m[r][c]))
-        m[c], m[piv] = m[piv], m[c]
-        d = m[c][c]
-        m[c] = [v / d for v in m[c]]
-        for r in range(n):
-            if r != c and m[r][c]:
-                f = m[r][c]
-                m[r] = [vr - f * vc for vr, vc in zip(m[r], m[c])]
-    return [row[n:] for row in m]
-
-
-def studentised_residuals(y: list[float], x: list[list[float]]) -> list[float]:
-    n, k = len(x), len(x[0])
-    xtx = [[sum(x[i][a] * x[i][b] for i in range(n)) for b in range(k)] for a in range(k)]
-    inv = _solve_inverse(xtx)
-    xty = [sum(x[i][a] * y[i] for i in range(n)) for a in range(k)]
-    beta = [sum(inv[a][b] * xty[b] for b in range(k)) for a in range(k)]
-    resid = [y[i] - sum(x[i][a] * beta[a] for a in range(k)) for i in range(n)]
-    s2 = sum(e * e for e in resid) / (n - k)
-    hat = [sum(x[i][a] * inv[a][b] * x[i][b] for a in range(k) for b in range(k)) for i in range(n)]
-    return [resid[i] / (s2 * (1 - hat[i])) ** 0.5 for i in range(n)]
-
-
+# Influential observations (registered check, script 46): the largest residual of
+# each test from script 64, the number of flagged participants from script 46.
 def influential_rows(analysis: Path) -> list[tuple[str, float, str, int]]:
     """Per confirmatory test: label, largest |residual| (signed), its participant, n flagged."""
-    people = {r["sub"]: r for r in read_tsv(analysis / "config" / "participants.tsv")}
-    motion = {r["sub"]: r for r in read_tsv(analysis / "outputs" / "qc" / "motion_summary.tsv") if r["excluded"] == "False"}
-    infl = {}
-    for key in INFLUENTIAL_VALUES:
-        for r in read_tsv(analysis / CONF / "sensitivity_influential" / f"group_desc-{key}influential_stats.tsv"):
-            infl[r["outcome"]] = r
-    rows = []
-    for label, path, outcome in CONFIRMATORY:
-        key = path.split("_")[0]
-        values = [r for r in read_tsv(analysis / CONF / INFLUENTIAL_VALUES[key]) if r["sub"] in motion]
-        y = [float(r[outcome]) for r in values]
-        x = [
-            [
-                1.0,
-                float(people[r["sub"]]["group"] == "users"),
-                float(people[r["sub"]]["age"]),
-                float(people[r["sub"]]["sex"] == "M"),
-                float(motion[r["sub"]]["mean_fd"]),
-            ]
-            for r in values
-        ]
-        z = studentised_residuals(y, x)
-        i = max(range(len(z)), key=lambda j: abs(z[j]))
-        rows.append((label, z[i], values[i]["sub"], int(float(infl[outcome]["n_influential"]))))
-    return rows
+    largest = {r["outcome"]: r for r in read_tsv(analysis / REPORTING / "influential_residuals.tsv")}
+    flagged = {}
+    for family in ("h1", "h2", "h3", "h4"):
+        path = analysis / CONF / "sensitivity_influential" / f"group_desc-{family}influential_stats.tsv"
+        flagged.update({r["outcome"]: int(float(r["n_influential"])) for r in read_tsv(path)})
+    return [
+        (label, float(largest[outcome]["residual"]), largest[outcome]["sub"], flagged[outcome])
+        for label, _, outcome in CONFIRMATORY
+    ]
 
 
 def influential_table(analysis: Path) -> str:
@@ -511,7 +448,7 @@ def sample_cell(r: dict, group: str, digits: int) -> str:
 
 
 def sample_table(analysis: Path) -> str:
-    rows = {r["variable"]: r for r in read_tsv(analysis / "outputs" / "reporting" / "sample_characteristics.tsv")}
+    rows = {r["variable"]: r for r in read_tsv(analysis / REPORTING / "sample_characteristics.tsv")}
     lines = []
     for label, variable, digits in SAMPLE_TABLE:
         if variable is None:
