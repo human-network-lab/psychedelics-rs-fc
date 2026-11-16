@@ -28,8 +28,6 @@ from pathlib import Path
 
 import pandas as pd
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "src"))
-
 from psychedelics_rs_fc.config import load_config
 from psychedelics_rs_fc.io import RAW_CONFOUNDS_SUFFIX, find_subjects
 from psychedelics_rs_fc.qc import (

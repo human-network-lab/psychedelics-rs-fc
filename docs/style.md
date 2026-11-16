@@ -114,6 +114,11 @@ These are hard rules in this repo, not style preferences:
   derivative filename with `make_filename` from
   `src/psychedelics_rs_fc/io.py`, so the BIDS-like grammar in
   `naming.md` stays in one place.
+- **Read and write tables through `io.py`.** `read_fc`, `read_timeseries`,
+  `read_seed_fc` and `read_values` read the per-subject derivatives,
+  `write_table` writes a group-level table (name from `make_filename`, one
+  "wrote" line); a script carries no `read_csv` of a derivative and no
+  `to_csv` of a group table of its own.
 - Use `pathlib.Path`, not `os.path` or string concatenation, for path
   manipulation.
 
@@ -134,7 +139,12 @@ out = make_filename(sub=n, atlas=atlas, metric="pearson", suffix="fc", ext="tsv"
   matching test in `tests/`. Full docstrings + type hints.
 - **`scripts/`** — numbered, standalone, CLI-runnable pipeline steps.
   They orchestrate `src/` functions; they should contain little logic
-  of their own. Read inputs from disk, write outputs to disk.
+  of their own. Read inputs from disk, write outputs to disk. What every
+  analysis script shares lives in the library, once: the cohort
+  (`participants.load_cohort`), the registered covariates, families and
+  tails (`registered.py`), the statistics settings of the config
+  (`config.stats_settings`, unpacked into `compare_*`). Scripts import the
+  installed package (`pip install -e .`); there is no `sys.path` juggling.
 - **`notebooks/`** — `00–11` present the results as in the manuscript: they
   read `outputs/`, compute no statistic, and write figures and tables with
   `src/psychedelics_rs_fc/report.py`. Exploration goes in

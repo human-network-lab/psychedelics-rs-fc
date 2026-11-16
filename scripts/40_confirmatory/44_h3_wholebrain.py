@@ -35,7 +35,6 @@ See: preregistration_amendment.md §3 H3 (supplementary)
 """
 
 import argparse
-import sys
 from pathlib import Path
 
 import nibabel as nib
@@ -43,16 +42,13 @@ import numpy as np
 import pandas as pd
 from nilearn.glm.second_level import non_parametric_inference
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "src"))
-
 from psychedelics_rs_fc.config import load_config
 from psychedelics_rs_fc.io import MASK_SUFFIX, make_filename
-from psychedelics_rs_fc.participants import build_analysis_cohort
+from psychedelics_rs_fc.participants import load_cohort
+from psychedelics_rs_fc.registered import COVARIATES, H3_SEEDS
 from psychedelics_rs_fc.seeds import seed_to_voxel_fc
 from psychedelics_rs_fc.stats import build_design_matrix
 
-COVARIATES = ["age", "sex", "mean_fd"]
-SEEDS = ["amygdala", "dACC", "DLPFC", "mPFC", "PCC"]
 SEED_ATLAS = "schaefer200-17networks"
 SMOOTHING_FWHM_MM = 6.0
 N_PERM_PREREGISTERED = 5000
@@ -83,7 +79,7 @@ def write_subject_maps(
                 suffix="seedfc",
                 ext="nii.gz",
             )
-            for seed in SEEDS
+            for seed in H3_SEEDS
         }
         if all(path.exists() for path in paths.values()):
             continue
@@ -126,11 +122,7 @@ def run(config: dict, n_perm: int) -> None:
     out_dir.mkdir(parents=True, exist_ok=True)
     stats_config = config["statistics"]
 
-    cohort = build_analysis_cohort(
-        pd.read_csv(config["subjects"]["file"], sep="\t"),
-        pd.read_csv(outputs_dir / "qc" / "motion_summary.tsv", sep="\t"),
-        config["subjects"]["exclude"],
-    )
+    cohort = load_cohort(config)
     subjects = cohort["sub"].tolist()
     mask_img = group_brain_mask(fmriprep_dir, subjects)
     nib.save(
@@ -150,7 +142,7 @@ def run(config: dict, n_perm: int) -> None:
         .reset_index(drop=True)
     )
     rows = []
-    for seed in SEEDS:
+    for seed in H3_SEEDS:
         maps = [
             str(
                 voxel_dir

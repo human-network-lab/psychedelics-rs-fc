@@ -21,9 +21,9 @@ scripts/                numbered in run order; folders are stages (see Makefile)
   60_reporting/         values the manuscript reports (Table 1, power, motion path,
                         Cohen's d per H3 target, largest residual per test)
   70_deposit/           derived-data deposit (make deposit)
-src/psychedelics_rs_fc/ reusable library (config, io, confounds, denoise, parcellation, fc, qc,
-                        seeds, network, graph, stats, participants, report, plotting, schematic,
-                        provenance, manifest, deposit)
+src/psychedelics_rs_fc/ reusable library (config, io, registered, confounds, denoise, parcellation,
+                        fc, qc, seeds, network, graph, stats, participants, report, plotting,
+                        schematic, provenance, manifest, deposit)
 notebooks/              results as in the manuscript (00-11; archive/: earlier QC review)
 reports/                figures and tables written by the notebooks
 tests/                  pytest unit tests
@@ -54,6 +54,9 @@ Defined in `docs/style.md`. Summary:
 - NumPy-style docstring + type hints on every `src/` function (`x | None`, not `Optional`)
 - Functions are `snake_case`, verb-first, short and single-purpose; fail loudly with `raise`
 - No hardcoded paths; no f-string filenames — use `make_filename` from `io.py`
+- Shared plumbing lives in the library once: cohort `participants.load_cohort`, registered
+  covariates/families/tails `registered.py`, tables `io.read_*` / `io.write_table`,
+  statistics settings `config.stats_settings`; scripts import the installed package (no `sys.path`)
 - Prefer maintained libraries over reimplementing
 
 ## Naming conventions
@@ -85,7 +88,7 @@ in `docs/decisions/`.
 ## For Claude
 
 When helping in this repo:
-- Follow naming conventions in `docs/naming.md` strictly — always use `make_filename` from `src/psychedelics_rs_fc/io.py`
+- Follow naming conventions in `docs/naming.md` strictly — always use `make_filename` and the readers/writers of `src/psychedelics_rs_fc/io.py`
 - Prefer established libraries (nilearn, pingouin, statsmodels, bctpy, scipy)
 - Write tests in `tests/` for any new `src/` function
 - Do not delete or overwrite existing result files without confirmation

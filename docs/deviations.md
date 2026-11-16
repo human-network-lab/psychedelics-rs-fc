@@ -46,3 +46,8 @@ manuscript.
 | PERS-S positive and negative reactivity: Table 1, and correlations with the five H3 seeds within users and in the full sample, own FDR family | 016 |
 | Primary cohort without sub-60 and sub-61, whose resting-state runs had no susceptibility distortion correction (N = 62) | 017 |
 | Effective temporal degrees of freedom per participant (descriptive QC; manuscript Table 1, notebook 02 Table 2b) | — |
+
+Code, not analysis: on 2026-11-16 the scripts in `scripts/40_confirmatory/`
+changed shape only (shared cohort loader, readers and writers, the registered
+covariates, families and tails in one module); every output file they write
+is byte-identical before and after (decision 018).

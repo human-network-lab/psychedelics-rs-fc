@@ -37,25 +37,20 @@ Usage
 See: preregistration_amendment.md §4.5 E3; docs/decisions/014, 016
 """
 
-import sys
 from pathlib import Path
 
-import pandas as pd
-
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "src"))
-
 from psychedelics_rs_fc.config import load_config
-from psychedelics_rs_fc.io import make_filename
-from psychedelics_rs_fc.participants import build_analysis_cohort, load_behaviour
+from psychedelics_rs_fc.io import write_table
+from psychedelics_rs_fc.participants import load_cohort_values
+from psychedelics_rs_fc.registered import COVARIATES, H3_SEEDS
 from psychedelics_rs_fc.stats import correlate_family
 
-COVARIATES = ["age", "sex", "mean_fd"]
+# FC inputs: folder under outputs/ -> columns of its values file (also E4, script 53)
 FC_INPUTS = {
     "confirmatory/h1_within_dmn": ["h1a"],
     "confirmatory/h2_dmn_between": ["h2a", "h2b"],
     "confirmatory/h4_subcortical": ["h4a", "h4b", "h4c"],
 }
-H3_SEEDS = ["amygdala", "dACC", "DLPFC", "mPFC", "PCC"]
 # Inputs of the analysis plan missing from the registered list (decision 016)
 PLAN_INPUTS = {
     "confirmatory/h1_within_dmn": ["h1b"],
@@ -69,50 +64,26 @@ PERS = ["pers_pos", "pers_neg"]
 GROUP = "users"
 
 
-def load_bb_data(
-    config: dict, outputs_dir: Path, inputs: dict[str, list[str]] = FC_INPUTS
-) -> pd.DataFrame:
-    data = build_analysis_cohort(
-        pd.read_csv(config["subjects"]["file"], sep="\t"),
-        pd.read_csv(outputs_dir / "qc" / "motion_summary.tsv", sep="\t"),
-        config["subjects"]["exclude"],
-    ).merge(load_behaviour(pd.read_csv(config["subjects"]["behaviour_csv"])), on="sub")
-    for folder, columns in inputs.items():
-        desc = Path(folder).name.split("_")[0]
-        values = pd.read_csv(
-            outputs_dir / folder / make_filename(task=None, desc=desc, suffix="values"),
-            sep="\t",
-        )
-        data = data.merge(values[["sub", *columns]], on="sub")
-    return data
-
-
-def write_family(family: pd.DataFrame, out_dir: Path, desc: str) -> None:
-    out_path = out_dir / make_filename(task=None, desc=desc, suffix="stats")
-    family.to_csv(out_path, sep="\t", index=False)
-    print(f"wrote {out_path}")
-    print(family.round(3).to_string(index=False))
-
-
 def run(config: dict) -> None:
-    outputs_dir = Path(config["paths"]["outputs"])
-    out_dir = outputs_dir / "exploratory" / "e3_bb_users"
+    out_dir = Path(config["paths"]["outputs"]) / "exploratory" / "e3_bb_users"
     out_dir.mkdir(parents=True, exist_ok=True)
 
-    data = load_bb_data(config, outputs_dir)
+    data = load_cohort_values(config, FC_INPUTS)
     data = data[data["group"] == GROUP]
     print(f"{GROUP}: N={len(data)}")
-    write_family(
-        correlate_family(data, FC_COLUMNS, BEHAVIOUR, COVARIATES), out_dir, "e3"
-    )
+    family = correlate_family(data, FC_COLUMNS, BEHAVIOUR, COVARIATES)
+    write_table(family, out_dir, index=False, desc="e3", suffix="stats")
+    print(family.round(3).to_string(index=False))
 
-    plan = load_bb_data(config, outputs_dir, PLAN_INPUTS)
+    plan = load_cohort_values(config, PLAN_INPUTS)
     plan = plan[plan["group"] == GROUP]
     print(f"{GROUP}, plan inputs and PERS-S: N={len(plan)}")
-    write_family(
-        correlate_family(plan, PLAN_COLUMNS, BEHAVIOUR, COVARIATES), out_dir, "e3plan"
-    )
-    write_family(correlate_family(plan, H3_SEEDS, PERS, COVARIATES), out_dir, "e3pers")
+    family = correlate_family(plan, PLAN_COLUMNS, BEHAVIOUR, COVARIATES)
+    write_table(family, out_dir, index=False, desc="e3plan", suffix="stats")
+    print(family.round(3).to_string(index=False))
+    family = correlate_family(plan, H3_SEEDS, PERS, COVARIATES)
+    write_table(family, out_dir, index=False, desc="e3pers", suffix="stats")
+    print(family.round(3).to_string(index=False))
 
 
 def main() -> None:

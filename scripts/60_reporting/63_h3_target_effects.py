@@ -23,31 +23,26 @@ Usage
     python 63_h3_target_effects.py
 """
 
-import sys
 from pathlib import Path
 
 import pandas as pd
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "src"))
-
 from psychedelics_rs_fc.config import load_config
-from psychedelics_rs_fc.io import make_filename
-from psychedelics_rs_fc.report import H3_SEEDS, load_cohort
+from psychedelics_rs_fc.io import read_seed_fc
+from psychedelics_rs_fc.participants import load_cohort
+from psychedelics_rs_fc.registered import H3_SEEDS
 from psychedelics_rs_fc.stats import cohens_d_ci
 
 TARGET_SET = "harvardoxford-exclusive"
 
 
 def read_target_fc(
-    seed_fc_dir: Path, cohort: pd.DataFrame, seed: str, atlas: str
+    outputs_dir: Path, cohort: pd.DataFrame, seed: str, atlas: str
 ) -> pd.DataFrame:
     """Seed FC to each target per subject, with the subject's group."""
     frames = []
     for sub in cohort["sub"]:
-        name = make_filename(
-            sub=sub, seed=seed, atlas=atlas, metric="pearson", suffix="seedfc"
-        )
-        table = pd.read_csv(seed_fc_dir / name, sep="\t")
+        table = read_seed_fc(outputs_dir, sub, seed, atlas).reset_index()
         frames.append(table[table["target_set"] == TARGET_SET].assign(sub=sub))
     return pd.concat(frames).merge(cohort[["sub", "group"]], on="sub")
 
@@ -58,7 +53,7 @@ def run(config: dict) -> None:
     cohort = load_cohort(config)
     rows = []
     for seed in H3_SEEDS:
-        fc = read_target_fc(outputs_dir / "seed_fc", cohort, seed, atlas)
+        fc = read_target_fc(outputs_dir, cohort, seed, atlas)
         for target, values in fc.groupby("target", sort=False):
             users = values.loc[values["group"] == "users", "z"].to_numpy()
             nonusers = values.loc[values["group"] == "nonusers", "z"].to_numpy()

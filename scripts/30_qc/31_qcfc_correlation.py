@@ -13,28 +13,26 @@ wording of item 1 (Spearman correlation between each participant's mean FC
 and mean FD) is reported alongside (docs/decisions/003).
 
 Depends on 30_motion_summary.py (mean FD) and 21_fc_matrix.py (FC matrices)
-having already run. Subjects in config.yaml's subjects.exclude are dropped
-before computing anything (see docs/decisions/009).
+having already run. Computed over the analysis cohort (`participants.load_cohort`:
+subjects.exclude and the flagged-volume rule applied, docs/decisions/009, 011).
 
 Usage
 -----
     python 31_qcfc_correlation.py
 """
 
-import sys
 from pathlib import Path
 
 import pandas as pd
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "src"))
-
 from psychedelics_rs_fc.config import load_config
-from psychedelics_rs_fc.io import make_filename
+from psychedelics_rs_fc.io import make_filename, read_fc
 from psychedelics_rs_fc.parcellation import (
     load_schaefer_atlas,
     parcel_centroids,
     parcel_distance_matrix,
 )
+from psychedelics_rs_fc.participants import load_cohort
 from psychedelics_rs_fc.qc import (
     compute_qcfc,
     mean_fc_fd_correlation,
@@ -43,33 +41,14 @@ from psychedelics_rs_fc.qc import (
     qcfc_significant_fraction,
 )
 
-ALPHA = 0.05
-
 
 def run(config: dict) -> None:
     outputs_dir = Path(config["paths"]["outputs"])
-    fc_dir = outputs_dir / "fc"
     qc_dir = outputs_dir / "qc"
     qc_dir.mkdir(parents=True, exist_ok=True)
+    alpha = config["statistics"]["alpha"]
 
-    motion_summary_path = qc_dir / "motion_summary.tsv"
-    if not motion_summary_path.exists():
-        sys.exit(f"{motion_summary_path} not found — run 30_motion_summary.py first")
-
-    motion_summary = pd.read_csv(motion_summary_path, sep="\t", index_col="sub")
-    excluded_subs = set(config["subjects"]["exclude"])
-    motion_summary = motion_summary.drop(index=excluded_subs, errors="ignore")
-    if excluded_subs:
-        print(
-            f"Excluding {len(excluded_subs)} subject(s) per config subjects.exclude: {sorted(excluded_subs)}"
-        )
-    over_threshold = motion_summary.index[motion_summary["excluded"]].tolist()
-    motion_summary = motion_summary.drop(index=over_threshold)
-    if over_threshold:
-        print(
-            f"Excluding {len(over_threshold)} subject(s) with >30% flagged volumes: {over_threshold}"
-        )
-    mean_fd = motion_summary["mean_fd"]
+    mean_fd = load_cohort(config).set_index("sub")["mean_fd"]
 
     atlas = load_schaefer_atlas(
         n_rois=config["parcellation"]["n_parcels_primary"], yeo_networks=17
@@ -78,22 +57,17 @@ def run(config: dict) -> None:
 
     fc_matrices = {}
     for sub_id in mean_fd.index:
-        fc_path = fc_dir / make_filename(
-            sub=sub_id, atlas=atlas_name, metric="pearson", suffix="fc"
-        )
-        if not fc_path.exists():
-            print(
-                f"[WARN] {fc_path} not found — skipping {sub_id} (run 20/21 first, or excluded)"
-            )
-            continue
-        fc_matrices[sub_id] = pd.read_csv(fc_path, sep="\t", index_col=0)
+        try:
+            fc_matrices[sub_id] = read_fc(outputs_dir, sub_id, atlas_name)
+        except FileNotFoundError:
+            print(f"[WARN] no FC matrix — skipping {sub_id} (run 20/21 first)")
 
     n_subjects = len(fc_matrices)
     print(f"QC-FC over {n_subjects} subjects with both FC and motion data")
 
     qcfc = compute_qcfc(fc_matrices, mean_fd)
     frac_significant = qcfc_significant_fraction(
-        qcfc, n_subjects=n_subjects, alpha=ALPHA
+        qcfc, n_subjects=n_subjects, alpha=alpha
     )
 
     centroids = parcel_centroids(atlas)
@@ -112,7 +86,7 @@ def run(config: dict) -> None:
         [
             {
                 "n_subjects": n_subjects,
-                "alpha": ALPHA,
+                "alpha": alpha,
                 "frac_significant": round(frac_significant, 4),
                 "distance_r": round(distance_r, 4),
                 "distance_p": round(distance_p, 6),
@@ -125,7 +99,7 @@ def run(config: dict) -> None:
     print(f"wrote {out_path}")
     print(f"wrote {summary_path}")
     print(
-        f"fraction of edges with significant (uncorrected, alpha={ALPHA}) QC-FC correlation: "
+        f"fraction of edges with significant (uncorrected, alpha={alpha}) QC-FC correlation: "
         f"{frac_significant:.2%}"
     )
     print(

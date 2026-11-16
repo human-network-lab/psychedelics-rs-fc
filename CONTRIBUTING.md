@@ -99,6 +99,7 @@ labels for the between-group motion comparison.
 - New functions in `src/` → matching test in `tests/`
 - No hardcoded paths — all paths via `config/config.yaml`
 - No f-string filenames — build them with `make_filename` (`src/psychedelics_rs_fc/io.py`)
+- Shared plumbing comes from the library, once: the cohort from `participants.load_cohort`, the registered covariates, families and tails from `registered.py`, tables through `io.read_*` / `io.write_table`, the statistics settings through `config.stats_settings`; scripts import the installed package (`pip install -e .`), no `sys.path` lines
 - No data files committed (`.gitignore` covers common formats)
 - `notebooks/00-11` present results only (they read `outputs/`); exploration goes in `notebooks/exploration/`, reusable code into `src/` before a PR
 - Follow naming conventions in `docs/naming.md` strictly

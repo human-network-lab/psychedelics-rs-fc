@@ -35,15 +35,12 @@ Usage
 See: preregistration_amendment.md §3 H2, §4.2
 """
 
-import sys
 from pathlib import Path
 
 import pandas as pd
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "src"))
-
-from psychedelics_rs_fc.config import load_config
-from psychedelics_rs_fc.io import make_filename
+from psychedelics_rs_fc.config import load_config, stats_settings
+from psychedelics_rs_fc.io import read_fc, write_table
 from psychedelics_rs_fc.network import (
     between_network_fc,
     collapse_to_7networks,
@@ -52,10 +49,11 @@ from psychedelics_rs_fc.network import (
     parse_network,
 )
 from psychedelics_rs_fc.parcellation import load_schaefer_atlas
-from psychedelics_rs_fc.participants import build_analysis_cohort
+from psychedelics_rs_fc.participants import load_cohort
+from psychedelics_rs_fc.registered import COVARIATES, FAMILIES
 from psychedelics_rs_fc.stats import compare_family
 
-COVARIATES = ["age", "sex", "mean_fd"]
+FOLDER, OUTCOMES = FAMILIES["h2"]  # h2_dmn_between; h2a, h2b
 DMN, CON, SN = "Default", "Cont", "SalVentAttn"
 
 
@@ -76,15 +74,7 @@ def compute_h2_values(
 
     rows = []
     for sub_id in subjects:
-        fc = pd.read_csv(
-            outputs_dir
-            / "fc"
-            / make_filename(
-                sub=sub_id, atlas=atlas_name, metric="pearson", suffix="fc"
-            ),
-            sep="\t",
-            index_col=0,
-        )
+        fc = read_fc(outputs_dir, sub_id, atlas_name)
         row = {"sub": sub_id}
         for suffix, parcels in sets.items():
             row[f"h2a{suffix}"] = between_network_fc(fc, parcels[DMN], parcels[CON])
@@ -95,16 +85,11 @@ def compute_h2_values(
 
 def run(config: dict) -> None:
     outputs_dir = Path(config["paths"]["outputs"])
-    out_dir = outputs_dir / "confirmatory" / "h2_dmn_between"
+    out_dir = outputs_dir / "confirmatory" / FOLDER
     out_dir.mkdir(parents=True, exist_ok=True)
-    stats_config = config["statistics"]
     n_parcels = config["parcellation"]["n_parcels_primary"]
 
-    cohort = build_analysis_cohort(
-        pd.read_csv(config["subjects"]["file"], sep="\t"),
-        pd.read_csv(outputs_dir / "qc" / "motion_summary.tsv", sep="\t"),
-        config["subjects"]["exclude"],
-    )
+    cohort = load_cohort(config)
     atlas17 = load_schaefer_atlas(n_rois=n_parcels, yeo_networks=17)
     atlas7 = load_schaefer_atlas(n_rois=n_parcels, yeo_networks=7)
     labelings = {
@@ -117,34 +102,17 @@ def run(config: dict) -> None:
     values = compute_h2_values(
         cohort["sub"].tolist(), outputs_dir, atlas17.name, labelings
     )
-    values.to_csv(
-        out_dir / make_filename(task=None, desc="h2", suffix="values"),
-        sep="\t",
-        index=False,
-    )
+    write_table(values, out_dir, index=False, desc="h2", suffix="values")
     data = cohort.merge(values, on="sub")
+    settings = stats_settings(config)
 
-    def family(outcomes: list[str]) -> pd.DataFrame:
-        return compare_family(
-            data,
-            outcomes,
-            COVARIATES,
-            stats_config["bf_prior_r"],
-            stats_config["sesoi_d"],
-            stats_config["n_permutations"],
-            random_seed=stats_config["random_seed"],
-        )
-
-    primary = family(["h2a", "h2b"])
+    primary = compare_family(data, OUTCOMES, COVARIATES, **settings)
     for outcome in primary.index:
-        out_path = out_dir / make_filename(task=None, desc=outcome, suffix="stats")
-        primary.loc[[outcome]].to_csv(out_path, sep="\t")
-        print(f"wrote {out_path}")
+        write_table(primary.loc[[outcome]], out_dir, desc=outcome, suffix="stats")
 
-    sensitivity = family(["h2acollapse", "h2bcollapse"])
-    out_path = out_dir / make_filename(task=None, desc="h2collapse", suffix="stats")
-    sensitivity.to_csv(out_path, sep="\t")
-    print(f"wrote {out_path}")
+    collapsed = [f"{outcome}collapse" for outcome in OUTCOMES]
+    sensitivity = compare_family(data, collapsed, COVARIATES, **settings)
+    write_table(sensitivity, out_dir, desc="h2collapse", suffix="stats")
 
     print(pd.concat([primary, sensitivity]).T.to_string())
 

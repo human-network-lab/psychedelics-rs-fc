@@ -12,10 +12,7 @@ Usage
     PSYCHEDELICS_RS_FC_CONFIG=config/variants/n67.yaml python 03_link_upstream.py
 """
 
-import sys
 from pathlib import Path
-
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "src"))
 
 from psychedelics_rs_fc.config import load_config
 from psychedelics_rs_fc.io import link_upstream

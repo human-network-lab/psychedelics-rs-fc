@@ -35,19 +35,17 @@ Usage
 See: preregistration/osf_28mjc_registered.md (E6); docs/decisions/014
 """
 
-import sys
 from pathlib import Path
 
 import nibabel as nib
 import numpy as np
 import pandas as pd
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "src"))
-
-from psychedelics_rs_fc.config import load_config
-from psychedelics_rs_fc.io import make_filename
+from psychedelics_rs_fc.config import load_config, stats_settings
+from psychedelics_rs_fc.io import make_filename, read_timeseries, write_table
 from psychedelics_rs_fc.network import select_parcels
-from psychedelics_rs_fc.participants import build_analysis_cohort
+from psychedelics_rs_fc.participants import load_cohort
+from psychedelics_rs_fc.registered import COVARIATES
 from psychedelics_rs_fc.seeds import (
     masks_on_grid,
     region_mean_timeseries,
@@ -57,7 +55,6 @@ from psychedelics_rs_fc.seeds import (
 )
 from psychedelics_rs_fc.stats import compare_family
 
-COVARIATES = ["age", "sex", "mean_fd"]
 ATLAS = "schaefer200-17networks"
 TARGET_NETWORK = "SomMotB"
 TIAN_FILES = ("Tian_Subcortex_S3_3T_2009cAsym.nii.gz", "Tian_Subcortex_S3_3T_label.txt")
@@ -94,12 +91,7 @@ def compute_e6_values(
                     g: int((lab == k).sum()) for k, g in enumerate(atlases[name], 1)
                 }
                 print(f"{name}: voxels {counts}")
-        parcel_ts = pd.read_csv(
-            outputs_dir
-            / "timeseries"
-            / make_filename(sub=sub_id, atlas=ATLAS, suffix="timeseries"),
-            sep="\t",
-        )
+        parcel_ts = read_timeseries(outputs_dir, sub_id, ATLAS)
         smnb = parcel_ts[select_parcels(parcel_ts.columns.tolist(), TARGET_NETWORK)]
         bold = bold_img.get_fdata(dtype=np.float32)
         row = {"sub": sub_id}
@@ -122,21 +114,12 @@ def run(config: dict) -> None:
     outputs_dir = Path(config["paths"]["outputs"])
     out_dir = outputs_dir / "exploratory" / "e6_thalamic_nuclei"
     out_dir.mkdir(parents=True, exist_ok=True)
-    stats_config = config["statistics"]
 
-    cohort = build_analysis_cohort(
-        pd.read_csv(config["subjects"]["file"], sep="\t"),
-        pd.read_csv(outputs_dir / "qc" / "motion_summary.tsv", sep="\t"),
-        config["subjects"]["exclude"],
-    )
+    cohort = load_cohort(config)
     values = compute_e6_values(
         cohort["sub"].tolist(), outputs_dir, Path(config["paths"]["atlases"])
     )
-    values.to_csv(
-        out_dir / make_filename(task=None, desc="e6", suffix="values"),
-        sep="\t",
-        index=False,
-    )
+    write_table(values, out_dir, index=False, desc="e6", suffix="values")
     data = cohort.merge(values, on="sub")
 
     results = []
@@ -148,14 +131,9 @@ def run(config: dict) -> None:
             data,
             outcomes,
             COVARIATES,
-            stats_config["bf_prior_r"],
-            stats_config["sesoi_d"],
-            stats_config["n_permutations"],
-            random_seed=stats_config["random_seed"],
+            **stats_settings(config),
         )
-        out_path = out_dir / make_filename(task=None, desc=desc, suffix="stats")
-        family.to_csv(out_path, sep="\t")
-        print(f"wrote {out_path}")
+        write_table(family, out_dir, desc=desc, suffix="stats")
         results.append(family)
 
     print(pd.concat(results).T.to_string())

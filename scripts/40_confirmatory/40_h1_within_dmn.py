@@ -29,21 +29,19 @@ Usage
 See: preregistration_amendment.md §3 H1
 """
 
-import sys
 from pathlib import Path
 
 import pandas as pd
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "src"))
-
-from psychedelics_rs_fc.config import load_config
-from psychedelics_rs_fc.io import make_filename
+from psychedelics_rs_fc.config import load_config, stats_settings
+from psychedelics_rs_fc.io import read_fc, read_timeseries, write_table
 from psychedelics_rs_fc.network import seed_pair_fc, select_parcels, within_network_fc
 from psychedelics_rs_fc.parcellation import load_schaefer_atlas
-from psychedelics_rs_fc.participants import build_analysis_cohort
+from psychedelics_rs_fc.participants import load_cohort
+from psychedelics_rs_fc.registered import COVARIATES, FAMILIES
 from psychedelics_rs_fc.stats import compare_family
 
-COVARIATES = ["age", "sex", "mean_fd"]
+FOLDER, OUTCOMES = FAMILIES["h1"]  # h1_within_dmn; h1a, h1b
 DMN_NETWORK = "DefaultA"
 MPFC_REGION = "PFCm"
 PCC_REGION = "pCunPCC"
@@ -58,21 +56,8 @@ def compute_h1_values(
 
     rows = []
     for sub_id in subjects:
-        fc = pd.read_csv(
-            outputs_dir
-            / "fc"
-            / make_filename(
-                sub=sub_id, atlas=atlas_name, metric="pearson", suffix="fc"
-            ),
-            sep="\t",
-            index_col=0,
-        )
-        timeseries = pd.read_csv(
-            outputs_dir
-            / "timeseries"
-            / make_filename(sub=sub_id, atlas=atlas_name, suffix="timeseries"),
-            sep="\t",
-        )
+        fc = read_fc(outputs_dir, sub_id, atlas_name)
+        timeseries = read_timeseries(outputs_dir, sub_id, atlas_name)
         rows.append(
             {
                 "sub": sub_id,
@@ -86,15 +71,10 @@ def compute_h1_values(
 
 def run(config: dict) -> None:
     outputs_dir = Path(config["paths"]["outputs"])
-    out_dir = outputs_dir / "confirmatory" / "h1_within_dmn"
+    out_dir = outputs_dir / "confirmatory" / FOLDER
     out_dir.mkdir(parents=True, exist_ok=True)
-    stats_config = config["statistics"]
 
-    cohort = build_analysis_cohort(
-        pd.read_csv(config["subjects"]["file"], sep="\t"),
-        pd.read_csv(outputs_dir / "qc" / "motion_summary.tsv", sep="\t"),
-        config["subjects"]["exclude"],
-    )
+    cohort = load_cohort(config)
     atlas = load_schaefer_atlas(
         n_rois=config["parcellation"]["n_parcels_primary"], yeo_networks=17
     )
@@ -102,25 +82,13 @@ def run(config: dict) -> None:
     values = compute_h1_values(
         cohort["sub"].tolist(), outputs_dir, atlas.name, atlas.labels[1:]
     )
-    values.to_csv(
-        out_dir / make_filename(task=None, desc="h1", suffix="values"),
-        sep="\t",
-        index=False,
-    )
+    write_table(values, out_dir, index=False, desc="h1", suffix="values")
 
     family = compare_family(
-        cohort.merge(values, on="sub"),
-        ["h1a", "h1b"],
-        COVARIATES,
-        stats_config["bf_prior_r"],
-        stats_config["sesoi_d"],
-        stats_config["n_permutations"],
-        random_seed=stats_config["random_seed"],
+        cohort.merge(values, on="sub"), OUTCOMES, COVARIATES, **stats_settings(config)
     )
     for outcome in family.index:
-        out_path = out_dir / make_filename(task=None, desc=outcome, suffix="stats")
-        family.loc[[outcome]].to_csv(out_path, sep="\t")
-        print(f"wrote {out_path}")
+        write_table(family.loc[[outcome]], out_dir, desc=outcome, suffix="stats")
 
     print(family.T.to_string())
 

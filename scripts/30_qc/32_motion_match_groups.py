@@ -11,24 +11,20 @@ uses the registered cohort of docs/decisions/011, and the between-group test
 is reported in Table 1.
 
 Depends on 30_motion_summary.py (mean FD) and config/participants.tsv (group
-labels) having already been produced. Subjects in config.yaml's
-subjects.exclude are dropped before computing anything (see
-docs/decisions/009) — this runs on top of, not instead of, the motion
-matching below.
+labels) having already been produced. Computed over the analysis cohort
+(`participants.load_cohort`: subjects.exclude and the flagged-volume rule
+applied, docs/decisions/009, 011); the motion matching below runs on top of
+that.
 
 Usage
 -----
     python 32_motion_match_groups.py
 """
 
-import sys
 from pathlib import Path
 
-import pandas as pd
-
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "src"))
-
 from psychedelics_rs_fc.config import load_config
+from psychedelics_rs_fc.participants import load_cohort
 from psychedelics_rs_fc.qc import motion_match_groups, welch_ttest_by_group
 
 
@@ -37,38 +33,7 @@ def run(config: dict) -> None:
     qc_dir = outputs_dir / "qc"
     alpha = config["statistics"]["alpha"]
 
-    participants_path = Path(config["subjects"]["file"])
-    motion_summary_path = qc_dir / "motion_summary.tsv"
-    if not participants_path.exists():
-        sys.exit(
-            f"{participants_path} not found — run 01_make_participants_tsv.py first"
-        )
-    if not motion_summary_path.exists():
-        sys.exit(f"{motion_summary_path} not found — run 30_motion_summary.py first")
-
-    participants = pd.read_csv(participants_path, sep="\t", index_col="sub")
-    motion_summary = pd.read_csv(motion_summary_path, sep="\t", index_col="sub")
-
-    merged = participants.join(motion_summary, how="inner")
-    missing = set(participants.index) ^ set(motion_summary.index)
-    if missing:
-        print(
-            f"[WARN] subjects present in only one of participants/motion_summary: {sorted(missing)}"
-        )
-
-    excluded_subs = set(config["subjects"]["exclude"])
-    merged = merged.drop(index=excluded_subs, errors="ignore")
-    if excluded_subs:
-        print(
-            f"Excluding {len(excluded_subs)} subject(s) per config subjects.exclude: {sorted(excluded_subs)}"
-        )
-    over_threshold = merged.index[merged["excluded"]].tolist()
-    merged = merged.drop(index=over_threshold)
-    if over_threshold:
-        print(
-            f"Excluding {len(over_threshold)} subject(s) with >30% flagged volumes: {over_threshold}"
-        )
-
+    merged = load_cohort(config).set_index("sub")
     mean_fd = merged["mean_fd"]
     groups = merged["group"]
 

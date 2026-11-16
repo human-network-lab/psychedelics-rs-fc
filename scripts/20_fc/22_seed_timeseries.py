@@ -52,8 +52,6 @@ import numpy as np
 import pandas as pd
 from nilearn.datasets import fetch_coords_power_2011
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "src"))
-
 from psychedelics_rs_fc.config import load_config
 from psychedelics_rs_fc.io import find_subjects, make_filename
 from psychedelics_rs_fc.parcellation import load_schaefer_atlas

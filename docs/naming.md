@@ -2,7 +2,7 @@
 
 All files, scripts, and outputs follow a BIDS-inspired convention.
 Consistency is non-negotiable: rename before you commit, not after.
-When in doubt, use `make_filename` from `src/psychedelics_rs_fc/io.py` — never construct filenames with f-strings in scripts.
+When in doubt, use `make_filename` from `src/psychedelics_rs_fc/io.py` — never construct filenames with f-strings in scripts; the readers and writers in `io.py` (`read_fc`, `read_values`, `write_table`, ...) call it for you.
 
 ---
 
