@@ -1,4 +1,8 @@
-"""Load config/config.yaml — the single source of paths and parameters (see CLAUDE.md)."""
+"""Load config/config.yaml, the single source of paths and parameters (see CLAUDE.md).
+
+Also the repository root, the absolute outputs folder of the active config and
+the statistics settings in the form the group comparisons take them.
+"""
 
 from __future__ import annotations
 
@@ -89,3 +93,42 @@ def _load_with_base(path: Path, repo_root: Path, seen: tuple[Path, ...]) -> dict
         base_path = repo_root / base_path
     parent = _load_with_base(base_path, repo_root, (*seen, resolved))
     return merge_config(parent, config)
+
+
+def repo_root() -> Path:
+    """Repository root: the folder holding ``pyproject.toml``."""
+    return _find_repo_root(Path(__file__).resolve())
+
+
+def output_dir(config: dict | None = None) -> Path:
+    """Absolute ``paths.outputs`` of the active config (a relative path counts from the repo root)."""
+    config = config or load_config()
+    path = Path(config["paths"]["outputs"])
+    return path if path.is_absolute() else repo_root() / path
+
+
+def stats_settings(config: dict) -> dict:
+    """The ``statistics`` block as keyword arguments of the group comparisons.
+
+    `stats.compare_groups` and `stats.compare_family` take the Bayes-factor
+    prior widths, the SESOI, the number of permutations and the random seed;
+    every script passes the config's values, so they are named once here
+    (``compare_family(data, outcomes, COVARIATES, **stats_settings(config))``).
+
+    Parameters
+    ----------
+    config : dict
+        Loaded config with a ``statistics`` block.
+
+    Returns
+    -------
+    dict
+        ``prior_widths``, ``sesoi_d``, ``n_permutations``, ``random_seed``.
+    """
+    statistics = config["statistics"]
+    return {
+        "prior_widths": statistics["bf_prior_r"],
+        "sesoi_d": statistics["sesoi_d"],
+        "n_permutations": statistics["n_permutations"],
+        "random_seed": statistics["random_seed"],
+    }

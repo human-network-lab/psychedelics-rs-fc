@@ -35,47 +35,51 @@ Usage
 See: preregistration_amendment.md §4.5 E4; docs/decisions/014, 016
 """
 
-import importlib.util
-import sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "src"))
-
 from psychedelics_rs_fc.config import load_config
+from psychedelics_rs_fc.io import write_table
+from psychedelics_rs_fc.participants import load_cohort_values
+from psychedelics_rs_fc.registered import COVARIATES, H3_SEEDS
 from psychedelics_rs_fc.stats import correlate_family
 
+# The FC inputs are those of E3 (script 52), restated here so that this file
+# reads on its own: folder under outputs/ -> columns of its values file.
+FC_INPUTS = {
+    "confirmatory/h1_within_dmn": ["h1a"],
+    "confirmatory/h2_dmn_between": ["h2a", "h2b"],
+    "confirmatory/h4_subcortical": ["h4a", "h4b", "h4c"],
+}
+PLAN_INPUTS = {  # decision 016
+    "confirmatory/h1_within_dmn": ["h1b"],
+    "confirmatory/h3_seed_emotional": H3_SEEDS,
+    "exploratory/e5_transmodal": ["e5"],
+}
+FC_COLUMNS = [column for columns in FC_INPUTS.values() for column in columns]
+PLAN_COLUMNS = [column for columns in PLAN_INPUTS.values() for column in columns]
 BEHAVIOUR = ["lifetime_psychedelics", "meditation_hours"]
 PLAN_BEHAVIOUR = ["meditation_hours"]  # decision 016, addendum
-
-# Inputs and covariates are those of E3 (same file loader).
-_spec = importlib.util.spec_from_file_location(
-    "e3", Path(__file__).with_name("52_e3_bb_users.py")
-)
-e3 = importlib.util.module_from_spec(_spec)
-_spec.loader.exec_module(e3)
+PERS = ["pers_pos", "pers_neg"]
 
 
 def run(config: dict) -> None:
-    outputs_dir = Path(config["paths"]["outputs"])
-    out_dir = outputs_dir / "exploratory" / "e4_bb_full"
+    out_dir = Path(config["paths"]["outputs"]) / "exploratory" / "e4_bb_full"
     out_dir.mkdir(parents=True, exist_ok=True)
 
-    data = e3.load_bb_data(config, outputs_dir)
+    data = load_cohort_values(config, FC_INPUTS)
     print(f"full sample: N={len(data)}")
-    e3.write_family(
-        correlate_family(data, e3.FC_COLUMNS, BEHAVIOUR, e3.COVARIATES), out_dir, "e4"
-    )
+    family = correlate_family(data, FC_COLUMNS, BEHAVIOUR, COVARIATES)
+    write_table(family, out_dir, index=False, desc="e4", suffix="stats")
+    print(family.round(3).to_string(index=False))
 
-    plan = e3.load_bb_data(config, outputs_dir, e3.PLAN_INPUTS)
+    plan = load_cohort_values(config, PLAN_INPUTS)
     print(f"full sample, plan inputs and PERS-S: N={len(plan)}")
-    e3.write_family(
-        correlate_family(plan, e3.PLAN_COLUMNS, PLAN_BEHAVIOUR, e3.COVARIATES),
-        out_dir,
-        "e4plan",
-    )
-    e3.write_family(
-        correlate_family(plan, e3.H3_SEEDS, e3.PERS, e3.COVARIATES), out_dir, "e4pers"
-    )
+    family = correlate_family(plan, PLAN_COLUMNS, PLAN_BEHAVIOUR, COVARIATES)
+    write_table(family, out_dir, index=False, desc="e4plan", suffix="stats")
+    print(family.round(3).to_string(index=False))
+    family = correlate_family(plan, H3_SEEDS, PERS, COVARIATES)
+    write_table(family, out_dir, index=False, desc="e4pers", suffix="stats")
+    print(family.round(3).to_string(index=False))
 
 
 def main() -> None:

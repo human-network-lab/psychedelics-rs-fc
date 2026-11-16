@@ -8,8 +8,9 @@ between-group motion comparison can be checked visually rather than just
 from the printed t/p values.
 
 Depends on 30_motion_summary.py and 32_motion_match_groups.py having already
-produced their outputs. Subjects in config.yaml's subjects.exclude are
-dropped before plotting, matching what 32 computed (see docs/decisions/009).
+produced their outputs. Plots the analysis cohort 32 computed on
+(`participants.load_cohort`: subjects.exclude and the flagged-volume rule
+applied, docs/decisions/009, 011).
 
 Usage
 -----
@@ -25,9 +26,8 @@ matplotlib.use("Agg")
 
 import pandas as pd
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "src"))
-
 from psychedelics_rs_fc.config import load_config
+from psychedelics_rs_fc.participants import load_cohort
 from psychedelics_rs_fc.plotting import plot_motion_match_diagnostics
 
 
@@ -36,20 +36,11 @@ def run(config: dict) -> None:
     qc_dir = outputs_dir / "qc"
     alpha = config["statistics"]["alpha"]
 
-    participants_path = Path(config["subjects"]["file"])
-    motion_summary_path = qc_dir / "motion_summary.tsv"
     log_path = qc_dir / "motion_match_log.tsv"
-    for p in (participants_path, motion_summary_path, log_path):
-        if not p.exists():
-            sys.exit(f"{p} not found — run 01_make_participants_tsv.py / 30 / 32 first")
-
-    participants = pd.read_csv(participants_path, sep="\t", index_col="sub")
-    motion_summary = pd.read_csv(motion_summary_path, sep="\t", index_col="sub")
+    if not log_path.exists():
+        sys.exit(f"{log_path} not found — run 32_motion_match_groups.py first")
     log = pd.read_csv(log_path, sep="\t")
-
-    merged = participants.join(motion_summary, how="inner")
-    excluded_subs = set(config["subjects"]["exclude"])
-    merged = merged.drop(index=excluded_subs, errors="ignore")
+    merged = load_cohort(config).set_index("sub")
 
     fig = plot_motion_match_diagnostics(
         merged["mean_fd"],

@@ -17,15 +17,12 @@ Usage
     python 61_power.py
 """
 
-import sys
 from pathlib import Path
 
 import pandas as pd
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "src"))
-
-from psychedelics_rs_fc.config import load_config
-from psychedelics_rs_fc.report import load_cohort, repo_root
+from psychedelics_rs_fc.config import load_config, repo_root
+from psychedelics_rs_fc.participants import load_cohort
 from psychedelics_rs_fc.stats import detectable_effect, power_two_sample
 
 EFFECTS = (0.5, 0.7)

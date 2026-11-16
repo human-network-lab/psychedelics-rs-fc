@@ -28,50 +28,30 @@ Usage
 See: preregistration/osf_28mjc_registered.md; docs/decisions/015
 """
 
-import sys
 from pathlib import Path
 
 import pandas as pd
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "src"))
-
-from psychedelics_rs_fc.config import load_config
-from psychedelics_rs_fc.io import make_filename
-from psychedelics_rs_fc.participants import build_analysis_cohort
+from psychedelics_rs_fc.config import load_config, stats_settings
+from psychedelics_rs_fc.io import read_values, write_table
+from psychedelics_rs_fc.participants import load_cohort
+from psychedelics_rs_fc.registered import COVARIATES, FAMILIES, ONE_TAILED
 from psychedelics_rs_fc.stats import compare_groups, fdr_correct, influential_subjects
 
-COVARIATES = ["age", "sex", "mean_fd"]
 THRESHOLD = 3.5
-FAMILIES = {
-    "h1": ("h1_within_dmn", ["h1a", "h1b"]),
-    "h2": ("h2_dmn_between", ["h2a", "h2b"]),
-    "h3": ("h3_seed_emotional", ["amygdala", "dACC", "DLPFC", "mPFC", "PCC"]),
-    "h4": ("h4_subcortical", ["h4a", "h4b", "h4c"]),
-}
-PREREGISTERED_ALTERNATIVES = {"h4a": "greater", "h4b": "greater"}
 
 
 def run(config: dict) -> None:
     outputs_dir = Path(config["paths"]["outputs"])
     out_dir = outputs_dir / "confirmatory" / "sensitivity_influential"
     out_dir.mkdir(parents=True, exist_ok=True)
-    stats_config = config["statistics"]
 
-    cohort = build_analysis_cohort(
-        pd.read_csv(config["subjects"]["file"], sep="\t"),
-        pd.read_csv(outputs_dir / "qc" / "motion_summary.tsv", sep="\t"),
-        config["subjects"]["exclude"],
-    )
+    cohort = load_cohort(config)
+    settings = stats_settings(config)
 
     flagged_rows, results = [], []
     for desc, (folder, outcomes) in FAMILIES.items():
-        values = pd.read_csv(
-            outputs_dir
-            / "confirmatory"
-            / folder
-            / make_filename(task=None, desc=desc, suffix="values"),
-            sep="\t",
-        )
+        values = read_values(outputs_dir / "confirmatory" / folder, desc)
         data = cohort.merge(values[["sub", *outcomes]], on="sub")
         rows = []
         for outcome in outcomes:
@@ -81,29 +61,20 @@ def run(config: dict) -> None:
                 data[~data["sub"].isin(flagged)],
                 outcome,
                 COVARIATES,
-                stats_config["bf_prior_r"],
-                stats_config["sesoi_d"],
-                stats_config["n_permutations"],
-                PREREGISTERED_ALTERNATIVES.get(outcome, "two-sided"),
-                stats_config["random_seed"],
+                alternative=ONE_TAILED.get(outcome, "two-sided"),
+                **settings,
             )
             row["n_influential"] = len(flagged)
             rows.append(row)
         family = pd.DataFrame(rows).set_index("outcome")
         family["ancova_p_fdr"] = fdr_correct(family["ancova_p"])
         family["perm_p_fdr"] = fdr_correct(family["perm_p"])
-        out_path = out_dir / make_filename(
-            task=None, desc=f"{desc}influential", suffix="stats"
-        )
-        family.to_csv(out_path, sep="\t")
-        print(f"wrote {out_path}")
+        write_table(family, out_dir, desc=f"{desc}influential", suffix="stats")
         results.append(family)
 
     flagged_table = pd.DataFrame(flagged_rows, columns=["outcome", "sub"])
-    flagged_table.to_csv(
-        out_dir / make_filename(task=None, desc="influential", suffix="subjects"),
-        sep="\t",
-        index=False,
+    write_table(
+        flagged_table, out_dir, index=False, desc="influential", suffix="subjects"
     )
     print(f"influential observations (|z| > {THRESHOLD}):")
     print(flagged_table.to_string(index=False) if len(flagged_table) else "none")

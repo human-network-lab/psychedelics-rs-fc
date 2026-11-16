@@ -6,6 +6,8 @@ from psychedelics_rs_fc.participants import (
     build_analysis_cohort,
     clean_participants,
     load_behaviour,
+    load_cohort,
+    load_cohort_values,
     sample_characteristics,
 )
 
@@ -101,6 +103,61 @@ def test_build_analysis_cohort_rejects_missing_mean_fd():
 
     with pytest.raises(ValueError, match="no mean FD"):
         build_analysis_cohort(_participants(), motion, exclude=[])
+
+
+def _cohort_config(tmp_path):
+    """participants.tsv, motion summary (sub-03 flagged) and a behaviour CSV on disk."""
+    (tmp_path / "config").mkdir()
+    (tmp_path / "outputs" / "qc").mkdir(parents=True)
+    _participants().to_csv(
+        tmp_path / "config" / "participants.tsv", sep="\t", index=False
+    )
+    _motion().assign(excluded=[False, True, False, False]).to_csv(
+        tmp_path / "outputs" / "qc" / "motion_summary.tsv", sep="\t", index=False
+    )
+    pd.DataFrame(
+        {
+            "Sub_id": [1, 2, 4],
+            "lt_psychedelics": [5, 0, 0],
+            "ly_psychedelics": [1, 0, 0],
+            "Meditation_index": [10, 20, 30],
+            "PIQ_AMP": [1.0, np.nan, np.nan],
+            "PIQ_GAP": [2.0, np.nan, np.nan],
+            "PERS_Pos": [3, 4, 5],
+            "PERS_Neg": [1, 2, 3],
+        }
+    ).to_csv(tmp_path / "behaviour.csv", index=False)
+    return {
+        "paths": {"outputs": str(tmp_path / "outputs")},
+        "subjects": {
+            "file": str(tmp_path / "config" / "participants.tsv"),
+            "exclude": ["sub-02"],
+            "behaviour_csv": str(tmp_path / "behaviour.csv"),
+        },
+    }
+
+
+def test_load_cohort_applies_both_exclusions_and_merges_behaviour(tmp_path):
+    config = _cohort_config(tmp_path)
+
+    assert load_cohort(config)["sub"].tolist() == ["sub-01", "sub-04"]
+    with_behaviour = load_cohort(config, behaviour=True)
+    assert with_behaviour["meditation_hours"].tolist() == [10, 30]
+
+
+def test_load_cohort_values_merges_the_chosen_columns(tmp_path):
+    config = _cohort_config(tmp_path)
+    folder = tmp_path / "outputs" / "confirmatory" / "h1_within_dmn"
+    folder.mkdir(parents=True)
+    pd.DataFrame(
+        {"sub": ["sub-01", "sub-04"], "h1a": [0.1, 0.2], "h1b": [0.3, 0.4]}
+    ).to_csv(folder / "group_desc-h1_values.tsv", sep="\t", index=False)
+
+    data = load_cohort_values(config, {"confirmatory/h1_within_dmn": ["h1a"]})
+
+    assert data["h1a"].tolist() == [0.1, 0.2]
+    assert "h1b" not in data
+    assert "meditation_hours" in data
 
 
 def test_load_behaviour_renames_and_builds_subject_ids():

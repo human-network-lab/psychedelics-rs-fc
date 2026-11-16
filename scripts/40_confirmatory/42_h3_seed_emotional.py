@@ -37,17 +37,15 @@ See: preregistration_amendment.md §3 H3, docs/decisions/010
 """
 
 import argparse
-import sys
 from pathlib import Path
 
 import pandas as pd
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "src"))
-
-from psychedelics_rs_fc.config import load_config
-from psychedelics_rs_fc.io import make_filename
+from psychedelics_rs_fc.config import load_config, stats_settings
+from psychedelics_rs_fc.io import read_seed_fc, write_table
 from psychedelics_rs_fc.parcellation import load_schaefer_atlas
-from psychedelics_rs_fc.participants import build_analysis_cohort
+from psychedelics_rs_fc.participants import load_cohort
+from psychedelics_rs_fc.registered import COVARIATES, FOLDERS, H3_SEEDS
 from psychedelics_rs_fc.seeds import (
     H3_CORTICAL_TARGETS,
     H3_SUBCORTICAL_TARGETS,
@@ -55,8 +53,6 @@ from psychedelics_rs_fc.seeds import (
 )
 from psychedelics_rs_fc.stats import compare_family
 
-COVARIATES = ["age", "sex", "mean_fd"]
-SEEDS = ["amygdala", "dACC", "DLPFC", "mPFC", "PCC"]
 H3_TARGETS = list(H3_CORTICAL_TARGETS) + H3_SUBCORTICAL_TARGETS
 TARGET_SET_PRIMARY = "harvardoxford-exclusive"
 TARGET_SET_SENSITIVITY = "harvardoxford"
@@ -69,24 +65,13 @@ def targets_for(seed: str) -> list[str]:
 
 
 def compute_h3_values(
-    subjects: list[str], seed_fc_dir: Path, atlas_name: str
+    subjects: list[str], outputs_dir: Path, atlas_name: str
 ) -> pd.DataFrame:
     rows = []
     for sub_id in subjects:
         row = {"sub": sub_id}
-        for seed in SEEDS:
-            seed_fc = pd.read_csv(
-                seed_fc_dir
-                / make_filename(
-                    sub=sub_id,
-                    seed=seed,
-                    atlas=atlas_name,
-                    metric="pearson",
-                    suffix="seedfc",
-                ),
-                sep="\t",
-                index_col="target",
-            )
+        for seed in H3_SEEDS:
+            seed_fc = read_seed_fc(outputs_dir, sub_id, seed, atlas_name)
             row[seed] = mean_seed_fc(seed_fc, targets_for(seed), TARGET_SET_PRIMARY)
             row[f"{seed}{SENSITIVITY_SUFFIX}"] = mean_seed_fc(
                 seed_fc, targets_for(seed), TARGET_SET_SENSITIVITY
@@ -103,56 +88,30 @@ def run(config: dict, n_parcels: int | None = None, power264: bool = False) -> N
     ).name
     if power264:
         atlas_name = POWER_ATLAS
-    out_dir = outputs_dir / "confirmatory" / "h3_seed_emotional"
+    out_dir = outputs_dir / "confirmatory" / FOLDERS["h3"]
     if power264 or (n_parcels and n_parcels != primary_parcels):
         out_dir = out_dir / "robustness" / atlas_name
     print(f"cortical seeds from {atlas_name}; outputs in {out_dir}")
     out_dir.mkdir(parents=True, exist_ok=True)
-    stats_config = config["statistics"]
 
-    cohort = build_analysis_cohort(
-        pd.read_csv(config["subjects"]["file"], sep="\t"),
-        pd.read_csv(outputs_dir / "qc" / "motion_summary.tsv", sep="\t"),
-        config["subjects"]["exclude"],
-    )
-    for seed in SEEDS:
+    cohort = load_cohort(config)
+    for seed in H3_SEEDS:
         print(
             f"{seed}: {len(targets_for(seed))} targets — {', '.join(targets_for(seed))}"
         )
 
-    values = compute_h3_values(
-        cohort["sub"].tolist(), outputs_dir / "seed_fc", atlas_name
-    )
-    values.to_csv(
-        out_dir / make_filename(task=None, desc="h3", suffix="values"),
-        sep="\t",
-        index=False,
-    )
+    values = compute_h3_values(cohort["sub"].tolist(), outputs_dir, atlas_name)
+    write_table(values, out_dir, index=False, desc="h3", suffix="values")
     data = cohort.merge(values, on="sub")
+    settings = stats_settings(config)
 
-    def family(outcomes: list[str]) -> pd.DataFrame:
-        return compare_family(
-            data,
-            outcomes,
-            COVARIATES,
-            stats_config["bf_prior_r"],
-            stats_config["sesoi_d"],
-            stats_config["n_permutations"],
-            random_seed=stats_config["random_seed"],
-        )
+    primary = compare_family(data, H3_SEEDS, COVARIATES, **settings)
+    for seed in H3_SEEDS:
+        write_table(primary.loc[[seed]], out_dir, seed=seed, desc="roi", suffix="stats")
 
-    primary = family(SEEDS)
-    for seed in SEEDS:
-        out_path = out_dir / make_filename(
-            task=None, seed=seed, desc="roi", suffix="stats"
-        )
-        primary.loc[[seed]].to_csv(out_path, sep="\t")
-        print(f"wrote {out_path}")
-
-    sensitivity = family([f"{seed}{SENSITIVITY_SUFFIX}" for seed in SEEDS])
-    out_path = out_dir / make_filename(task=None, desc="h3overlap", suffix="stats")
-    sensitivity.to_csv(out_path, sep="\t")
-    print(f"wrote {out_path}")
+    overlap = [f"{seed}{SENSITIVITY_SUFFIX}" for seed in H3_SEEDS]
+    sensitivity = compare_family(data, overlap, COVARIATES, **settings)
+    write_table(sensitivity, out_dir, desc="h3overlap", suffix="stats")
 
     print(primary.T.to_string())
     print("\noverlap included (sensitivity):")

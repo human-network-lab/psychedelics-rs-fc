@@ -39,6 +39,22 @@ scratch: 2026-11-07; manuscript numbers and the deposit: 2026-11-07 and
 
 ---
 
+## 2026-11-16 — Shared plumbing for the analysis scripts (decision 018)
+
+Code, not results. The cohort, the readers and writers of the per-subject and
+group tables, the registered covariates, families and tails, and the config's
+statistics settings now come from the library once
+(`participants.load_cohort`, `io.read_*` / `io.write_table`, `registered.py`,
+`config.stats_settings`); scripts 31, 32, 37, 40–46, 50–55 and 60–64 call
+them, and no script adds `src/` to `sys.path` any more. Check: the 83 TSV
+files of `outputs/qc`, `outputs/confirmatory` (with robustness and
+sensitivity), `outputs/exploratory` and `outputs/reporting` are byte-identical
+(SHA-256) after re-running 30–32, 40–43 (primary, Schaefer 400, Power 264),
+45, 46, 50–55 and 60–64; `numbers.tex`, Tables 1–2 and the SI tables
+identical; 44 not re-run (imports checked). The figure of QC script 37 now
+shows the cohort its title counts (before, it kept the participants over the
+flagged-volume rule).
+
 ## 2026-11-16 — Per-target H3 effects and largest residuals written by the pipeline
 
 Two values the article reported without a file in `outputs/` now have one,

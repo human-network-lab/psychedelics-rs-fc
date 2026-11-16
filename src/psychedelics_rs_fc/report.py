@@ -22,7 +22,10 @@ from matplotlib.colors import LinearSegmentedColormap
 from matplotlib.figure import Figure
 from matplotlib.transforms import blended_transform_factory
 
-from psychedelics_rs_fc.config import load_config
+from psychedelics_rs_fc.config import output_dir, repo_root  # noqa: F401 (output_dir: notebooks)
+from psychedelics_rs_fc.participants import load_cohort  # noqa: F401 (notebooks)
+from psychedelics_rs_fc.registered import FOLDERS as CONFIRMATORY_FOLDERS
+from psychedelics_rs_fc.registered import H3_SEEDS
 
 GROUP_ORDER = ["nonusers", "users"]
 GROUP_LABELS = {"nonusers": "Non-users", "users": "Users"}
@@ -50,12 +53,6 @@ OUTCOME_LABELS = {
     "h4b": "H4b putamen–SMN_B",
     "h4c": "H4c thalamus–SMN_B",
 }
-CONFIRMATORY_FOLDERS = {
-    "h1": "h1_within_dmn",
-    "h2": "h2_dmn_between",
-    "h3": "h3_seed_emotional",
-    "h4": "h4_subcortical",
-}
 SENSITIVITY_FILES = ("overlap", "twotailed", "collapse")
 BEHAVIOUR_LABELS = {
     "lifetime_psychedelics": "Lifetime psychedelic use",
@@ -64,22 +61,6 @@ BEHAVIOUR_LABELS = {
     "piq_gap": "PIQ GAP",
     "meditation_hours": "Meditation hours",
 }
-
-
-def repo_root() -> Path:
-    """Repository root (the folder holding ``config/``)."""
-    path = Path(__file__).resolve()
-    for parent in path.parents:
-        if (parent / "config").is_dir() and (parent / "src").is_dir():
-            return parent
-    raise FileNotFoundError("repository root not found above " + str(path))
-
-
-def output_dir(config: dict | None = None) -> Path:
-    """Absolute ``paths.outputs`` of the active config."""
-    config = config or load_config()
-    path = Path(config["paths"]["outputs"])
-    return path if path.is_absolute() else repo_root() / path
 
 
 def set_style() -> None:
@@ -416,27 +397,6 @@ def plot_correlation_grid(
     return fig
 
 
-def load_cohort(config: dict | None = None, behaviour: bool = False) -> pd.DataFrame:
-    """Analysis cohort of the active config (participants, mean FD, exclusions).
-
-    With ``behaviour=True`` the questionnaire variables of
-    ``subjects.behaviour_csv`` are merged in (``participants.load_behaviour``).
-    """
-    from psychedelics_rs_fc.participants import build_analysis_cohort, load_behaviour
-
-    config = config or load_config()
-    root = repo_root()
-    cohort = build_analysis_cohort(
-        pd.read_csv(root / config["subjects"]["file"], sep="\t"),
-        pd.read_csv(output_dir(config) / "qc" / "motion_summary.tsv", sep="\t"),
-        config["subjects"]["exclude"],
-    )
-    if behaviour:
-        table = load_behaviour(pd.read_csv(config["subjects"]["behaviour_csv"]))
-        cohort = cohort.merge(table, on="sub", how="left")
-    return cohort
-
-
 def plot_overview(stats: pd.DataFrame) -> Figure:
     """All confirmatory tests: Cohen's d with 95% CI, grouped by hypothesis.
 
@@ -546,7 +506,6 @@ def plot_overview(stats: pd.DataFrame) -> Figure:
     return fig
 
 
-H3_SEEDS = ["amygdala", "dACC", "DLPFC", "mPFC", "PCC"]
 H3_TARGET_LABELS = {
     "ACC": "ACC",
     "FMC": "Frontal\nmedial",

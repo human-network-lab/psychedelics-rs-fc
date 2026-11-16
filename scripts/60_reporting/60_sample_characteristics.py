@@ -20,16 +20,12 @@ Usage
     python 60_sample_characteristics.py
 """
 
-import sys
 from pathlib import Path
 
 import pandas as pd
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "src"))
-
 from psychedelics_rs_fc.config import load_config
-from psychedelics_rs_fc.participants import sample_characteristics
-from psychedelics_rs_fc.report import load_cohort
+from psychedelics_rs_fc.participants import load_cohort, sample_characteristics
 
 
 def run(config: dict) -> None:

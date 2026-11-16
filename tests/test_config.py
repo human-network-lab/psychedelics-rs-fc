@@ -1,6 +1,13 @@
 import pytest
 
-from psychedelics_rs_fc.config import CONFIG_ENV_VAR, load_config, merge_config
+from psychedelics_rs_fc.config import (
+    CONFIG_ENV_VAR,
+    load_config,
+    merge_config,
+    output_dir,
+    repo_root,
+    stats_settings,
+)
 
 
 def test_load_config_reads_yaml(tmp_path):
@@ -102,3 +109,30 @@ def test_committed_variants_load_on_top_of_template(tmp_path, monkeypatch):
             assert section in template, f"{variant.name}: unknown section {section}"
             for key in values:
                 assert key in template[section], f"{variant.name}: {section}.{key}"
+
+
+def test_repo_root_holds_pyproject():
+    assert (repo_root() / "pyproject.toml").is_file()
+
+
+def test_output_dir_counts_relative_paths_from_repo_root(tmp_path):
+    assert output_dir({"paths": {"outputs": "outputs_x"}}) == repo_root() / "outputs_x"
+    assert output_dir({"paths": {"outputs": str(tmp_path)}}) == tmp_path
+
+
+def test_stats_settings_names_the_four_comparison_arguments():
+    config = {
+        "statistics": {
+            "bf_prior_r": [0.5, 1.0],
+            "sesoi_d": 0.5,
+            "n_permutations": 10,
+            "random_seed": 3,
+            "alpha": 0.05,
+        }
+    }
+    assert stats_settings(config) == {
+        "prior_widths": [0.5, 1.0],
+        "sesoi_d": 0.5,
+        "n_permutations": 10,
+        "random_seed": 3,
+    }

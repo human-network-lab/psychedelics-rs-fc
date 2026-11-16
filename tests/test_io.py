@@ -1,3 +1,4 @@
+import pandas as pd
 import pytest
 
 from psychedelics_rs_fc.io import (
@@ -5,6 +6,11 @@ from psychedelics_rs_fc.io import (
     find_subjects,
     link_upstream,
     make_filename,
+    read_fc,
+    read_seed_fc,
+    read_timeseries,
+    read_values,
+    write_table,
 )
 
 
@@ -111,3 +117,44 @@ def test_link_upstream_refuses_to_replace_a_real_folder(tmp_path):
 def test_link_upstream_missing_source_raises(tmp_path):
     with pytest.raises(FileNotFoundError):
         link_upstream(tmp_path / "variant", tmp_path / "missing")
+
+
+def test_write_table_names_the_file_and_round_trips(tmp_path, capsys):
+    values = pd.DataFrame({"sub": ["sub-01"], "h1a": [0.5]})
+    path = write_table(values, tmp_path, index=False, desc="h1", suffix="values")
+    assert path.name == "group_desc-h1_values.tsv"
+    assert "wrote" in capsys.readouterr().out
+    pd.testing.assert_frame_equal(read_values(tmp_path, "h1"), values)
+
+    stats = pd.DataFrame({"cohens_d": [0.1]}, index=pd.Index(["h1a"], name="outcome"))
+    path = write_table(stats, tmp_path, seed="caudate", desc="smnb", suffix="stats")
+    assert path.name == "group_seed-caudate_desc-smnb_stats.tsv"
+    assert pd.read_csv(path, sep="\t", index_col="outcome").index.tolist() == ["h1a"]
+
+
+def test_readers_follow_the_naming_grammar(tmp_path):
+    for folder in ("fc", "timeseries", "seed_fc"):
+        (tmp_path / folder).mkdir()
+    fc = pd.DataFrame([[1.0, 0.2], [0.2, 1.0]], index=["a", "b"], columns=["a", "b"])
+    fc.to_csv(
+        tmp_path / "fc" / "sub-003_task-rest_atlas-x_metric-pearson_fc.tsv", sep="\t"
+    )
+    pd.testing.assert_frame_equal(read_fc(tmp_path, "sub-03", "x"), fc)
+
+    ts = pd.DataFrame({"a": [0.0, 1.0], "b": [1.0, 0.0]})
+    ts.to_csv(
+        tmp_path / "timeseries" / "sub-003_task-rest_atlas-x_timeseries.tsv",
+        sep="\t",
+        index=False,
+    )
+    pd.testing.assert_frame_equal(read_timeseries(tmp_path, "sub-03", "x"), ts)
+
+    seed = pd.DataFrame({"target": ["t1"], "target_set": ["s"], "z": [0.3]})
+    seed.to_csv(
+        tmp_path
+        / "seed_fc"
+        / "sub-003_task-rest_seed-mPFC_atlas-x_metric-pearson_seedfc.tsv",
+        sep="\t",
+        index=False,
+    )
+    assert read_seed_fc(tmp_path, "sub-03", "mPFC", "x").index.tolist() == ["t1"]

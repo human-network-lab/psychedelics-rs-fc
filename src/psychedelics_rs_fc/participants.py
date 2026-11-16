@@ -11,9 +11,14 @@ analizy)") or blank, which this filter drops naturally.
 
 from __future__ import annotations
 
+from pathlib import Path
+
 import numpy as np
 import pandas as pd
 from scipy import stats
+
+from psychedelics_rs_fc.config import load_config, output_dir, repo_root
+from psychedelics_rs_fc.io import read_values
 
 GROUP_MAP = {"Users": "users", "Non-users": "nonusers"}
 SEX_MAP = {"Male": "M", "Female": "F"}
@@ -123,6 +128,69 @@ def build_analysis_cohort(
             f"no mean FD for: {missing_fd} (run scripts/30_qc/30_motion_summary.py first)"
         )
     return cohort.sort_values("sub").reset_index(drop=True)
+
+
+def load_cohort(config: dict | None = None, behaviour: bool = False) -> pd.DataFrame:
+    """Analysis cohort of the active config (participants, mean FD, exclusions).
+
+    `build_analysis_cohort` on ``subjects.file`` and the motion summary of
+    ``paths.outputs`` (both counted from the repository root when relative),
+    minus ``subjects.exclude``. With ``behaviour=True`` the questionnaire
+    variables of ``subjects.behaviour_csv`` are merged in (`load_behaviour`;
+    left join, so a participant without a questionnaire row keeps NaN).
+
+    Parameters
+    ----------
+    config : dict or None, optional
+        Loaded config; None loads the active one (`config.load_config`).
+    behaviour : bool, optional
+        Merge the behavioural variables.
+
+    Returns
+    -------
+    pd.DataFrame
+        One row per included participant, sorted by ``sub``.
+    """
+    config = config or load_config()
+    cohort = build_analysis_cohort(
+        pd.read_csv(repo_root() / config["subjects"]["file"], sep="\t"),
+        pd.read_csv(output_dir(config) / "qc" / "motion_summary.tsv", sep="\t"),
+        config["subjects"]["exclude"],
+    )
+    if behaviour:
+        table = load_behaviour(pd.read_csv(config["subjects"]["behaviour_csv"]))
+        cohort = cohort.merge(table, on="sub", how="left")
+    return cohort
+
+
+def load_cohort_values(
+    config: dict, inputs: dict[str, list[str]], behaviour: bool = True
+) -> pd.DataFrame:
+    """Cohort merged with chosen per-subject values of earlier analyses.
+
+    Parameters
+    ----------
+    config : dict
+        Loaded config.
+    inputs : dict
+        Folder under ``paths.outputs`` -> columns to take from its values
+        file (``group_desc-<prefix>_values.tsv``, the prefix being the folder
+        name up to its first underscore), e.g.
+        ``{"confirmatory/h1_within_dmn": ["h1a"]}``.
+    behaviour : bool, optional
+        Merge the behavioural variables as in `load_cohort`.
+
+    Returns
+    -------
+    pd.DataFrame
+        `load_cohort` plus the requested columns (inner join on ``sub``).
+    """
+    data = load_cohort(config, behaviour=behaviour)
+    outputs = output_dir(config)
+    for folder, columns in inputs.items():
+        values = read_values(outputs / folder, Path(folder).name.split("_")[0])
+        data = data.merge(values[["sub", *columns]], on="sub")
+    return data
 
 
 # Table 1 rows: (column, summary, test). Summaries: "count" (n per group), "f_m"
