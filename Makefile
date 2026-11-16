@@ -147,8 +147,10 @@ qc-plots:
 	$(PYTHON) $(S)/30_qc/37_plot_motion_match_diagnostics.py
 	$(PYTHON) $(S)/30_qc/38_build_carpet_plot_viewer.py
 
+# PYTHONHASHSEED=0: the TrueType subset matplotlib embeds in a PDF depends on
+# Python's set order; with the seed fixed, every figure file reproduces byte for byte.
 notebooks:
-	$(PYTHON) -m jupyter nbconvert --to notebook --execute --inplace --ExecutePreprocessor.record_timing=False notebooks/[0-9][0-9]_*.ipynb
+	PYTHONHASHSEED=0 $(PYTHON) -m jupyter nbconvert --to notebook --execute --inplace --ExecutePreprocessor.record_timing=False notebooks/[0-9][0-9]_*.ipynb
 
 kernel:
 	$(PYTHON) -m ipykernel install --user --name psychedelics-rs-fc --display-name "Python (psychedelics-rs-fc)"

@@ -41,7 +41,6 @@ REGION_COLORS = {
     "thalamus": "#882255",
     "H3 targets": "#f4bfd1",  # light pink fill under the H3 seeds
 }
-TARGET_FILL = "#d9d6cc"
 SEED_FILL = "#3d3c39"  # H3 effect maps: the seed, kept apart from the diverging scale
 MESH = "fsaverage"  # 163,842 vertices per hemisphere
 
@@ -158,21 +157,15 @@ def surface_images(
     fsaverage,
     shading: np.ndarray,
     surface_name: str = "pial",
-    outlined: dict[str, nib.Nifti1Image] | None = None,
     views: tuple[str, ...] = ("lateral", "medial"),
     colors: list[str] | None = None,
 ) -> list[np.ndarray]:
     """Left-hemisphere images of ``regions``, one per view (later regions on top).
 
-    ``outlined`` regions get a light fill under the others and a contour on top.
     ``colors`` (one per region) replaces the region colours.
     """
     colors = colors or [REGION_COLORS[name] for name in regions]
-    if outlined:
-        regions = outlined | regions
-        colors = [TARGET_FILL] * len(outlined) + colors
     texture = surface_texture(regions, fsaverage)
-    outline = surface_texture(outlined, fsaverage) if outlined else None
     roi_map = np.where(texture > 0, texture, np.nan).astype(float)
 
     def draw_view(view: str):
@@ -191,16 +184,6 @@ def surface_images(
                 axes=ax,
                 colorbar=False,
             )
-            if outline is not None:
-                plotting.plot_surf_contours(
-                    fsaverage[surface_name],
-                    np.where(outline > 0, 1, 0),
-                    hemi="left",
-                    levels=[1],
-                    colors=[REGION_COLORS[next(iter(outlined))]],
-                    axes=ax,
-                    figure=fig,
-                )
             ax.set_box_aspect(None, zoom=1.2)  # large, with a margin to the canvas
 
         return draw
@@ -212,7 +195,6 @@ def slice_image(
     regions: dict[str, nib.Nifti1Image],
     display_mode: str,
     cut: float,
-    extent: tuple[float, float, float, float] | None = None,
     rotate: bool = False,
     colors: list[str] | None = None,
 ) -> np.ndarray:
@@ -220,15 +202,13 @@ def slice_image(
 
     ``rotate`` turns the image 90 degrees anticlockwise, so an axial slice lies
     horizontally with anterior on the left, as in a lateral view of the left
-    hemisphere. ``extent`` (x0, x1, y0, y1 in mm, in the slice's own axes) crops the
-    slice to the structures; None keeps the whole brain. ``colors`` (one per
-    region) replaces the region colours.
+    hemisphere. ``colors`` (one per region) replaces the region colours.
     """
     label_img = regions_to_label_image(list(regions.values()))
     colors = colors or [REGION_COLORS[name] for name in regions]
 
     def draw(fig):
-        display = plotting.plot_roi(
+        plotting.plot_roi(
             label_img,
             bg_img=datasets.load_mni152_template(resolution=1),
             display_mode=display_mode,
@@ -243,23 +223,14 @@ def slice_image(
             alpha=0.95,
             colorbar=False,
         )
-        if extent is not None:
-            for slice_axes in display.axes.values():
-                slice_axes.ax.set_xlim(extent[0], extent[1])
-                slice_axes.ax.set_ylim(extent[2], extent[3])
 
     image_rgba = render_tight(draw)
     return np.rot90(image_rgba).copy() if rotate else image_rgba
 
 
-def legend_handles(names: list[str], outlined: tuple[str, ...] = ()) -> list[Patch]:
-    """Legend patches in the region colours; ``outlined`` names get an outline patch."""
-    return [
-        Patch(facecolor=TARGET_FILL, edgecolor=REGION_COLORS[n], linewidth=1.2, label=n)
-        if n in outlined
-        else Patch(facecolor=REGION_COLORS[n], edgecolor="none", label=n)
-        for n in names
-    ]
+def legend_handles(names: list[str]) -> list[Patch]:
+    """Legend patches in the region colours."""
+    return [Patch(facecolor=REGION_COLORS[n], edgecolor="none", label=n) for n in names]
 
 
 def plot_design_figure(surface_name: str = "pial") -> plt.Figure:
@@ -270,7 +241,6 @@ def plot_design_figure(surface_name: str = "pial") -> plt.Figure:
     coronal slice; the targets are shown in Figure 3b),
     H4 (SMN_B on the lateral surface, it has no medial parcels; caudate,
     putamen and thalamus on an axial slice).
-    ``plot_surface_regions(outlined=...)`` can still outline the H3 targets.
     """
     from psychedelics_rs_fc.parcellation import load_schaefer_atlas
     from psychedelics_rs_fc.seeds import (
@@ -316,26 +286,22 @@ def plot_design_figure(surface_name: str = "pial") -> plt.Figure:
             "H1: Within-DMN connectivity",
             {"DN_A": net17["DN_A"], "mPFC": seeds["mPFC"], "PCC": seeds["PCC"]},
             None,
-            None,
         ),
-        ("b", "H2: DMN between-network connectivity", net7, None, None),
+        ("b", "H2: DMN between-network connectivity", net7, None),
         (
             "c",
             "H3: Emotional-processing seeds",
             {s: seeds[s] for s in ("mPFC", "PCC", "dACC", "DLPFC")},
-            None,
-            ({"amygdala": sub["amygdala"]}, "y", -4, None),
+            ({"amygdala": sub["amygdala"]}, "y", -4),
         ),
         (
             "d",
             "H4: Subcortical–sensorimotor connectivity",
             {"SMN_B": net17["SMN_B"]},
-            None,
             (
                 {s: sub[s] for s in ("caudate", "putamen", "thalamus")},
                 "z",
                 6,
-                None,
                 True,
             ),
         ),
@@ -349,7 +315,7 @@ def plot_design_figure(surface_name: str = "pial") -> plt.Figure:
     panel_w = (width - panel_gap) / 2
 
     panels = []
-    for letter, title, surf_regions, outlined, slice_spec in rows:
+    for letter, title, surf_regions, slice_spec in rows:
         # SMN_B has no medial parcels, so H4 shows the lateral view only
         views = ("lateral",) if letter == "d" else ("lateral", "medial")
         images = [
@@ -359,35 +325,28 @@ def plot_design_figure(surface_name: str = "pial") -> plt.Figure:
                 fsaverage,
                 shading,
                 surface_name,
-                outlined=outlined,
                 views=views,
             )
         ]
         if slice_spec:
             images.append((slice_image(*slice_spec), slice_ratio))
         names = list(surf_regions) + (list(slice_spec[0]) if slice_spec else [])
-        names += list(outlined or {})
-        # background regions (the H3 targets) close the legend
-        names = [n for n in names if n != "H3 targets"] + [
-            n for n in names if n == "H3 targets"
-        ]
-        panels.append((letter, title, images, names, tuple(outlined or {})))
+        panels.append((letter, title, images, names))
 
     def row_width(images, surface_h: float) -> float:
         widths = [surface_h * r * img.shape[1] / img.shape[0] for img, r in images]
         return sum(widths) + gap * (len(images) - 1)
 
     widest = max(
-        row_width(images, 1.0) - gap * (len(images) - 1)
-        for _, _, images, _, _ in panels
+        row_width(images, 1.0) - gap * (len(images) - 1) for _, _, images, _ in panels
     )
-    most_gaps = max(gap * (len(images) - 1) for _, _, images, _, _ in panels)
+    most_gaps = max(gap * (len(images) - 1) for _, _, images, _ in panels)
     surface_h = min(max_surface_h, (panel_w - 2 * margin - most_gaps) / widest)
     panel_h = title_h + surface_h + legend_h
     height = 2 * panel_h + row_gap
     fig = plt.figure(figsize=(width, height))
 
-    for index, (letter, title, images, names, outlined_names) in enumerate(panels):
+    for index, (letter, title, images, names) in enumerate(panels):
         x0 = (index % 2) * (panel_w + panel_gap)
         top = height - (index // 2) * (panel_h + row_gap)
         y_center = top - title_h - surface_h / 2
@@ -402,7 +361,7 @@ def plot_design_figure(surface_name: str = "pial") -> plt.Figure:
             ax.axis("off")
             x += w + gap
         fig.legend(
-            handles=legend_handles(names, outlined=outlined_names),
+            handles=legend_handles(names),
             loc="upper center",
             bbox_to_anchor=(
                 (x0 + panel_w / 2) / width,

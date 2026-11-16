@@ -2,7 +2,7 @@
 
 Notebooks only read what the scripts wrote to ``outputs/`` and present it as
 in the manuscript; nothing here recomputes a statistic. Figures go to
-``reports/figures`` (SVG and PNG), tables to ``reports/tables`` (TSV).
+``reports/figures`` (SVG, PNG and PDF); tables are shown in the notebooks.
 
 Colours: two groups from a colour-vision-deficiency-validated categorical
 palette (teal/purple: CVD ΔE 25.6, normal-vision ΔE 36.1), and a blue-red
@@ -110,15 +110,6 @@ def save_figure(fig: Figure, name: str) -> list[Path]:
     for path in paths:
         fig.savefig(path, bbox_inches="tight", metadata=NO_DATE[path.suffix[1:]])
     return paths
-
-
-def save_table(table: pd.DataFrame, name: str) -> Path:
-    """Write ``reports/tables/<name>.tsv``; return its path."""
-    out_dir = repo_root() / "reports" / "tables"
-    out_dir.mkdir(parents=True, exist_ok=True)
-    path = out_dir / f"{name}.tsv"
-    table.to_csv(path, sep="\t", index=False)
-    return path
 
 
 def read_family_stats(

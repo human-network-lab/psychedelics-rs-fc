@@ -4,10 +4,12 @@ LATEXMK = latexmk -pdf -interaction=nonstopmode -halt-on-error
 all: main.pdf supplement.pdf
 
 # main.tex cites SI labels (xr-hyper), so the SI is built first.
-main.pdf: main.tex preprint.sty apa-doi.bst references.bib numbers.tex $(wildcard sections/*.tex tables/*.tex figures/*) supplement.pdf
+FIGURES = $(wildcard $(ANALYSIS)/reports/figures/*.pdf)
+
+main.pdf: main.tex preprint.sty apa-doi.bst references.bib numbers.tex $(wildcard sections/*.tex tables/*.tex) $(FIGURES) supplement.pdf
 	$(LATEXMK) main.tex
 
-supplement.pdf: supplement.tex preprint.sty apa-doi.bst references.bib numbers.tex $(wildcard supplement/*.tex supplement/tables/*.tex figures/*)
+supplement.pdf: supplement.tex preprint.sty apa-doi.bst references.bib numbers.tex $(wildcard supplement/*.tex supplement/tables/*.tex) $(FIGURES)
 	$(LATEXMK) supplement.tex
 
 watch:  ## rebuild on every save
@@ -22,8 +24,8 @@ numbers:  ## regenerate numbers.tex, the results quoted in the text, from the an
 check-numbers:  ## no hand-typed result in Results, Discussion, Methods and the SI text
 	python3 check_numbers.py
 
-figures:  ## copy the PDF figures from the analysis repository
-	cp $(ANALYSIS)/reports/figures/*.pdf figures/
+figures:  ## copy the PDF figures into figures/ for a standalone bundle (the build reads ../reports/figures)
+	mkdir -p figures && cp $(ANALYSIS)/reports/figures/*.pdf figures/
 
 clean:
 	latexmk -C
