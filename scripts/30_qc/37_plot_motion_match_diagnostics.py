@@ -9,8 +9,7 @@ from the printed t/p values.
 
 Depends on 30_motion_summary.py and 32_motion_match_groups.py having already
 produced their outputs. Subjects in config.yaml's subjects.exclude are
-dropped before plotting, matching what 22 actually computed (see
-docs/decisions/009).
+dropped before plotting, matching what 32 computed (see docs/decisions/009).
 
 Usage
 -----
@@ -42,7 +41,7 @@ def run(config: dict) -> None:
     log_path = qc_dir / "motion_match_log.tsv"
     for p in (participants_path, motion_summary_path, log_path):
         if not p.exists():
-            sys.exit(f"{p} not found — run 01_make_participants_tsv.py / 20 / 22 first")
+            sys.exit(f"{p} not found — run 01_make_participants_tsv.py / 30 / 32 first")
 
     participants = pd.read_csv(participants_path, sep="\t", index_col="sub")
     motion_summary = pd.read_csv(motion_summary_path, sep="\t", index_col="sub")

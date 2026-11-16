@@ -8,6 +8,8 @@
 #   fd05.yaml  FD 0.5, subjects.exclude: decision 009 list     -> N=62
 #   fd03.yaml  FD 0.3, subjects.exclude: decision 009 list     -> N=62
 #   fd02.yaml  FD 0.2, subjects.exclude: []                    -> N=57 (QC only)
+#   nosdc.yaml FD 0.3, subjects.exclude: [sub-60, sub-61]        -> N=62 (no distortion correction, decision 017)
+# The full table (folders, make targets, where the article reads each) is in README.md.
 #
 # [doc] marks keys the code does not read: they record the preregistered
 # value next to the settings that implement it (on a section: the whole section).
@@ -26,7 +28,7 @@ paths:
 subjects:
   file:         config/participants.tsv
   source_xlsx:  /path/to/Participants_info.xlsx  # raw scheduling sheet; see scripts/00_setup/01_make_participants_tsv.py
-  behaviour_csv: /path/to/participants_data_final.csv  # questionnaires, Orłowski et al. (2025), OSF 46gmu (E3-E4)
+  behaviour_csv: /path/to/participants_data_final.csv  # questionnaires, Orłowski et al. (2026), OSF 46gmu (E3-E4)
   exclude: []   # primary: none beyond the >30% rule (docs/decisions/011)
                 # sensitivity (docs/decisions/009): [sub-06, sub-21, sub-27, sub-45, sub-57]
 

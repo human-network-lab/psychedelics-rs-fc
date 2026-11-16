@@ -27,7 +27,7 @@ Order: Introduction, Results, Discussion, Methods (Betzel preprint style).
 1. **Abstract** — written last.
 2. **Introduction** (4–5 paragraphs)
    1. Acute effects on large-scale networks; the mega-analytic picture (Girn et al., 2026).
-   2. Post-acute persistence and the trait question: Barrett et al. (2020), Siegel et al. (2024); EEG null in users (Wójcik et al., 2026, preprint); task fMRI in this cohort (Orłowski et al., 2025).
+   2. Post-acute persistence and the trait question: Barrett et al. (2020), Siegel et al. (2024); EEG null in users (Wójcik et al., 2026, preprint); task fMRI in this cohort (Orłowski et al., 2026).
    3. Few independent datasets and analytic flexibility (McCulloch et al., 2022) → preregistration, Bayes factors, equivalence tests.
    4. This study and what it found.
 3. **Results**

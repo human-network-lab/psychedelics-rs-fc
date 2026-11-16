@@ -18,7 +18,7 @@ confirmatory analyses H1–H4 (§3) with permutation tests, Bayes factors and
 equivalence tests, the registered robustness (Schaefer 400, Power 264) and
 sensitivity analyses, the H3 seed-to-voxel maps, and the exploratory
 analyses E1–E6 are implemented and run. Additions beyond the registration
-(decisions 009–016) and the one registered analysis that could not be run
+(decisions 009–017) and the one registered analysis that could not be run
 (stratification by primary substance) are listed in `docs/deviations.md`.
 
 Results: `docs/analysis_log.md` (dated entries, newest first). Analysis
@@ -51,15 +51,34 @@ make kernel notebooks                                # results notebooks and fig
 
 Scripts in `scripts/` are numbered in run order and grouped by stage
 (`00_setup`, `10_preprocessing`, `20_fc`, `30_qc`, `40_confirmatory`,
-`50_exploratory`); `make qc-plots` adds optional visual QC. The
-sensitivity variants (`config/variants/*.yaml`) inherit `config/config.yaml`
-and change only the FD threshold, the exclusion list and the output folder
-(decision 011). `environment.lock.yml` records the exact package
-versions used for the reported results (a conda export from macOS arm64);
-`constraints.txt` pins the same Python package versions for a pip install on
+`50_exploratory`, `60_reporting`, `70_deposit`); `make qc-plots` adds optional
+visual QC. The sensitivity variants (`config/variants/*.yaml`) inherit
+`config/config.yaml` and change only the FD threshold, the exclusion list,
+the output folder and, where a run reuses another run's denoising, the
+upstream folder (decisions 011, 017; table below). `environment.lock.yml`
+records the exact package versions used for the reported results (a conda
+export from macOS arm64); `constraints.txt` pins the same Python package versions for a pip install on
 any platform (`pip install -c constraints.txt -e ".[dev]"`), and the
 continuous integration tests run with them. Setup details and conventions:
 `CONTRIBUTING.md`.
+
+## Sensitivity variants
+
+Each variant is a config in `config/variants/` that inherits `config/config.yaml`
+and writes to its own folder next to `outputs/`. Three of them reuse the
+denoising and FC of another run through relative links (`paths.upstream`).
+
+| Folder | Config | FD (mm) | Excluded | N (users / non-users) | Denoising, FC | Make target | In the article | Decision |
+|---|---|---|---|---|---|---|---|---|
+| `outputs/` | `config/config.yaml` | 0.3 | > 30 % rule only | 64 (32 / 32) | own | `all robustness wholebrain exploratory` | primary analysis; robustness atlases under `confirmatory/h{3,4}_*/robustness/` | 011 |
+| `outputs_n67/` | `n67.yaml` | 0.5 | none | 67 (33 / 34) | links to `outputs_fd05/` | `sensitivity-n67` | motion path (first pass); Table S8, Fig. S7 | 011 |
+| `outputs_fd05/` | `fd05.yaml` | 0.5 | decision 009 list | 62 (30 / 32) | own | `sensitivity-fd05` | Table S8, Fig. S7 | 009, 011 |
+| `outputs_fd03/` | `fd03.yaml` | 0.3 | decision 009 list | 62 (30 / 32) | links to `outputs/` | `sensitivity-fd03` | Table S8 | 009, 011 |
+| `outputs_fd02/` | `fd02.yaml` | 0.2 | > 30 % rule only (10) | 57 (28 / 29) | own | `sensitivity-fd02` | motion path only (Table S3); no hypothesis tests | 011 |
+| `outputs_nosdc/` | `nosdc.yaml` | 0.3 | sub-60, sub-61 (no distortion correction) | 62 (30 / 32) | links to `outputs/` | `sensitivity-nosdc` | Table S8, Fig. S7 | 017 |
+
+`outputs_fd05/` was the primary run until 2026-10-30; log entries before
+that date that say `outputs/` refer to it (decision 011).
 
 ## Reproduce the paper
 
@@ -71,7 +90,7 @@ figures` and `make`. Where each item of the article comes from:
 |---|---|---|
 | Figures 1–3 | `notebooks/00_figures_main.ipynb` → `reports/figures/fig-00a`, `fig-00b`, `fig-00c` | `notebooks` |
 | Table 1 | `scripts/60_reporting/60_sample_characteristics.py` → `outputs/reporting/sample_characteristics.tsv` → `manuscript/tables/sample.tex` | `all`, `si-tables` in `manuscript/` |
-| Table 2 (all confirmatory tests) | `scripts/40_confirmatory/40–43` → `outputs/confirmatory/*/group_desc-*_stats.tsv` → `manuscript/tables/confirmatory.tex` | `all`, `si-tables` in `manuscript/` |
+| Table 2 (all confirmatory tests) | `scripts/40_confirmatory/40–43` → `outputs/confirmatory/*/group_*_stats.tsv` → `manuscript/tables/confirmatory.tex` | `all`, `si-tables` in `manuscript/` |
 | Table 3 (deviations) | `docs/deviations.md` | — |
 | Fig. S1 (motion QC path) | `notebooks/02_motion_qc.ipynb` → `fig-02` | `notebooks` (after `sensitivity`) |
 | Figs. S2–S5 (H1–H4) | `notebooks/03`–`06` → `fig-03` … `fig-06` | `notebooks` |

@@ -7,7 +7,7 @@ decision 011).
 
 ## Context
 
-Paweł Orłowski (co-author; data collection, Orłowski et al., 2025) commented
+Paweł Orłowski (co-author; data collection, Orłowski et al., 2026) commented
 on the draft manuscript (e-mail, 2026-11-05): E3–E4 use the H1, H2 and H4
 indices but not H3, and the H3 regions could be related to the emotional
 reactivity questionnaire collected in the same survey.
@@ -20,7 +20,7 @@ reactivity questionnaire collected in the same survey.
   plan's E6, registered E5), all "preregistered FC inputs (no post-hoc
   cluster selection, to avoid circularity)".
 - The Perth Emotional Reactivity Scale, short form (PERS-S; Preece et al.,
-  2019) was part of the survey (Orłowski et al., 2025, Methods and Table 1);
+  2019) was part of the survey (Orłowski et al., 2026, Methods and Table 1);
   `participants_data_final.csv` (OSF 46gmu) has its positive and negative
   reactivity scores (`PERS_Pos`, `PERS_Neg`; maximum 45) for all 67
   participants, none missing. Neither the registration nor the plan names it.
@@ -79,11 +79,11 @@ registered E4 keeps lifetime use, as registered. Nothing else changes.
 
 ## References
 
-Orłowski, P., Domagalik, A., & Bola, M. (2025). Investigating emotional
+Orłowski, P., Domagalik, A., & Bola, M. (2026). Investigating emotional
 reactivity in experienced users of psychedelics: A cross-sectional fMRI
-study. *Human Brain Mapping*, *46*, e70522.
+study. *Human Brain Mapping*, *47*(5), e70522. https://doi.org/10.1002/hbm.70522
 
 Preece, D., Becerra, R., & Campitelli, G. (2019). Assessing emotional
 reactivity: Psychometric properties of the Perth Emotional Reactivity Scale
 and the development of a short form. *Journal of Personality Assessment*,
-*101*(6), 589–597. (As cited by Orłowski et al., 2025.)
+*101*(6), 589–597. (As cited by Orłowski et al., 2026.)

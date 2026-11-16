@@ -17,7 +17,7 @@ make watch     # rebuild main.pdf on every save
 ```
 
 Results, Discussion, Methods and the SI text quote results only through the macros of
-`numbers.tex` (`$d = \HthreeMpfcD$`); `make_numbers.py` also stops with the
+`numbers.tex` (`$d = \HthreeDmin$--$\HthreeDmax$`); `make_numbers.py` also stops with the
 sentence when a statement in words ("three passed FDR correction") no longer
 matches the outputs. Design constants (thresholds, priors, versions) stay as
 text and are listed in `check_numbers.py`.

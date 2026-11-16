@@ -9,7 +9,8 @@ Tests:
 FDR correction across {H1a, H1b}. Two-tailed.
 Reports: Cohen's d, 95% CI, BF (JZS, r in {0.3, 0.5, sqrt(2)/2, 1.0}), TOST (SESOI d=0.5).
 Primary test: ANCOVA (age, sex, mean FD); permutation test (10,000) as sensitivity.
-Cohort: participants.tsv minus config subjects.exclude.
+Cohort: participants with at most 30% flagged volumes at the config FD threshold,
+minus config subjects.exclude (N=64 in the primary run; docs/decisions/011).
 
 Inputs:
     config/participants.tsv, outputs/qc/motion_summary.tsv

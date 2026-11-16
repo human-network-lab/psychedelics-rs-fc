@@ -4,7 +4,7 @@ H1-H4 sensitivity model: meditation hours as an additional covariate (§3, §4.4
 The registered amendment: "Sensitivity model adds meditation hours as an
 additional covariate." Every confirmatory family is re-tested with the same
 outcomes, tails and FDR families as scripts 40-43, with covariates age, sex,
-mean FD and lifetime meditation hours (Orłowski et al., 2025; `Meditation_index`
+mean FD and lifetime meditation hours (Orłowski et al., 2026; `Meditation_index`
 in subjects.behaviour_csv, docs/decisions/014), entered untransformed.
 
 Inputs:

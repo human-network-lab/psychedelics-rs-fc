@@ -17,6 +17,25 @@ before then use the old numbers:
 | `qc/23`, `24`, `25` (QC-FC plots, motion-match plots, carpet viewer) | `30_qc/36`, `37`, `38` |
 | `confirmatory/40–44`, `exploratory/50–55` | `40_confirmatory/40–44`, `50_exploratory/50–55` (unchanged) |
 
+**Cohorts and folders.** Entries dated before 2026-10-30 describe the N=62
+cohort of decision 009 (or the N=67 first pass). Since decision 011
+(2026-10-30) the primary analysis is the registered motion path, FD 0.3 mm,
+N=64, and those earlier runs are sensitivity analyses. In the older entries
+`outputs/` means today's `outputs_fd05/`, and the local configs
+`config_fd03.yaml`, `config_n67.yaml`, `config_prereg.yaml`, `config_fd02.yaml`
+are today's `config/variants/*.yaml` (table of variants in README). Open
+points stated in older entries (which cohort is primary, Power 264, FSL for
+the whole-brain maps, `scrub_before/after`, stub scripts) were closed by the
+entries of 2026-10-29 to 2026-10-31.
+
+**Where the reported results are.** Primary H1–H4: 2026-10-30 (PRIMARY);
+robustness atlases and H3 seed-to-voxel maps: 2026-10-30; FD 0.2 motion path:
+2026-10-30; E1–E5: 2026-10-31; E6, meditation covariate, influential check:
+2026-10-31; effective degrees of freedom: 2026-11-01; E3–E4 plan inputs and
+PERS-S: 2026-11-05; variant without distortion correction and the rerun from
+scratch: 2026-11-07; manuscript numbers and the deposit: 2026-11-07 and
+2026-11-08.
+
 ---
 
 ## 2026-11-08 — Derived-data deposit
@@ -193,7 +212,7 @@ and additions: `docs/deviations.md`.
 
 Registered sensitivity model (§3, §4.4): every confirmatory family re-tested
 with lifetime meditation hours added to age, sex and mean FD (script 45;
-`Meditation_index` of Orłowski et al., 2025, which is lifetime meditation in
+`Meditation_index` of Orłowski et al., 2026, which is lifetime meditation in
 hours, decision 014; median 10 h in the cohort, untransformed). Same
 outcomes, tails and FDR families as the primary analysis.
 

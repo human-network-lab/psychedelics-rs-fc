@@ -24,7 +24,7 @@ choice of test was judged too error-prone. The section heading
 
 The second sensitivity model of §4.4, with meditation hours as an
 additional covariate, is run by `scripts/40_confirmatory/45_sensitivity_meditation.py`
-(meditation hours from Orłowski et al., 2025; decision 014).
+(meditation hours from Orłowski et al., 2026; decision 014).
 
 ## Implementation details not specified by the preregistration
 
