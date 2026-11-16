@@ -1,5 +1,7 @@
 # psychedelics-rs-fc
 
+[![CI](https://github.com/human-network-lab/psychedelics-rs-fc/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/human-network-lab/psychedelics-rs-fc/actions/workflows/ci.yml)
+
 Resting-state fMRI functional connectivity analysis comparing naturalistic
 psychedelic users (N=33) vs. non-users (N=34), from the dataset of Orłowski et
 al. (2026, *Human Brain Mapping*). Primary analysis: N=64 (32 users, 32
