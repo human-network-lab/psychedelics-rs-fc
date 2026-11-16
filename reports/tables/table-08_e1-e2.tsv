@@ -1,7 +1,0 @@
-Test	Tail	Users M	Non-users M	d [95% CI]	ANCOVA p	p FDR	perm. p	BF01	TOST p
-Modularity Q	two	0.288	0.277	0.23 [-0.27, 0.73]	0.204	0.817	0.203	2.71	0.145
-Global efficiency	two	0.310	0.304	0.17 [-0.33, 0.67]	0.639	0.852	0.640	3.23	0.095
-Mean strength	two	37.055	35.556	0.18 [-0.32, 0.68]	0.617	0.852	0.622	3.18	0.100
-Participation (mean)	two	0.879	0.878	0.08 [-0.42, 0.58]	0.944	0.944	0.942	3.75	0.049
-DN_A participation	two	0.873	0.867	0.31 [-0.20, 0.81]	0.262	0.348	0.255	2.07	0.222
-Default A/B/C participation	two	0.873	0.868	0.27 [-0.24, 0.77]	0.348	0.348	0.343	2.43	0.176

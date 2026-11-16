@@ -128,7 +128,7 @@ src/psychedelics_rs_fc/ the library: config, io, registered, confounds, denoise,
                         provenance, manifest, deposit
 tests/                  pytest unit tests of the library
 notebooks/              results as in the manuscript (00–11); archive/: the earlier QC review
-reports/                figures and tables written by the notebooks
+reports/                figures written by the notebooks
 manuscript/             article and SI (REVTeX); numbers and tables generated from outputs*/
 preregistration/        registered OSF text (authoritative), the working amendment and its PDF
 config/                 config.template.yaml and variants/; config.yaml and participants.tsv are local
@@ -158,8 +158,9 @@ that date that say `outputs/` refer to it (decision 011).
 ## Reproduce the paper
 
 Run in this order: `make all robustness wholebrain exploratory sensitivity`,
-then `make kernel notebooks`, and in `manuscript/` `make si-tables numbers
-figures` and `make`. Where each item of the article comes from:
+then `make kernel notebooks`, and in `manuscript/` `make si-tables numbers`
+and `make` (the build reads the figures from `reports/figures/`). Where each
+item of the article comes from:
 
 | Article | Written by | Make target |
 |---|---|---|
@@ -174,9 +175,8 @@ figures` and `make`. Where each item of the article comes from:
 | Figs. S8–S12 (E1–E6) | `notebooks/08`–`11` → `fig-08` … `fig-11` | `exploratory`, `notebooks` |
 | Supplementary tables | `manuscript/supplement/make_tables.py` → `manuscript/supplement/tables/`, from `outputs/` and the variant folders `outputs_*/` (Cohen's d per H3 target and the largest residual per test: `scripts/60_reporting/63`, `64` → `outputs/reporting/`) | `all`, `si-tables` in `manuscript/` |
 | Numbers in Results, Discussion, Methods and the SI text | `manuscript/make_numbers.py` → `manuscript/numbers.tex`, from `outputs*/` (power, the motion path, per-target d and residuals: `scripts/60_reporting/61`–`64`); `manuscript/check_numbers.py` finds any result typed by hand | `all`, then `numbers` and `check-numbers` in `manuscript/` |
-| The article (main.pdf, supplement.pdf) | `manuscript/` (REVTeX) | `figures`, then `make` in `manuscript/` |
+| The article (main.pdf, supplement.pdf) | `manuscript/` (REVTeX), figures read from `reports/figures/` | `make` in `manuscript/` |
 
-The same values are in `reports/tables/` as TSV files (notebooks 01–11).
 
 ## Provenance of the outputs
 
@@ -236,7 +236,8 @@ read what the scripts wrote to `outputs/` and the variant folders `outputs_*/`
 (nothing is recomputed), run in
 about two and a half minutes on an Apple M1 Pro (`make notebooks`, after
 `make kernel` once) and write the figures to `reports/figures/` (SVG, PNG,
-PDF) and the tables to `reports/tables/`.
+PDF; byte-identical on every run, the make target fixes `PYTHONHASHSEED`);
+the tables are shown in the notebooks and come from `outputs/`.
 The executed notebooks are committed, so the results can be read on GitHub
 without running anything.
 

@@ -1,9 +1,10 @@
 % Supplementary Information for main.tex (OSF 28mjc; github.com/kfinc/psychedelics-rs-fc).
 % `make supplement.pdf` builds it; numbers come from the analysis repository's
-% outputs/ and reports/tables/ only. Labels are tab:s-* and fig:s-*.
+% outputs/ only. Labels are tab:s-* and fig:s-*.
 \documentclass[aps, pre, reprint, a4paper, superscriptaddress, nofootinbib,
   amsmath, amssymb]{revtex4-2}
 \usepackage{preprint}
+\graphicspath{{../reports/figures/}{figures/}}  % the analysis repository's figures; figures/ only for a standalone bundle (make figures)
 
 \setcitestyle{authoryear,round,semicolon,aysep={,},yysep={,}}
 \bibliographystyle{apa-doi}

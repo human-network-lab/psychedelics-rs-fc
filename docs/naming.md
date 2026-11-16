@@ -168,10 +168,8 @@ fig-[NN]_[short-description].[ext]
 ```
 
 Numbering follows the results notebook that writes the figure (`fig-05b_…`
-comes from `notebooks/05_…`); it is renumbered to the manuscript order when
-the draft exists. Tables: `table-[NN]_[short-description].tsv` in
-`reports/tables/`, same numbering.
-Example: `fig-03_h1-within-dmn.svg`
+comes from `notebooks/05_…`); the manuscript refers to the files by these
+names. Example: `fig-03_h1-within-dmn.svg`
 
 ---
 

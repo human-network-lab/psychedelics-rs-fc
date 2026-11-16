@@ -1,3 +1,0 @@
-Test	Tail	Users M	Non-users M	d [95% CI]	ANCOVA p	p FDR	perm. p	BF01	TOST p
-H2a DMN–CON	two	0.091	0.064	0.34 [-0.16, 0.85]	0.161	0.322	0.160	1.76	0.268
-H2b DMN–SN	two	-0.058	-0.073	0.16 [-0.34, 0.66]	0.620	0.620	0.625	3.26	0.092

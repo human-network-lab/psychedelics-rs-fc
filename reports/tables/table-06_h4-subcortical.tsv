@@ -1,4 +1,0 @@
-Test	Tail	Users M	Non-users M	d [95% CI]	ANCOVA p	p FDR	perm. p	BF01	TOST p
-H4a caudate–SMN_B	one	-0.044	0.001	-0.32 [-0.82, 0.18]	0.904	0.977	0.906	8.08	0.238
-H4b putamen–SMN_B	one	0.192	0.202	-0.06 [-0.56, 0.44]	0.581	0.977	0.593	4.66	0.043
-H4c thalamus–SMN_B	two	0.094	0.097	-0.02 [-0.52, 0.48]	0.977	0.977	0.978	3.91	0.029

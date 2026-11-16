@@ -39,6 +39,20 @@ scratch: 2026-11-07; manuscript numbers and the deposit: 2026-11-07 and
 
 ---
 
+## 2026-11-16 — Cleanup: tables, figure copies, dead code (review package E)
+
+Code and files, not results. `reports/tables/` (13 TSV files the notebooks
+wrote and nothing read) and `report.save_table` are gone; the tables are
+shown in the notebooks and the article builds its own from `outputs/`. The
+manuscript reads the figures from `reports/figures/` (`\graphicspath`), so
+the 16 committed copies in `manuscript/figures/` are gone (`make figures` in
+`manuscript/` still makes a standalone bundle, gitignored). `schematic.py`
+lost the unused outline, fill and crop options of Figure 1. `manuscript/outline.md`
+(a plan of 31 X with stale SI numbers) is replaced by the SI map in
+`manuscript/README.md`. Local leftovers outside git were moved out of the
+tree (stale `config/config_*.yaml`, the `_previous/`, logs and empty folders
+of `outputs_fd05/`, `outputs_fd02/run.sh`, five empty folders).
+
 ## 2026-11-16 — Shared plumbing for the analysis scripts (decision 018)
 
 Code, not results. The cohort, the readers and writers of the per-subject and

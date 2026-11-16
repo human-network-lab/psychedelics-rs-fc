@@ -1,4 +1,4 @@
-# Data (symlinks to external store — never committed)
+# A local data folder, if anyone keeps one here (the pipeline reads paths.* of config/config.yaml)
 data/
 
 # Analysis outputs (regenerable from pipeline), incl. sensitivity runs (outputs_fd03/)
@@ -8,9 +8,8 @@ outputs_*/
 # Derived-data deposit (make deposit), built from outputs*/
 deposit/
 
-# Local config with paths (template is committed; local copies are not)
+# Local config with paths (the template and config/variants/ are committed)
 config/config.yaml
-config/config_*.yaml
 
 # Real per-subject data (group/age/sex) — never committed, regenerate via
 # scripts/00_setup/01_make_participants_tsv.py
