@@ -5,8 +5,10 @@ Between-group motion check and motion matching (preregistration §4.1,
 Welch's t-test comparing mean FD between users and non-users. If significant,
 iteratively excludes the highest-motion participant from the higher-motion
 group until the groups are matched (no longer significantly different in
-mean FD). The motion-matched sample is the primary analysis sample; the full
-sample is reported alongside it as a sensitivity check.
+mean FD). The matched sample is written for reference
+(`motion_matched_sample.tsv`, packed by `make deposit`); the primary analysis
+uses the registered cohort of docs/decisions/011, and the between-group test
+is reported in Table 1.
 
 Depends on 30_motion_summary.py (mean FD) and config/participants.tsv (group
 labels) having already been produced. Subjects in config.yaml's

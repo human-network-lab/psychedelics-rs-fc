@@ -8,14 +8,15 @@ authors:
   - family-names: Adamska-Stolarczyk
     given-names: Iga
     affiliation: Nicolaus Copernicus University in Toruń
+version: 0.1.0
 license: MIT
 repository-code: "https://github.com/human-network-lab/psychedelics-rs-fc"
+identifiers:
+  - type: url
+    value: "https://osf.io/28mjc"
+    description: "Preregistration amendment (OSF, registered 2026-06-24)"
 keywords:
   - resting-state fMRI
   - functional connectivity
   - psychedelics
   - preregistration
-references:
-  - type: generic
-    title: "Resting-state functional connectivity in naturalistic psychedelic users (preregistration amendment)"
-    url: "https://osf.io/28mjc"

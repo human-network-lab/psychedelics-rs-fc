@@ -3,9 +3,11 @@ Scrub and bandpass-filter resting-state BOLD data (preregistration §4.1).
 
 Depends on 10_confound_regression.py having already run for each subject —
 this script reads that script's regressors output and finalizes it by adding
-one nuisance spike regressor per flagged volume: FD > 0.5 mm, plus the volume
-immediately after it (Power et al., 2014; no DVARS). Participants with more
-than 30% flagged volumes are excluded (not cleaned). For included subjects,
+one nuisance spike regressor per flagged volume: FD above the config threshold
+(`preprocessing.fd_threshold`: 0.3 mm in the primary analysis, 0.5 mm in the
+first pass; decisions 003, 011), plus the volume immediately after it (Power et
+al., 2014; no DVARS). Participants with more than `max_censored_fraction`
+(30%) flagged volumes are excluded (not cleaned). For included subjects,
 confound regression and low-pass filtering (0.1 Hz) are applied to the BOLD
 image in a single nilearn call — the high-pass side of the 0.008-0.1 Hz band
 is already in the confound matrix via the cosine drift regressors built in

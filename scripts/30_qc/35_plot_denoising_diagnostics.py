@@ -1,7 +1,7 @@
 """
 Generate visual QC diagnostics for denoising (preregistration §4.1).
 
-For each subject, plots the FD trace (0.5 mm threshold + flagged volumes
+For each subject, plots the FD trace (config FD threshold + flagged volumes
 highlighted) alongside carpet plots of the raw preprocessed and cleaned BOLD
 data, so denoising can be checked visually rather than just trusting the
 pipeline ran without errors. Depends on 10_confound_regression.py and

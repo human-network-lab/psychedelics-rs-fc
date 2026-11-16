@@ -49,7 +49,7 @@ FDR family per graph. The plan's a priori unimodal nodes are not added.
 - FC inputs as registered: h1a, h2a, h2b, h4a, h4b, h4c (values written by
   scripts 40–43). The plan's longer list (H1b, H3 ROI means, the E5 mean)
   is not used; the registered list is shorter.
-- Behaviour from `participants_data_final.csv` (Orłowski et al., 2025,
+- Behaviour from `participants_data_final.csv` (Orłowski et al., 2026,
   OSF 46gmu, downloaded 2026-10-31; `subjects.behaviour_csv`): lifetime
   number of psychedelic experiences (`lt_psychedelics`), PIQ subscales
   AMP and GAP (users only; the file has no PIQ total), and

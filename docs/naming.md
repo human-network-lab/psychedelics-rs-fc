@@ -13,6 +13,12 @@ When in doubt, use `make_filename` from `src/psychedelics_rs_fc/io.py` — never
 | Subject ID | `sub-[NNN]` (3-digit, zero-padded) | `sub-007` |
 | Group label | `group-[label]` | `group-users`, `group-nonusers` |
 
+Two widths of the subject ID coexist (decision 002): fMRIPrep folders,
+`config/participants.tsv`, `subjects.exclude` and every per-subject table
+(`motion_summary.tsv`, `group_desc-h*_values.tsv`) keep the two-digit input ID
+(`sub-01`); derivative filenames built by `make_filename` use three digits
+(`sub-001`). `make_filename` accepts either form.
+
 ---
 
 ## Tasks and conditions
@@ -122,7 +128,7 @@ Numbering follows the results notebook that writes the figure (`fig-05b_…`
 comes from `notebooks/05_…`); it is renumbered to the manuscript order when
 the draft exists. Tables: `table-[NN]_[short-description].tsv` in
 `reports/tables/`, same numbering.
-Example: `fig-01_within-dmn-fc-comparison.svg`
+Example: `fig-03_h1-within-dmn.svg`
 
 ---
 
@@ -133,13 +139,14 @@ carries the first number of its range:
 
 | Range | Folder | Stage |
 |---|---|---|
-| `00–09` | `00_setup/` | Participant table, optional fMRIPrep trimming |
+| `00–09` | `00_setup/` | Participant table, OSF registration export, variant links, input manifest; optional fMRIPrep trimming |
 | `10–19` | `10_preprocessing/` | Confound regression, scrubbing, band-pass |
 | `20–29` | `20_fc/` | Parcel and seed timeseries, FC matrices |
-| `30–39` | `30_qc/` | Motion QC, QC-FC, group matching (30–34); optional plots (35–39) |
-| `40–49` | `40_confirmatory/` | H1–H4 (preregistered) |
+| `30–39` | `30_qc/` | Motion QC, QC-FC, group matching, effective DOF (30–34); optional plots (35–39) |
+| `40–49` | `40_confirmatory/` | H1–H4 (40–43, preregistered), whole-brain maps (44), sensitivity checks (45–46) |
 | `50–59` | `50_exploratory/` | E1–E6 |
-| `60–69` | `60_figures/` | Publication figures (when written) |
+| `60–69` | `60_reporting/` | Values the manuscript reports (Table 1, power, motion path) |
+| `70–79` | `70_deposit/` | Derived-data deposit |
 
 Format: `##_verb_description.py`
 Examples: `10_confound_regression.py`, `40_h1_within_dmn.py`, `55_e6_thalamic_nuclei.py`
@@ -151,4 +158,4 @@ Examples: `10_confound_regression.py`, `40_h1_within_dmn.py`, `55_e6_thalamic_nu
 1. Check this file.
 2. Check an existing file in the same category and match it.
 3. Use `make_filename` — do not construct filenames manually.
-4. Ask in the issue or open a Discussion — do not invent a new convention unilaterally.
+4. Ask in the issue — do not invent a new convention unilaterally.

@@ -7,7 +7,7 @@ all: main.pdf supplement.pdf
 main.pdf: main.tex preprint.sty apa-doi.bst references.bib numbers.tex $(wildcard sections/*.tex tables/*.tex figures/*) supplement.pdf
 	$(LATEXMK) main.tex
 
-supplement.pdf: supplement.tex preprint.sty apa-doi.bst references.bib $(wildcard supplement/*.tex figures/*)
+supplement.pdf: supplement.tex preprint.sty apa-doi.bst references.bib numbers.tex $(wildcard supplement/*.tex supplement/tables/*.tex figures/*)
 	$(LATEXMK) supplement.tex
 
 watch:  ## rebuild on every save

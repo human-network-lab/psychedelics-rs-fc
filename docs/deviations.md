@@ -22,7 +22,7 @@ manuscript.
 | E1 "thresholded" graph | Weighted positive edges (threshold at 0); 10 % density as sensitivity; Louvain consensus partition | 014 |
 | E3–E4 behaviour ("full list in the analysis plan") | Lifetime psychedelic use, PIQ AMP and GAP (users), lifetime meditation hours; partial correlations add age, sex, mean FD | 014 |
 | E5 | Mean of the three Girn pairs, the pairs, a broad transmodal × unimodal set with and without DAN | 014 |
-| Meditation covariate | `Meditation_index` of Orłowski et al. (2025) = lifetime meditation hours, untransformed | 014 |
+| Meditation covariate | `Meditation_index` of Orłowski et al. (2026) = lifetime meditation hours, untransformed | 014 |
 | E6 ventral / dorsal thalamus (Saranathan atlas) | vTHA = VA, VLa, VLP, VPL; dTHA = AV, MD, Pul | 014 |
 | Band-pass 0.008–0.1 Hz "in a single GLM step" | High-pass: fMRIPrep cosine regressors (128 s cutoff, ≈ 0.008 Hz) in the confound matrix; low-pass: Butterworth 0.1 Hz in nilearn `clean_img`, which filters data and confounds and then regresses once | — |
 | Cohen's d, Bayes factor, TOST | Computed on the unadjusted group difference; the ANCOVA and the permutation test are covariate-adjusted | 006 |

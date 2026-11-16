@@ -33,8 +33,7 @@ formatting and lint on every push.
 
 ## 2. Naming inside code
 
-Follows the table in `CLAUDE.md`; repeated here for the cases that come
-up most while writing functions:
+File naming lives in `naming.md`; the conventions inside code are:
 
 | Element | Convention | Example |
 |---|---|---|
@@ -136,7 +135,7 @@ out = make_filename(sub=n, atlas=atlas, metric="pearson", suffix="fc", ext="tsv"
 - **`scripts/`** — numbered, standalone, CLI-runnable pipeline steps.
   They orchestrate `src/` functions; they should contain little logic
   of their own. Read inputs from disk, write outputs to disk.
-- **`notebooks/`** — `01–10` present the results as in the manuscript: they
+- **`notebooks/`** — `00–11` present the results as in the manuscript: they
   read `outputs/`, compute no statistic, and write figures and tables with
   `src/psychedelics_rs_fc/report.py`. Exploration goes in
   `notebooks/exploration/`; anything reusable is lifted into `src/` (with a
@@ -163,6 +162,6 @@ docstring.
   wherever randomness enters — never a bare `np.random` call without it.
 - Don't mutate inputs in place unless the function name says so
   (`_inplace` suffix); return new arrays/frames.
-- Confirmatory scripts (`scripts/40_confirmatory/`, 40–49) are locked to
+- The scripts in `scripts/40_confirmatory/` (40–46) are locked to
   the preregistration — do not change their statistical logic without a
   PI decision logged in `docs/decisions/`.

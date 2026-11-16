@@ -43,7 +43,7 @@ BEHAVIOUR_COLUMNS = {
 
 
 def load_behaviour(raw: pd.DataFrame) -> pd.DataFrame:
-    """Behavioural variables for E3-E4 from the Orłowski et al. (2025) OSF table.
+    """Behavioural variables for E3-E4 from the Orłowski et al. (2026) OSF table.
 
     Parameters
     ----------

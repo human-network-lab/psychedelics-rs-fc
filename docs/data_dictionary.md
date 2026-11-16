@@ -40,7 +40,7 @@ number. Read by `participants.load_behaviour`, which keeps:
 |---|---|---|---|
 | `lt_psychedelics` | `lifetime_psychedelics` | lifetime number of psychedelic experiences | all (0 for non-users) |
 | `ly_psychedelics` | `lastyear_psychedelics` | number in the last year | all (0 for non-users) |
-| `Meditation_index` | `meditation_hours` | lifetime meditation in hours (practice duration × frequency × session length; Orłowski et al., 2025, Table 1) | all |
+| `Meditation_index` | `meditation_hours` | lifetime meditation in hours (practice duration × frequency × session length; Orłowski et al., 2026, Table 1) | all |
 | `PIQ_AMP` | `piq_amp` | Psychological Insight Questionnaire, avoidance and maladaptive patterns | users |
 | `PIQ_GAP` | `piq_gap` | Psychological Insight Questionnaire, goals and adaptive patterns | users |
 

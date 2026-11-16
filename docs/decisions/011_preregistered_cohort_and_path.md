@@ -29,6 +29,9 @@ sensitivity analysis.
 | decision 009 cohort | 0.5 | + mean FD ≥ 0.2, peak FD ≥ 5 | 62 | sensitivity | `outputs_fd05/` |
 | decision 009 cohort, FD 0.3 | 0.3 | as above | 62 | sensitivity | `outputs_fd03/` |
 
+Added after this note: `outputs_fd02/` (FD 0.2, motion path only, N=57; see
+below) and `outputs_nosdc/` (decision 017). The complete table is in README.
+
 Results: `docs/analysis_log.md`, entries of 2026-10-30 (primary) and
 2026-10-29 (N=62).
 
@@ -102,7 +105,7 @@ inherits `config/config.yaml` through `base:` and overrides only
 Denoising, timeseries and FC depend only on the FD threshold, so a variant
 that shares the threshold with another run sets `paths.upstream`; script
 `00_setup/03_link_upstream.py` links those folders and only scripts 30–32
-and 40–43 are recomputed. `make sensitivity` runs all four
+and 40–43 are recomputed. `make sensitivity` runs every variant in `config/variants/`
 (`make sensitivity-n67` etc. for one).
 
 Folder history: until 2026-10-30 `outputs/` held the FD 0.5 / N=62

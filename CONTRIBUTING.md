@@ -15,7 +15,7 @@ make test                                            # should pass before you to
 
 ## 2. Finding work
 
-Check the **Issues** tab. Issues labelled `good-first-issue` are the right starting point.
+Check the **Issues** tab. Issues labelled `good first issue` are the right starting point.
 Assign yourself to an issue before beginning — no duplicated effort.
 Want to propose something new? Open an issue and discuss before coding.
 
@@ -29,27 +29,34 @@ git push -u origin feat/issue-[N]-short-description
 ```
 
 PRs require:
-- `make test` passing (`ruff check`, `ruff format --check`, `pytest`; CI runs the same)
+- `make test` passing (`ruff check`, `ruff format --check`, `pytest`; CI runs the same,
+  plus `python manuscript/check_numbers.py`)
 - one approval from a collaborator (or PI for analysis decisions)
 
 ## 4. Repo structure
 
 ```
 scripts/
-  00_setup/          00–09  participant table, optional fMRIPrep trimming
+  00_setup/          00–09  participant table, OSF registration export, upstream
+                            links for variants, input manifest; optional fMRIPrep trimming
   10_preprocessing/  10–19  confound regression, scrubbing, band-pass
   20_fc/             20–29  parcel and seed timeseries, FC matrices
-  30_qc/             30–39  motion QC, QC-FC, group matching; 35–38 optional plots
-  40_confirmatory/   40–49  H1–H4 (preregistered — do not modify without PI approval)
+  30_qc/             30–39  motion QC, QC-FC, group matching, effective DOF; 35–38 optional plots
+  40_confirmatory/   40–49  H1–H4 (40–43), whole-brain maps (44), sensitivity checks (45–46)
   50_exploratory/    50–59  E1–E6 (hypothesis-generating)
+  60_reporting/      60–69  values the manuscript reports (Table 1, power, motion path)
+  70_deposit/        70–79  derived-data deposit (make deposit)
 src/psychedelics_rs_fc/      reusable library functions (fc, qc, stats, seeds, …)
-notebooks/                   results notebooks 01-10 (read outputs/, write reports/)
+notebooks/                   results notebooks 00-11 (read outputs/, write reports/)
 tests/                    pytest unit tests for all src/ functions
 docs/decisions/           one file per non-trivial analysis choice
+manuscript/               the article and SI (REVTeX); see manuscript/README.md
 ```
 
-**Confirmatory scripts (40–49) are locked to the preregistration.**
-Any change to their logic requires a PI decision and a new entry in `docs/decisions/`.
+**The scripts in `40_confirmatory/` (40–46) are locked to the preregistration:**
+40–43 implement H1–H4, 44 the registered whole-brain maps (decision 012), 45–46
+the registered sensitivity checks. Any change to their statistical logic
+requires a PI decision and a new entry in `docs/decisions/`.
 
 ## 5. Pipeline execution order
 
@@ -57,11 +64,15 @@ Script numbers are the run order and the folders are stages, so a full run
 is the scripts in numeric order. The `Makefile` encodes it:
 
 ```bash
-make all          # 01 -> 10-11 -> 20-22 -> 30-32 -> 40-43
+make all          # 01 -> 10-11 -> 20-22 -> 30-33 -> 40-43, 45-46 -> 60-62
 make robustness   # H3-H4 with Schaefer 400 and Power 264 (§4.2)
 make wholebrain   # 44, H3 seed-to-voxel maps (descriptive)
+make exploratory  # 50-55 (54 before 52-53, decision 016)
+make sensitivity  # the variants in config/variants/ (table in README)
 make qc-plots     # 35-38, optional visual QC
 ```
+
+The full list of targets is the header of the `Makefile`.
 
 Each target uses the config in `config/config.yaml`, or the one named in
 `PSYCHEDELICS_RS_FC_CONFIG` (sensitivity variants, `docs/decisions/011`).
@@ -88,7 +99,7 @@ labels for the between-group motion comparison.
 - No hardcoded paths — all paths via `config/config.yaml`
 - No f-string filenames — build them with `make_filename` (`src/psychedelics_rs_fc/io.py`)
 - No data files committed (`.gitignore` covers common formats)
-- `notebooks/01-10` present results only (they read `outputs/`); exploration goes in `notebooks/exploration/`, reusable code into `src/` before a PR
+- `notebooks/00-11` present results only (they read `outputs/`); exploration goes in `notebooks/exploration/`, reusable code into `src/` before a PR
 - Follow naming conventions in `docs/naming.md` strictly
 
 Full code style guide (function anatomy, docstrings, line length): `docs/style.md`.
@@ -111,6 +122,6 @@ analysis decisions without discussing with the PI.
 
 ## 8. Questions and communication
 
-- Conceptual / design questions → GitHub Discussion
+- Conceptual / design questions → open an issue
 - Blockers on an issue → comment on the issue and tag `@kfinc`
 - Urgent → karolinafinc@gmail.com

@@ -5,7 +5,7 @@ Pre-specified FC inputs (registered; per-subject values written by 40-43):
     within-DN_A FC (h1a), DMN-CON FC (h2a), DMN-SN FC (h2b),
     caudate-SMN_B FC (h4a), putamen-SMN_B FC (h4b), thalamus-SMN_B FC (h4c).
 
-Behaviour (Orłowski et al., 2025, OSF 46gmu; docs/decisions/014):
+Behaviour (Orłowski et al., 2026, OSF 46gmu; docs/decisions/014):
     lifetime_psychedelics   lifetime number of psychedelic experiences
     piq_amp, piq_gap        Psychological Insight Questionnaire subscales
     meditation_hours        lifetime meditation in hours
