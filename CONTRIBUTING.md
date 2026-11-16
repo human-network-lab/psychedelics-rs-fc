@@ -71,4 +71,4 @@ analysis decision without the PI.
 
 - Conceptual or design questions → open an issue
 - Blockers on an issue → comment on it and tag `@kfinc`
-- Urgent → karolinafinc@gmail.com
+- Urgent → finc@umk.pl
