@@ -113,18 +113,18 @@ one participant.
 ## Layout
 
 ```
-scripts/                numbered in run order; folders are stages (order: Makefile header)
-  00_setup/             participant table (01), OSF registration export (02), variant links (03),
-                        input manifest (04); 00 trims a fresh fMRIPrep download
-  10_preprocessing/     confound regression (10), scrubbing and band-pass (11)
-  20_fc/                parcel and seed timeseries, FC matrices (20–22)
-  30_qc/                motion summary (30), QC-FC (31), group matching (32), effective DOF (33);
-                        optional plots (35–38)
-  40_confirmatory/      H1–H4 (40–43), whole-brain maps (44), sensitivity checks (45–46) — locked
-  50_exploratory/       E1–E6 (50–55)
-  60_reporting/         values the manuscript reports: Table 1 (60), power (61), motion path (62),
-                        Cohen's d per H3 target (63), largest residual per test (64)
-  70_deposit/           derived-data deposit (70)
+scripts/                one folder per stage; a script's two-digit number is the stage (tens)
+                        and its place in the stage (units), so `ls` shows the run order
+  00_setup/             participant table, OSF registration export, variant links, input
+                        manifest; trimming a fresh fMRIPrep download (not part of make all)
+  10_preprocessing/     confound regression; scrubbing and band-pass
+  20_fc/                parcel and seed timeseries, FC matrices
+  30_qc/                motion summary, QC-FC, group matching, effective DOF; optional plots
+  40_confirmatory/      H1–H4, whole-brain maps, sensitivity checks — locked (CONTRIBUTING §4)
+  50_exploratory/       E1–E6
+  60_reporting/         values the manuscript reports: Table 1, power, motion path,
+                        Cohen's d per H3 target, largest residual per test
+  70_deposit/           derived-data deposit
 src/psychedelics_rs_fc/ the library: config, io, registered, confounds, denoise, parcellation, fc,
                         qc, seeds, network, graph, stats, participants, report, plotting, schematic,
                         provenance, manifest, deposit
@@ -263,4 +263,4 @@ MIT (`LICENSE`). To cite the code, see `CITATION.cff`.
 
 ## Contact
 
-PI: Karolina Finc — karolinafinc@gmail.com
+Karolina Finc, finc@umk.pl
