@@ -2,7 +2,8 @@
 # Select a config with PSYCHEDELICS_RS_FC_CONFIG (default: config/config.yaml).
 #
 #   make all          preregistered pipeline: participants -> denoising -> FC -> QC -> H1-H4
-#                     -> values the manuscript reports (Table 1, power, motion path)
+#                     -> values the manuscript reports (Table 1, power, motion path,
+#                        Cohen's d per H3 target, largest residual per test)
 #   make robustness   H3-H4 with Schaefer 400 and Power 264 (§4.2)
 #   make wholebrain   H3 seed-to-voxel maps (descriptive, §3 H3)
 #   make exploratory  E1-E6 (exploratory, §4.5)
@@ -72,11 +73,15 @@ confirmatory: hypotheses
 	$(PROV) confirmatory
 
 # Values the manuscript reports outside the hypothesis tests: Table 1, power,
-# exclusions along the FD threshold path (read by manuscript/make_numbers.py).
+# exclusions along the FD threshold path, Cohen's d per H3 target, the largest
+# ANCOVA residual per test (read by manuscript/make_numbers.py, make_tables.py
+# and the notebooks).
 reporting:
 	$(PYTHON) $(S)/60_reporting/60_sample_characteristics.py
 	$(PYTHON) $(S)/60_reporting/61_power.py
 	$(PYTHON) $(S)/60_reporting/62_motion_rule_path.py
+	$(PYTHON) $(S)/60_reporting/63_h3_target_effects.py
+	$(PYTHON) $(S)/60_reporting/64_influential_residuals.py
 	$(PROV) reporting
 
 # Derived data for a public deposit; nothing is uploaded.

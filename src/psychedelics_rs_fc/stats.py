@@ -153,6 +153,38 @@ def influential_subjects(
     return data.loc[np.abs(residuals) > threshold, "sub"].tolist()
 
 
+def studentised_residuals(
+    data: pd.DataFrame, outcome: str, covariates: list[str]
+) -> pd.Series:
+    """Internally studentised residuals of the ANCOVA, one per subject.
+
+    The quantity the registered influential-observation rule looks at
+    (`influential_subjects`, |z| > 3.5), returned for every subject so that
+    the largest residual of each confirmatory test can be reported
+    (``scripts/60_reporting/64_influential_residuals.py``).
+
+    Parameters
+    ----------
+    data : pd.DataFrame
+        One row per subject with ``sub``, ``group``, covariates and ``outcome``.
+    outcome : str
+        Dependent variable.
+    covariates : list of str
+        As in the confirmatory model, e.g. ``["age", "sex", "mean_fd"]``.
+
+    Returns
+    -------
+    pd.Series
+        Residuals named ``residual``, indexed by ``sub`` in data order.
+    """
+    design = build_design_matrix(data, covariates)
+    model = sm.OLS(
+        data[outcome].to_numpy(dtype=float), design.to_numpy(dtype=float)
+    ).fit()
+    residuals = model.get_influence().resid_studentized_internal
+    return pd.Series(residuals, index=data["sub"].to_numpy(), name="residual")
+
+
 def permutation_pvalue(
     outcome: pd.Series,
     design: pd.DataFrame,

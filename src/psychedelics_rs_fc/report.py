@@ -558,52 +558,15 @@ H3_TARGET_LABELS = {
 }
 
 
-def cohens_d(users: pd.Series, nonusers: pd.Series) -> float:
-    """Unadjusted Cohen's d (users − non-users), pooled standard deviation."""
-    n_u, n_n = len(users), len(nonusers)
-    pooled = np.sqrt(
-        ((n_u - 1) * users.var() + (n_n - 1) * nonusers.var()) / (n_u + n_n - 2)
-    )
-    return float((users.mean() - nonusers.mean()) / pooled)
-
-
-def h3_target_effects(outputs: Path, cohort: pd.DataFrame) -> pd.DataFrame:
+def h3_target_effects(outputs: Path) -> pd.DataFrame:
     """Descriptive Cohen's d per H3 seed (rows) and target (columns).
 
-    Reads each subject's seed FC to the Harvard-Oxford targets with seed voxels
-    removed (``target_set == "harvardoxford-exclusive"``, decision 010); the
+    Reads ``outputs/reporting/h3_target_effects.tsv`` (script 63: seed FC to
+    the Harvard-Oxford targets with seed voxels removed, decision 010); the
     amygdala seed has no amygdala target, so that cell is NaN.
     """
-    from psychedelics_rs_fc.io import make_filename
-
-    frames = []
-    for seed in H3_SEEDS:
-        for sub in cohort["sub"]:
-            table = pd.read_csv(
-                outputs
-                / "seed_fc"
-                / make_filename(
-                    sub=sub,
-                    seed=seed,
-                    atlas="schaefer200-17networks",
-                    metric="pearson",
-                    suffix="seedfc",
-                ),
-                sep="\t",
-            )
-            table = table[table["target_set"] == "harvardoxford-exclusive"]
-            frames.append(table.assign(sub=sub, seed=seed))
-    long = pd.concat(frames).merge(cohort[["sub", "group"]], on="sub")
-    effects = (
-        long.groupby(["seed", "target"])
-        .apply(
-            lambda g: cohens_d(
-                g.loc[g["group"] == "users", "z"], g.loc[g["group"] == "nonusers", "z"]
-            ),
-            include_groups=False,
-        )
-        .unstack()
-    )
+    table = pd.read_csv(outputs / "reporting" / "h3_target_effects.tsv", sep="\t")
+    effects = table.pivot(index="seed", columns="target", values="cohens_d")
     return effects.reindex(index=H3_SEEDS, columns=list(H3_TARGET_LABELS))
 
 

@@ -44,7 +44,8 @@ scripts/
   30_qc/             30–39  motion QC, QC-FC, group matching, effective DOF; 35–38 optional plots
   40_confirmatory/   40–49  H1–H4 (40–43), whole-brain maps (44), sensitivity checks (45–46)
   50_exploratory/    50–59  E1–E6 (hypothesis-generating)
-  60_reporting/      60–69  values the manuscript reports (Table 1, power, motion path)
+  60_reporting/      60–69  values the manuscript reports (Table 1, power, motion path,
+                            Cohen's d per H3 target, largest residual per test)
   70_deposit/        70–79  derived-data deposit (make deposit)
 src/psychedelics_rs_fc/      reusable library functions (fc, qc, stats, seeds, …)
 notebooks/                   results notebooks 00-11 (read outputs/, write reports/)
@@ -64,7 +65,7 @@ Script numbers are the run order and the folders are stages, so a full run
 is the scripts in numeric order. The `Makefile` encodes it:
 
 ```bash
-make all          # 01 -> 10-11 -> 20-22 -> 30-33 -> 40-43, 45-46 -> 60-62
+make all          # 01 -> 10-11 -> 20-22 -> 30-33 -> 40-43, 45-46 -> 60-64
 make robustness   # H3-H4 with Schaefer 400 and Power 264 (§4.2)
 make wholebrain   # 44, H3 seed-to-voxel maps (descriptive)
 make exploratory  # 50-55 (54 before 52-53, decision 016)

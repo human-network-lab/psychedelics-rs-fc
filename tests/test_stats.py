@@ -18,6 +18,7 @@ from psychedelics_rs_fc.stats import (
     jzs_bayes_factors,
     permutation_pvalue,
     power_two_sample,
+    studentised_residuals,
     tost_equivalence,
 )
 
@@ -326,9 +327,9 @@ def test_correlate_family_spearman_partial_and_fdr():
     assert (family["p_fdr"] >= family["p"]).all()
 
 
-def test_influential_subjects_flags_large_residual():
-    rng = np.random.default_rng(5)
-    n = 40
+def _outlier_sample(n=40, seed=5):
+    """Fake cohort with one outlying outcome (sub-07)."""
+    rng = np.random.default_rng(seed)
     data = pd.DataFrame(
         {
             "sub": [f"sub-{i:02d}" for i in range(n)],
@@ -340,8 +341,29 @@ def test_influential_subjects_flags_large_residual():
         }
     )
     data.loc[7, "y"] = 2.0
+    return data
+
+
+def test_influential_subjects_flags_large_residual():
+    data = _outlier_sample()
     assert influential_subjects(data, "y", COVARIATES) == ["sub-07"]
     assert influential_subjects(data.drop(index=7), "y", COVARIATES) == []
+
+
+def test_studentised_residuals_match_formula_and_rule():
+    data = _outlier_sample()
+    residuals = studentised_residuals(data, "y", COVARIATES)
+    assert list(residuals.index) == list(data["sub"])
+    # by hand: e_i / sqrt(s^2 (1 - h_ii)), s^2 = e'e / (n - k), h = diag of the hat matrix
+    x = build_design_matrix(data, COVARIATES).to_numpy(dtype=float)
+    y = data["y"].to_numpy(dtype=float)
+    e = y - x @ np.linalg.lstsq(x, y, rcond=None)[0]
+    h = np.einsum("ij,jk,ik->i", x, np.linalg.inv(x.T @ x), x)
+    s2 = e @ e / (len(y) - x.shape[1])
+    assert residuals.to_numpy() == pytest.approx(e / np.sqrt(s2 * (1 - h)))
+    # the residuals behind the registered rule
+    flagged = residuals.index[residuals.abs() > 3.5].tolist()
+    assert flagged == influential_subjects(data, "y", COVARIATES) == ["sub-07"]
 
 
 def test_power_and_detectable_effect_are_inverse():

@@ -47,3 +47,33 @@ number. Read by `participants.load_behaviour`, which keeps:
 Group labels agree with `participants.tsv` for all 67; age differs by one
 year for `sub-02` (26 in `participants.tsv`, 25 in the OSF file); covariates come from
 `participants.tsv`. See `docs/decisions/014`.
+
+## outputs/reporting/h3_target_effects.tsv
+
+Written by `scripts/60_reporting/63_h3_target_effects.py`: one row per H3 seed
+and Harvard–Oxford target (seed voxels removed, decision 010), primary cohort.
+Read by Fig. 3b (notebook 00), notebook 05, the SI table of per-target effects
+and `manuscript/make_numbers.py`.
+
+| Column | Type | Values | Notes |
+|---|---|---|---|
+| `seed` | string | `amygdala`, `dACC`, `DLPFC`, `mPFC`, `PCC` | H3 seed |
+| `target` | string | `ACC`, `FMC`, `frontalpole`, `MFG`, `amygdala`, `parahippocampal`, `fusiform` | No `amygdala` row for the amygdala seed |
+| `n_users`, `n_nonusers` | int | | Participants per group |
+| `mean_users`, `mean_nonusers` | float | Fisher z | Mean seed–target FC per group |
+| `cohens_d`, `d_ci_low`, `d_ci_high` | float | | Unadjusted Cohen's d (users − non-users, pooled SD) with its 95% CI, `stats.cohens_d_ci` |
+
+## outputs/reporting/influential_residuals.tsv
+
+Written by `scripts/60_reporting/64_influential_residuals.py`: one row per
+confirmatory outcome (12), primary cohort. Read by the SI table of influential
+observations and `manuscript/make_numbers.py`. The number of participants the
+registered rule flags (|residual| > 3.5) is in
+`outputs/confirmatory/sensitivity_influential/` (script 46).
+
+| Column | Type | Values | Notes |
+|---|---|---|---|
+| `outcome` | string | `h1a` … `h4c`, H3 seeds by name | As in the `*_stats.tsv` files |
+| `sub` | string | `sub-01`, ... | Participant with the largest residual in magnitude |
+| `residual` | float | | That internally studentised ANCOVA residual (age, sex, mean FD), signed; `stats.studentised_residuals` |
+| `n` | int | | Participants in the model |

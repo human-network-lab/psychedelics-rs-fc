@@ -18,7 +18,8 @@ scripts/                numbered in run order; folders are stages (see Makefile)
   30_qc/                motion QC, QC-FC, group matching, effective DOF (+ optional plots 35–38)
   40_confirmatory/      H1–H4 (40–43), whole-brain maps (44), sensitivity checks (45–46) — locked
   50_exploratory/       E1–E6 (exploratory)
-  60_reporting/         values the manuscript reports (Table 1, power, motion path)
+  60_reporting/         values the manuscript reports (Table 1, power, motion path,
+                        Cohen's d per H3 target, largest residual per test)
   70_deposit/           derived-data deposit (make deposit)
 src/psychedelics_rs_fc/ reusable library (config, io, confounds, denoise, parcellation, fc, qc,
                         seeds, network, graph, stats, participants, report, plotting, schematic,

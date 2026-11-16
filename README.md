@@ -88,7 +88,7 @@ figures` and `make`. Where each item of the article comes from:
 
 | Article | Written by | Make target |
 |---|---|---|
-| Figures 1–3 | `notebooks/00_figures_main.ipynb` → `reports/figures/fig-00a`, `fig-00b`, `fig-00c` | `notebooks` |
+| Figures 1–3 | `notebooks/00_figures_main.ipynb` → `reports/figures/fig-00a`, `fig-00b`, `fig-00c` (Fig. 3b reads `outputs/reporting/h3_target_effects.tsv`, from `scripts/60_reporting/63`) | `all`, `notebooks` |
 | Table 1 | `scripts/60_reporting/60_sample_characteristics.py` → `outputs/reporting/sample_characteristics.tsv` → `manuscript/tables/sample.tex` | `all`, `si-tables` in `manuscript/` |
 | Table 2 (all confirmatory tests) | `scripts/40_confirmatory/40–43` → `outputs/confirmatory/*/group_*_stats.tsv` → `manuscript/tables/confirmatory.tex` | `all`, `si-tables` in `manuscript/` |
 | Table 3 (deviations) | `docs/deviations.md` | — |
@@ -97,8 +97,8 @@ figures` and `make`. Where each item of the article comes from:
 | Fig. S6 (H3 seed-to-voxel map) | `notebooks/05` → `fig-05c`, maps from `scripts/40_confirmatory/44` | `wholebrain`, `notebooks` |
 | Fig. S7 (sensitivity and robustness) | `notebooks/07_sensitivity.ipynb` → `fig-07` | `robustness`, `sensitivity`, `notebooks` |
 | Figs. S8–S12 (E1–E6) | `notebooks/08`–`11` → `fig-08` … `fig-11` | `exploratory`, `notebooks` |
-| Supplementary tables | `manuscript/supplement/make_tables.py` → `manuscript/supplement/tables/`, from `outputs/` and the variant folders `outputs_*/` | `si-tables` in `manuscript/` |
-| Numbers in Results, Discussion, Methods and the SI text | `manuscript/make_numbers.py` → `manuscript/numbers.tex`, from `outputs*/` (power and the motion path: `scripts/60_reporting/61`, `62`); `manuscript/check_numbers.py` finds any result typed by hand | `all`, then `numbers` and `check-numbers` in `manuscript/` |
+| Supplementary tables | `manuscript/supplement/make_tables.py` → `manuscript/supplement/tables/`, from `outputs/` and the variant folders `outputs_*/` (Cohen's d per H3 target and the largest residual per test: `scripts/60_reporting/63`, `64` → `outputs/reporting/`) | `all`, `si-tables` in `manuscript/` |
+| Numbers in Results, Discussion, Methods and the SI text | `manuscript/make_numbers.py` → `manuscript/numbers.tex`, from `outputs*/` (power, the motion path, per-target d and residuals: `scripts/60_reporting/61`–`64`); `manuscript/check_numbers.py` finds any result typed by hand | `all`, then `numbers` and `check-numbers` in `manuscript/` |
 | The article (main.pdf, supplement.pdf) | `manuscript/` (REVTeX) | `figures`, then `make` in `manuscript/` |
 
 The same values are in `reports/tables/` as TSV files (notebooks 01–11).

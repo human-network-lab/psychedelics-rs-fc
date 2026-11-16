@@ -40,3 +40,8 @@ No participant exceeds |z| = 3.5 for any of the 12 confirmatory outcomes
 analysis is rerun and every result equals the primary one. Outputs:
 `outputs/confirmatory/sensitivity_influential/`; residuals are internally
 studentised (`stats.influential_subjects`).
+
+**Note (2026-11-16).** The largest residual per outcome quoted above and in
+the SI table is written by `scripts/60_reporting/64_influential_residuals.py`
+to `outputs/reporting/influential_residuals.tsv` (`stats.studentised_residuals`,
+the same model as `influential_subjects`); script 46 is unchanged.
