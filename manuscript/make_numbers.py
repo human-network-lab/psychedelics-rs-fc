@@ -82,7 +82,7 @@ TEST_STEM = {
 }
 H3_SIGNIFICANT = ("amygdala", "mPFC", "PCC")
 QUOTED = {
-    "h1a": ("D",), "h1b": ("D",), "h2a": ("D",), "h2b": ("D", "BF"), "DLPFC": ("D", "BF"),
+    "h1a": ("D", "BF"), "h1b": ("D", "BF"), "h2a": ("D", "BF"), "h2b": ("D", "BF"), "DLPFC": ("D", "BF"),
     "h4a": ("D", "BF"), "h4b": ("D", "BF"), "h4c": ("D",),
 }
 
@@ -169,12 +169,12 @@ def confirmatory(analysis: Path) -> None:
     claim(passed == list(H3_SIGNIFICANT), "Three of the five seeds, the amygdala, mPFC and PCC ... passed correction")
     claim(all(stats[o]["cohens_d"] > 0 for o in passed), "were more strongly coupled with their targets in users")
 
-    # DMN (H1, H2)
-    dmn = [stats[o] for o in ("h1a", "h1b", "h2a")]
-    claim(all(r["cohens_d"] > 0 and 1 / 3 < bf01(r) < 3 and r["tost_p"] >= SIG for r in dmn),
-          "higher in users ... the Bayes factors favoured neither a difference nor its absence, and no effect was small enough to count as equivalent to zero")
-    define("DmnBFmin", fmt(min(bf01(r) for r in dmn)))
-    define("DmnBFmax", fmt(max(bf01(r) for r in dmn)))
+    # H1 and H2 (DMN)
+    claim(all(stats[o]["cohens_d"] > 0 and 1 / 3 < bf01(stats[o]) < 3 and stats[o]["tost_p"] >= SIG for o in ("h1a", "h1b")),
+          "H1: higher in users; the Bayes factors favoured neither a difference nor its absence, and neither effect was small enough to count as equivalent to zero")
+    r = stats["h2a"]
+    claim(r["cohens_d"] > 0 and 1 / 3 < bf01(r) < 3 and r["tost_p"] >= SIG,
+          "H2: DMN--CON higher in users, with a Bayes factor that favoured neither hypothesis and no equivalence")
     claim(bf01(stats["h2b"]) > 3 and stats["h2b"]["tost_p"] >= SIG,
           "DMN--SN: moderate evidence for no difference, but not precise enough to show equivalence")
     collapse = CONF / "h2_dmn_between" / "group_desc-h2collapse_stats.tsv"
@@ -193,7 +193,7 @@ def confirmatory(analysis: Path) -> None:
     claim(bf01(stats["h4c"]) > 3 and stats["h4c"]["tost_p"] < SIG, "Thalamus--SMN_B: moderate evidence for the null and equivalence")
     define("HfourCTost", fmt(stats["h4c"]["tost_p"], 3))
     claim(not any(stats[o]["ancova_p_fdr"] < SIG for o in ("h1a", "h1b", "h2a", "h2b", "h4a", "h4b", "h4c")),
-          "No DMN test passed correction ... none of the network hypotheses separated the groups")
+          "H1, H2: neither test passed correction ... none of the network hypotheses (H1, H2 and H4) separated the groups")
 
     # H3
     claim(all(stats[o]["perm_p"] < SIG for o in H3_SIGNIFICANT), "Permutation tests gave the same result")
