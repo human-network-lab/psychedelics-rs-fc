@@ -9,19 +9,24 @@ sample at the registered first-pass threshold (FD 0.5~mm). $N = \NreviewCohort$:
 cohort without the five participants flagged by visual review for mean FD
 $\ge 0.2$~mm or a single-volume FD $\ge 5$~mm, at FD 0.5 and 0.3~mm (not
 registered). No SDC: the primary cohort without the two users whose runs had
-no susceptibility distortion correction, $N = \Nnosdc$ (not registered). Schaefer 400 and Power 264: the registered parcellation
+no susceptibility distortion correction, $N = \Nnosdc$ (not registered).
+2009c atlases: the registered atlases in the template space of the data,
+MNI152NLin2009cAsym from TemplateFlow, every test (\cref{tab:s-atlasspace};
+not registered). Schaefer 400 and Power 264: the registered parcellation
 robustness check, H3 and H4 only (\cref{tab:s-atlases}). FDR within the
 hypothesis family as in the primary analysis; $^\dagger$one-tailed. The
 influential-observation check flagged no participant
 (\cref{tab:s-influential}), so its results equal the primary analysis.}
 \label{tab:s-sensitivity}
 \footnotesize
-\begin{tabular}{@{}lrrrrrrrr@{}}
+\begin{tabular}{@{}lrrrrrrrrr@{}}
 \toprule
-& & & \multicolumn{4}{c}{Cohort} & \multicolumn{2}{c}{Parcellation} \\
-\cmidrule(lr){4-7}\cmidrule(lr){8-9}
-Test & Primary & + meditation & $N = \NscannedTotal$, FD 0.5 & $N = \NreviewCohort$, FD 0.5 &
-$N = \NreviewCohort$, FD 0.3 & No SDC & Schaefer 400 & Power 264 \\
+& & & \multicolumn{4}{c}{Cohort} & \multicolumn{3}{c}{Atlases} \\
+\cmidrule(lr){4-7}\cmidrule(lr){8-10}
+Test & Primary & \shortstack[r]{+\\meditation} & \shortstack[r]{$N = \NscannedTotal$\\FD 0.5} &
+\shortstack[r]{$N = \NreviewCohort$\\FD 0.5} & \shortstack[r]{$N = \NreviewCohort$\\FD 0.3} &
+\shortstack[r]{No\\SDC} & \shortstack[r]{2009c\\atlases} & \shortstack[r]{Schaefer\\400} &
+\shortstack[r]{Power\\264} \\
 \midrule
 \sitable{sensitivity}
 \end{tabular}
@@ -38,6 +43,30 @@ Schaefer 400 and Power 264 apply to H3 and H4 only; the amygdala, caudate,
 putamen and thalamus seeds are the same in every parcellation.}
 \label{fig:s-sensitivity}
 \end{figure}
+
+\begin{table}
+\caption{Overlap of the confirmatory regions between the two template spaces
+of the atlases. The Schaefer 200 and Harvard--Oxford (50\% threshold) atlases
+of the primary analysis come from nilearn in MNI152NLin6Asym; the same atlases
+in MNI152NLin2009cAsym, the space of the data, come from TemplateFlow
+\citep{ciric2022}. Both versions were resampled to the 3~mm BOLD grid by
+nearest neighbour. Shared: the share of the primary region's voxels that lie
+in the MNI152NLin2009cAsym region. Dice: the Dice coefficient of the two
+versions. Reference: the share the primary region keeps when shifted by one
+voxel, mean over the six axis directions. The rule, committed before the
+overlap was measured, would have moved the analysis to the MNI152NLin2009cAsym
+atlases had any region shared less than its reference.}
+\label{tab:s-atlasspace}
+\footnotesize
+\begin{tabular}{@{}llrrrrr@{}}
+\toprule
+& & \multicolumn{2}{c}{Voxels} & & & \\
+\cmidrule(lr){3-4}
+Region & Tests & NLin6Asym & 2009cAsym & Shared & Dice & Reference \\
+\midrule
+\sitable{atlasspace}
+\end{tabular}
+\end{table}
 
 \begin{table}
 \caption{H3 and H4 with the two registered robustness parcellations ($N =

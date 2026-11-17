@@ -177,11 +177,17 @@ model.
 \label{sec:fc}
 
 Cortical parcels were the 200 parcels of the Schaefer atlas in its
-17-network version \citep{schaefer2018,yeo2011}. The atlas was fetched at
-2~mm through nilearn in the FSL MNI152NLin6Asym space, as was the
-Harvard--Oxford atlas below. Both were resampled to the BOLD grid by
-nearest-neighbour interpolation on the image affines, without a
-template-to-template warp. The mean time series of each parcel was
+17-network version \citep{schaefer2018,yeo2011}. The atlas was used in the
+version nilearn provides by default, at 2~mm in the FSL MNI152NLin6Asym
+space, as was the Harvard--Oxford atlas below. Both were resampled to the
+BOLD grid by nearest-neighbour interpolation on the image affines, without a
+template-to-template warp. Because the BOLD data are in MNI152NLin2009cAsym,
+all confirmatory tests were repeated with the same atlases in that space,
+distributed by TemplateFlow \citep{ciric2022}, to check that the choice of
+template did not affect the results. The regions overlapped closely
+between the two spaces, with \AtlasContainMin--\AtlasContainMax\% of their
+voxels shared, and the conclusions did not change (Supplementary
+\cref{tab:s-sensitivity,tab:s-atlasspace}). The mean time series of each parcel was
 correlated with every other (Pearson) and Fisher-$z$ transformed, giving one
 $200 \times 200$ matrix per participant. H1a was the mean over all distinct
 parcel pairs of the default-mode subnetwork A (DN\_A; the DefaultA

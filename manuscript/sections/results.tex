@@ -234,19 +234,24 @@ on the parcellation. The registered checks added lifetime meditation hours as
 a covariate, repeated H3 and H4 with the Schaefer 400 and Power 264
 parcellations instead of Schaefer 200, and looked for influential
 observations. We added variants with other motion thresholds and exclusions,
-including one without the two users whose runs lacked distortion correction
-(Methods). Supplementary \cref{tab:s-sensitivity} and \cref{fig:s-sensitivity}
+including one without the two users whose runs lacked distortion correction,
+and one with the atlases in the template space of the data (Methods). Supplementary \cref{tab:s-sensitivity} and \cref{fig:s-sensitivity}
 report every test in every variant. The conclusions for H1, H2 and H4 were the
-same in all of them. No participant was an influential observation under the
+same in all of them. Two equivalence results were less stable. With the
+atlases in the template space of the data, the dACC and thalamus outcomes
+were no longer equivalent between groups (TOST $p = \SensTplDaccTost$ and
+$\SensTplThalamusTost$), while their Bayes factors still favoured no
+difference ($\mathrm{BF}_{01} = \SensTplDaccBF$ and $\SensTplThalamusBF$). No participant was an influential observation under the
 registered criterion (largest internally studentised residual
 \InfluentialMaxResidual, below 3.5), so no model was rerun.
 
 Across the variants, the amygdala, mPFC and PCC effects kept their direction
 and a moderate size ($d = \SensDmin$--$\SensDmax$), but whether they passed
-correction depended on the variant. All three passed in three variants
+correction depended on the variant. All three passed in four variants
 ($p_\mathrm{FDR} \le \SensPassPfdrMax$): with meditation hours as a
 covariate, with all \NscannedTotal{} participants at the first-pass
-threshold of FD 0.5~mm, and with the Schaefer 400 parcellation. With
+threshold of FD 0.5~mm, with the Schaefer 400 parcellation, and with the
+atlases in the template space of the data. With
 Schaefer 400, the mPFC effect was the largest of all variants
 ($d = \SensSchaeferMpfcD$, $\mathrm{BF}_{10} = \SensSchaeferMpfcBFten$). In
 the two variants that also excluded the five participants flagged by visual
