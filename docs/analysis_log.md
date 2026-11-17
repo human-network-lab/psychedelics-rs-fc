@@ -74,8 +74,9 @@ BF₀₁ at r = 0.707 (one-sided for H4a/b). **Reading:** every conclusion holds
 the three H3 effects are slightly larger and pass correction more clearly.
 The dACC and thalamus equivalence tests move just above 0.05 while their Bayes
 factors still favour no difference, the same borderline TOST behaviour as in
-the variant without the two uncorrected runs (decision 017). Not yet in the
-manuscript or the SI tables.
+the variant without the two uncorrected runs (decision 017). In the article:
+Methods (Functional connectivity), Results (Sensitivity and robustness),
+Discussion (eight variants), SI Tables S8 and S9, Fig. S7.
 
 ## 2026-11-16 — Cleanup: tables, figure copies, dead code (review package E)
 

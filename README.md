@@ -154,7 +154,7 @@ denoising and FC of another run through relative links (`paths.upstream`);
 | `outputs_fd03/` | `fd03.yaml` | 0.3 | decision 009 list | 62 (30 / 32) | links to `outputs/` | `sensitivity-fd03` | Table S8 | 009, 011 |
 | `outputs_fd02/` | `fd02.yaml` | 0.2 | > 30 % rule only (10) | 57 (28 / 29) | own | `sensitivity-fd02` | motion path only (Table S3); no hypothesis tests | 011 |
 | `outputs_nosdc/` | `nosdc.yaml` | 0.3 | sub-60, sub-61 (no distortion correction) | 62 (30 / 32) | links to `outputs/` | `sensitivity-nosdc` | Table S8, Fig. S7 | 017 |
-| `outputs_tpl2009c/` | `tpl2009c.yaml` | 0.3 | > 30 % rule only | 64 (32 / 32) | denoising linked to `outputs/`, FC own (atlases in MNI152NLin2009cAsym) | `sensitivity-tpl2009c` | not yet | 019 |
+| `outputs_tpl2009c/` | `tpl2009c.yaml` | 0.3 | > 30 % rule only | 64 (32 / 32) | denoising linked to `outputs/`, FC own (atlases in MNI152NLin2009cAsym) | `sensitivity-tpl2009c` | Table S8, Fig. S7; overlap Table S9 | 019 |
 
 `outputs_fd05/` was the primary run until 2026-10-30; log entries before
 that date that say `outputs/` refer to it (decision 011).

@@ -310,7 +310,7 @@ def plot_forest(
     height = 0.12 * len(labels) * len(variants) + 0.35 * len(labels) + 0.6
     fig, ax = plt.subplots(figsize=(6.2, height))
     shades = plt.cm.Greys(np.linspace(0.95, 0.5, len(variants)))
-    markers = ["o", "s", "D", "^", "v", "P", "X", "*"]
+    markers = ["o", "s", "D", "^", "v", "P", "X", "h", "*"]
     step = 0.8 / max(len(variants), 1)
     for v_idx, v in enumerate(variants):
         rows = table if v is None else table[table[variant] == v]
