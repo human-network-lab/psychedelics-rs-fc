@@ -1,0 +1,12 @@
+# Sensitivity check (docs/decisions/019): the registered Schaefer and
+# Harvard-Oxford atlases in the template space of the data
+# (MNI152NLin2009cAsym, TemplateFlow files in paths.atlases) instead of
+# nilearn's MNI152NLin6Asym. Inherits config/config.yaml; the denoising is the
+# primary run's, the FC is recomputed. N=64.
+base: config/config.yaml
+paths:
+  outputs: outputs_tpl2009c/
+  upstream: outputs/
+  upstream_folders: [confounds, cleaned]
+parcellation:
+  atlas_space: MNI152NLin2009cAsym

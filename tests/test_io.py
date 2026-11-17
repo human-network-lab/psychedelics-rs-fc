@@ -158,3 +158,15 @@ def test_readers_follow_the_naming_grammar(tmp_path):
         index=False,
     )
     assert read_seed_fc(tmp_path, "sub-03", "mPFC", "x").index.tolist() == ["t1"]
+
+
+def test_link_upstream_links_only_the_listed_folders(tmp_path):
+    upstream = tmp_path / "outputs"
+    for name in UPSTREAM_FOLDERS:
+        (upstream / name).mkdir(parents=True)
+    variant = tmp_path / "outputs_tpl2009c"
+
+    links = link_upstream(variant, upstream, ("confounds", "cleaned"))
+
+    assert [link.name for link in links] == ["confounds", "cleaned"]
+    assert not (variant / "fc").exists()

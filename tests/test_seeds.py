@@ -1,15 +1,19 @@
+from types import SimpleNamespace
+
 import nibabel as nib
 import numpy as np
 import pandas as pd
 import pytest
 from nilearn.maskers import NiftiLabelsMasker
 
-from psychedelics_rs_fc.parcellation import Atlas
+from psychedelics_rs_fc.parcellation import TEMPLATEFLOW_SPACE, Atlas
 from psychedelics_rs_fc.seeds import (
+    HO_SUBCORTICAL,
     SARANATHAN_FILE,
     bilateral,
     cortical_seed_parcels,
     exclude_seed_voxels,
+    load_harvard_oxford_regions,
     masks_on_grid,
     mean_parcel_signal,
     mean_seed_fc,
@@ -311,3 +315,48 @@ def test_masks_on_grid_assigns_majority_mask():
     labels = masks_on_grid({"a": a, "b": b}, reference)
     assert set(np.unique(labels)) <= {1, 2}
     assert labels.shape == (2, 2, 2)
+
+
+def fake_ho_fetch(monkeypatch, labels):
+    nilearn_img = nib.Nifti1Image(np.zeros((3, 3, 3), dtype="int16"), np.eye(4))
+    monkeypatch.setattr(
+        "psychedelics_rs_fc.seeds.fetch_atlas_harvard_oxford",
+        lambda name: SimpleNamespace(maps=nilearn_img, labels=labels),
+    )
+
+
+def test_load_harvard_oxford_regions_in_data_space_reads_templateflow(
+    monkeypatch, tmp_path
+):
+    fake_ho_fetch(monkeypatch, ["Background", "Left Amygdala", "Right Amygdala"])
+    data = np.zeros((3, 3, 3), dtype="int16")
+    data[0, 0, 0], data[2, 2, 2] = 1, 2
+    tf_file = (
+        tmp_path
+        / "templateflow"
+        / "tpl-MNI152NLin2009cAsym_res-02_atlas-HOSPA_desc-th50_dseg.nii.gz"
+    )
+    tf_file.parent.mkdir()
+    nib.save(nib.Nifti1Image(data, np.eye(4)), tf_file)
+
+    merged = load_harvard_oxford_regions(
+        HO_SUBCORTICAL,
+        {"amygdala": ["Left Amygdala", "Right Amygdala"]},
+        space=TEMPLATEFLOW_SPACE,
+        atlas_dir=tmp_path,
+    )
+
+    assert np.asarray(merged.dataobj).sum() == 2  # both voxels from the TF image
+
+
+def test_load_harvard_oxford_regions_rejects_atlas_without_templateflow_version(
+    monkeypatch, tmp_path
+):
+    fake_ho_fetch(monkeypatch, ["Background", "Left Amygdala"])
+    with pytest.raises(ValueError):
+        load_harvard_oxford_regions(
+            "sub-maxprob-thr25-2mm",
+            {"amygdala": ["Left Amygdala"]},
+            space=TEMPLATEFLOW_SPACE,
+            atlas_dir=tmp_path,
+        )

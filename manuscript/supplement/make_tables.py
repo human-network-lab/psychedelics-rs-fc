@@ -206,7 +206,8 @@ def group_rows(sections: list[tuple[str | None, list[tuple[str, Path, str]]]], n
 
 
 # Sensitivity variants of the confirmatory tests: column -> (outputs folder, subfolder
-# under confirmatory/ or None for the primary layout). Atlas variants cover H3-H4 only.
+# under confirmatory/ or None for the primary layout). The two robustness parcellations
+# cover H3-H4 only; tpl2009c (atlases in the data's template space, decision 019) all tests.
 VARIANTS = [
     ("primary", "outputs", None),
     ("meditation", "outputs", "sensitivity_meditation"),
@@ -214,6 +215,7 @@ VARIANTS = [
     ("n62fd05", "outputs_fd05", None),
     ("n62fd03", "outputs_fd03", None),
     ("nosdc", "outputs_nosdc", None),
+    ("tpl2009c", "outputs_tpl2009c", None),
     ("schaefer400", "outputs", "robustness/schaefer400-17networks"),
     ("power264", "outputs", "robustness/power264"),
 ]
@@ -248,6 +250,40 @@ def sensitivity_table(analysis: Path) -> str:
             cells.append(f"\\textbf{{{fmt_p(p)}}}" if p < 0.05 else fmt_p(p))
         lines.append(" & ".join([label, *cells]) + r" \\")
         previous = label
+    return "\n".join(lines) + "\n\\bottomrule\n"
+
+
+# unit of outputs/qc/atlas_space_overlap.tsv -> row label; a gap before each hypothesis
+ATLAS_SPACE_UNITS = {
+    "DN_A": "DN\\_A", "mPFC": "mPFC", "PCC": "PCC",
+    "DMN": "DMN", "CON": "CON", "SN": "SN",
+    "dACC": "dACC", "DLPFC": "DLPFC", "amygdala": "Amygdala",
+    "ACC": "Anterior cingulate", "FMC": "Frontal medial cortex", "frontalpole": "Frontal pole",
+    "MFG": "Middle frontal gyrus", "fusiform": "Fusiform gyrus", "parahippocampal": "Parahippocampal gyrus",
+    "caudate": "Caudate", "putamen": "Putamen", "thalamus": "Thalamus", "SMN_B": "SMN\\_B",
+}
+ATLAS_SPACE_GAPS = {"DMN", "dACC", "ACC", "caudate"}
+
+
+def atlas_space_table(analysis: Path) -> str:
+    """Overlap of each confirmatory region between the two atlas spaces (decision 019)."""
+    rows = {r["unit"]: r for r in read_tsv(analysis / "outputs" / "qc" / "atlas_space_overlap.tsv")}
+    if set(rows) != set(ATLAS_SPACE_UNITS):
+        raise ValueError(f"atlas_space_overlap.tsv units differ: {sorted(set(rows) ^ set(ATLAS_SPACE_UNITS))}")
+    lines = []
+    for unit, label in ATLAS_SPACE_UNITS.items():
+        r = rows[unit]
+        if unit in ATLAS_SPACE_GAPS:
+            lines.append("\\addlinespace")
+        lines.append(" & ".join([
+            label,
+            r["used_in"].replace("; ", ", "),
+            r["n_voxels_current"],
+            r["n_voxels_2009c"],
+            num(float(r["containment"])),
+            num(float(r["dice"])),
+            num(float(r["shift_reference"])),
+        ]) + r" \\")
     return "\n".join(lines) + "\n\\bottomrule\n"
 
 
@@ -506,6 +542,7 @@ def main() -> None:
         "wholebrain": wholebrain_table,
         "sensitivity": sensitivity_table,
         "atlases": atlases_table,
+        "atlasspace": atlas_space_table,
         "influential": influential_table,
         "e1e2": e1e2_table,
         "e3": lambda a: correlation_table(a, "e3_bb_users", "e3"),

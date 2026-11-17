@@ -33,7 +33,7 @@ from supplement.make_tables import (
 )
 
 OUT = Path(__file__).parent / "numbers.tex"
-WORDS = {2: "two", 3: "three", 5: "five", 6: "six", 7: "seven", 10: "ten", 12: "twelve"}
+WORDS = {2: "two", 3: "three", 4: "four", 5: "five", 6: "six", 7: "seven", 8: "eight", 10: "ten", 12: "twelve"}
 SIG = 0.05
 
 macros: dict[str, str] = {}
@@ -245,7 +245,7 @@ def confirmatory(analysis: Path) -> None:
 def sensitivity(analysis: Path) -> None:
     """Results, sensitivity and robustness; Discussion repeats the counts."""
     variants = [(name, folder, sub) for name, folder, sub in VARIANTS if name != "primary"]
-    claim(len(variants) == 7, "all seven variants")
+    claim(len(variants) == 8, "stable in direction across eight variants of the analysis")
     h3 = {seed: path for label, path, seed in CONFIRMATORY if seed in H3_SEEDS}
     res = {
         name: {seed: stats_file_row(variant_path(analysis, folder, sub, h3[seed]), seed) for seed in H3_SIGNIFICANT}
@@ -257,8 +257,9 @@ def sensitivity(analysis: Path) -> None:
     define("SensDmax", fmt(max(ds)))
     passing = {name: [s for s, r in v.items() if r["ancova_p_fdr"] < SIG] for name, v in res.items()}
     all_three = [n for n, p in passing.items() if len(p) == 3]
-    claim(sorted(all_three) == ["meditation", "n67", "schaefer400"],
-          "Adding meditation hours left them significant, as did N = 67 and the Schaefer 400 parcellation")
+    claim(sorted(all_three) == ["meditation", "n67", "schaefer400", "tpl2009c"],
+          "All three passed in four variants: meditation hours, N = 67 at FD 0.5 mm, Schaefer 400, "
+          "and the atlases in the template space of the data")
     claim(passing["nosdc"] == ["mPFC"] and sum(len(p) == 0 for p in passing.values()) == 3,
           "passing the correction in three of them and, for the mPFC, in a fourth")
     claim(passing["power264"] == [], "lost in three of these variants, including the Power 264 atlas")
@@ -276,6 +277,18 @@ def sensitivity(analysis: Path) -> None:
     define("SensPowerDmax", fmt(max(r["cohens_d"] for r in power.values())))
     claim(len({fmt(r["ancova_p_fdr"], 3) for r in power.values()}) == 1, "Power 264: p_FDR = 0.112")
     define("SensPowerPfdr", fmt(power["mPFC"]["ancova_p_fdr"], 3))
+    # decision 019: the registered atlases in the template space of the data
+    tpl = {o: stats_file_row(variant_path(analysis, "outputs_tpl2009c", None, path), o) for _, path, o in CONFIRMATORY}
+    prim = {o: stats_file_row(analysis / CONF / path, o) for _, path, o in CONFIRMATORY}
+    unstable = [o for o in tpl if prim[o]["tost_p"] < SIG <= tpl[o]["tost_p"]]
+    claim(unstable == ["dACC", "h4c"], "the dACC and thalamus outcomes were no longer equivalent between groups")
+    claim(all(bf01(tpl[o]) > 3 for o in unstable), "their Bayes factors still favoured no difference")
+    claim(all(prim[o]["tost_p"] >= SIG or tpl[o]["tost_p"] < SIG for o in tpl if o not in unstable),
+          "Two equivalence tests were less stable (no other equivalence result changed)")
+    define("SensTplDaccTost", fmt(tpl["dACC"]["tost_p"], 3))
+    define("SensTplThalamusTost", fmt(tpl["h4c"]["tost_p"], 3))
+    define("SensTplDaccBF", fmt(bf01(tpl["dACC"])))
+    define("SensTplThalamusBF", fmt(bf01(tpl["h4c"])))
     nosdc = res["nosdc"]
     define("SensNosdcDmin", fmt(min(r["cohens_d"] for r in nosdc.values())))
     define("SensNosdcDmax", fmt(max(r["cohens_d"] for r in nosdc.values())))
@@ -302,6 +315,7 @@ def sensitivity(analysis: Path) -> None:
           "the five participants flagged by a visual review ... three of the five are also removed by the registered rule at 0.3 mm")
     claim(len(review_flagged - rule_03) == 2, "Two variants with two further participants excluded for high mean or peak FD")
     claim(int(macros["Nprimary"]) - int(macros["Nnosdc"]) == 2, "Without the two users whose runs were not corrected")
+    claim(n_of("outputs_tpl2009c") == macros["Nprimary"], "the atlas-space variant keeps the primary cohort")
 
     rows = influential_rows(analysis)
     claim(all(n == 0 for *_, n in rows), "No participant was an influential observation under the registered criterion")
@@ -378,6 +392,16 @@ def exploratory(analysis: Path) -> None:
     define("PersTopP", fmt(float(top["p"]), 2))
 
 
+def atlas_space(analysis: Path) -> None:
+    """Methods, functional connectivity: overlap of the regions between the atlas spaces (decision 019)."""
+    rows = read_tsv(analysis / "outputs" / "qc" / "atlas_space_overlap.tsv")
+    claim(all(r["below_reference"] == "False" for r in rows),
+          "The regions overlapped closely between the two spaces (every region above its one-voxel reference, decision 019)")
+    shares = [float(r["containment"]) for r in rows]
+    define("AtlasContainMin", fmt(100 * min(shares), 0))
+    define("AtlasContainMax", fmt(100 * max(shares), 0))
+
+
 def power(analysis: Path) -> None:
     """Methods, power; Discussion repeats the detectable effect of the primary cohort."""
     rows = read_tsv(analysis / "outputs" / "reporting" / "power.tsv")
@@ -392,7 +416,7 @@ def power(analysis: Path) -> None:
 
 def main() -> None:
     analysis = Path(sys.argv[1] if len(sys.argv) > 1 else "..").resolve()
-    for part in (sample, motion, confirmatory, sensitivity, exploratory, power):
+    for part in (sample, motion, confirmatory, sensitivity, exploratory, atlas_space, power):
         part(analysis)
     lines = [f"% Generated by make_numbers.py from {analysis.name}/outputs*; do not edit."]
     lines += [f"\\newcommand{{\\{name}}}{{{text}}}" for name, text in macros.items()]

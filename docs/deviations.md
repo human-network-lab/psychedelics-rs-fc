@@ -45,6 +45,7 @@ manuscript.
 | E3–E4 with the analysis plan's FC inputs that the registered list omits (H1b, the five H3 seeds, the E5 mean), own FDR family; in the full sample with meditation hours only (lifetime use is 0 for every non-user) | 016 |
 | PERS-S positive and negative reactivity: Table 1, and correlations with the five H3 seeds within users and in the full sample, own FDR family | 016 |
 | Primary cohort without sub-60 and sub-61, whose resting-state runs had no susceptibility distortion correction (N = 62) | 017 |
+| Confirmatory tests with the registered atlases in the template space of the data (MNI152NLin2009cAsym, TemplateFlow), after an overlap check whose rule was fixed in advance | 019 |
 | Effective temporal degrees of freedom per participant (descriptive QC; manuscript Table 1, notebook 02 Table 2b) | — |
 
 Code, not analysis: on 2026-11-16 the scripts in `scripts/40_confirmatory/`
