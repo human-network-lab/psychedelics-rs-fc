@@ -54,7 +54,7 @@ from nilearn.datasets import fetch_coords_power_2011
 
 from psychedelics_rs_fc.config import load_config
 from psychedelics_rs_fc.io import find_subjects, make_filename
-from psychedelics_rs_fc.parcellation import load_schaefer_atlas
+from psychedelics_rs_fc.parcellation import atlas_source, load_schaefer_atlas
 from psychedelics_rs_fc.seeds import (
     CORTICAL_SEEDS,
     H3_CORTICAL_TARGETS,
@@ -80,16 +80,24 @@ POWER_ATLAS = "power264"
 POWER_RADIUS_MM = 5.0
 
 
-def build_grid_regions(reference_img: nib.Nifti1Image, n_parcels: int) -> dict:
-    """Schaefer parcels, subcortical seeds, H3 targets and seed masks on the BOLD grid."""
-    atlas = load_schaefer_atlas(n_rois=n_parcels, yeo_networks=17)
+def build_grid_regions(
+    reference_img: nib.Nifti1Image, n_parcels: int, source: dict
+) -> dict:
+    """Schaefer parcels, subcortical seeds, H3 targets and seed masks on the BOLD grid.
+
+    ``source`` gives the atlas space (`parcellation.atlas_source`).
+    """
+    atlas = load_schaefer_atlas(n_rois=n_parcels, yeo_networks=17, **source)
     schaefer = resample_labels_to_grid(nib.load(atlas.maps), reference_img)
     subcortical = resample_labels_to_grid(
-        load_harvard_oxford_regions(HO_SUBCORTICAL, bilateral(SUBCORTICAL_SEEDS)),
+        load_harvard_oxford_regions(
+            HO_SUBCORTICAL, bilateral(SUBCORTICAL_SEEDS), **source
+        ),
         reference_img,
     )
     cortical_targets = resample_labels_to_grid(
-        load_harvard_oxford_regions(HO_CORTICAL, H3_CORTICAL_TARGETS), reference_img
+        load_harvard_oxford_regions(HO_CORTICAL, H3_CORTICAL_TARGETS, **source),
+        reference_img,
     )
 
     # H3 targets in one label array: cortical targets 1..6, then the subcortical ones
@@ -226,6 +234,7 @@ def run(
     grid = build_grid_regions(
         reference_img.slicer[..., 0],
         n_parcels or config["parcellation"]["n_parcels_primary"],
+        atlas_source(config),
     )
     if power264:
         assignment = use_power_spheres(grid, reference_img.slicer[..., 0])

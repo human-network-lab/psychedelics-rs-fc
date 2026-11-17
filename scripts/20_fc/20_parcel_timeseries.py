@@ -20,6 +20,7 @@ from pathlib import Path
 from psychedelics_rs_fc.config import load_config
 from psychedelics_rs_fc.io import find_subjects, make_filename
 from psychedelics_rs_fc.parcellation import (
+    atlas_source,
     extract_parcel_timeseries,
     load_schaefer_atlas,
 )
@@ -34,7 +35,9 @@ def run(config: dict, subject: str | None, n_parcels: int | None = None) -> None
     timeseries_dir.mkdir(parents=True, exist_ok=True)
 
     atlas = load_schaefer_atlas(
-        n_rois=n_parcels or config["parcellation"]["n_parcels_primary"], yeo_networks=17
+        n_rois=n_parcels or config["parcellation"]["n_parcels_primary"],
+        yeo_networks=17,
+        **atlas_source(config),
     )
 
     for sub_dir in find_subjects(fmriprep_dir, subject):

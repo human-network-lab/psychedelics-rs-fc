@@ -20,9 +20,10 @@ project:                       # [doc]
 
 paths:
   fmriprep:     /path/to/fmriprep/derivatives   # fill in your local path
-  atlases:      /path/to/atlases                 # saranathan2021/, tian2020/ (E6); Schaefer and HO come from nilearn
+  atlases:      /path/to/atlases                 # saranathan2021/, tian2020/ (E6), templateflow/ (019); Schaefer and HO come from nilearn
   outputs:      outputs/                         # relative to repo root
   upstream:     null                             # variants only: folder whose denoising and FC a run reuses (linked by 03_link_upstream.py)
+  upstream_folders: null                         # variants only: which of those folders to link (default all; decision 019)
   figures:      reports/figures/                 # [doc]
 
 subjects:
@@ -52,6 +53,7 @@ preprocessing:
 parcellation:
   primary_atlas: schaefer200-17networks  # [doc]
   n_parcels_primary: 200
+  atlas_space: MNI152NLin6Asym           # nilearn's; MNI152NLin2009cAsym = TemplateFlow files in paths.atlases (decision 019)
   robustness_atlases:                    # [doc]
     - schaefer400-17networks
     - power264

@@ -22,7 +22,13 @@ from nilearn import image
 from nilearn.datasets import fetch_atlas_harvard_oxford
 
 from psychedelics_rs_fc.network import parse_network, parse_region
-from psychedelics_rs_fc.parcellation import Atlas
+from psychedelics_rs_fc.parcellation import (
+    NILEARN_SPACE,
+    TEMPLATEFLOW_SPACE,
+    Atlas,
+    check_atlas_space,
+    templateflow_atlas_path,
+)
 
 # seed -> (17-network, region) pairs of Schaefer 200 parcels
 CORTICAL_SEEDS = {
@@ -61,6 +67,10 @@ H3_SUBCORTICAL_TARGETS = ["amygdala"]
 
 HO_SUBCORTICAL = "sub-maxprob-thr50-2mm"
 HO_CORTICAL = "cort-maxprob-thr50-2mm"
+
+# The same atlases in TemplateFlow, MNI152NLin2009cAsym (docs/decisions/019):
+# atlas and desc of the file; the label values are FSL's, as in nilearn.
+TEMPLATEFLOW_HO = {HO_SUBCORTICAL: ("HOSPA", "th50"), HO_CORTICAL: ("HOCPA", "th50")}
 
 
 def cortical_seed_parcels(
@@ -141,15 +151,37 @@ def merge_atlas_labels(
 
 
 def load_harvard_oxford_regions(
-    atlas_name: str, regions: dict[str, list[str]]
+    atlas_name: str,
+    regions: dict[str, list[str]],
+    space: str = NILEARN_SPACE,
+    atlas_dir: Path | str | None = None,
 ) -> nib.Nifti1Image:
-    """Fetch a Harvard-Oxford atlas (cached by nilearn) and merge it into ``regions``."""
+    """Harvard-Oxford atlas merged into ``regions``.
+
+    In MNI152NLin6Asym (default) the image is FSL's, fetched and cached by
+    nilearn. In MNI152NLin2009cAsym it is the TemplateFlow image at the same
+    threshold (``TEMPLATEFLOW_HO``, docs/decisions/019), whose label values
+    are FSL's, so nilearn's label names apply.
+
+    Raises
+    ------
+    ValueError
+        If ``space`` is unknown, MNI152NLin2009cAsym comes without
+        ``atlas_dir``, or ``atlas_name`` has no TemplateFlow counterpart.
+    """
+    check_atlas_space(space, atlas_dir)
     fetched = fetch_atlas_harvard_oxford(atlas_name)
-    atlas_img = (
-        fetched.maps
-        if isinstance(fetched.maps, nib.Nifti1Image)
-        else nib.load(fetched.maps)
-    )
+    if space == TEMPLATEFLOW_SPACE:
+        if atlas_name not in TEMPLATEFLOW_HO:
+            raise ValueError(f"no TemplateFlow version of {atlas_name!r}")
+        atlas, desc = TEMPLATEFLOW_HO[atlas_name]
+        atlas_img = nib.load(templateflow_atlas_path(atlas_dir, atlas, desc))
+    else:
+        atlas_img = (
+            fetched.maps
+            if isinstance(fetched.maps, nib.Nifti1Image)
+            else nib.load(fetched.maps)
+        )
     return merge_atlas_labels(atlas_img, list(fetched.labels), regions)
 
 

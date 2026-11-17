@@ -4,7 +4,8 @@ Input manifest: SHA-256 checksums of every file the pipeline reads.
 Lists, for every subject folder in paths.fmriprep, the preprocessed BOLD run,
 its brain mask and its confounds table; the behavioural table
 (subjects.behaviour_csv); the participant sheet (subjects.source_xlsx); and
-the files of the E6 atlases in paths.atlases. Paths are recorded relative to
+the files of the E6 atlases and the TemplateFlow atlases of decision 019 in
+paths.atlases. Paths are recorded relative to
 these roots, so the manifest does not depend on where the data are stored.
 
 Someone who receives the data can run this script with --check to confirm
@@ -38,7 +39,7 @@ from psychedelics_rs_fc.io import (
 from psychedelics_rs_fc.manifest import compare_manifests, manifest_rows
 
 MANIFEST_PATH = Path(__file__).resolve().parents[2] / "docs" / "input_manifest.tsv"
-ATLAS_FOLDERS = ["saranathan2021", "tian2020"]
+ATLAS_FOLDERS = ["saranathan2021", "templateflow", "tian2020"]
 
 
 def build_manifest(config: dict) -> pd.DataFrame:

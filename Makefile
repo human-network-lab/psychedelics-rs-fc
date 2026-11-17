@@ -7,7 +7,8 @@
 #   make robustness   H3-H4 with Schaefer 400 and Power 264 (§4.2)
 #   make wholebrain   H3 seed-to-voxel maps (descriptive, §3 H3)
 #   make exploratory  E1-E6 (exploratory, §4.5)
-#   make sensitivity  motion-path variants in config/variants/ (decisions 009, 011)
+#   make sensitivity  variants in config/variants/: motion path (decisions 009, 011),
+#                     no distortion correction (017), atlases in the data's space (019)
 #   make qc-plots     optional visual QC (carpet plots, QC-FC, motion matching)
 #   make notebooks    results notebooks 00-11 -> reports/figures, reports/tables
 #   make kernel       register the Jupyter kernel the notebooks use (once)
@@ -28,6 +29,7 @@ PROV = PYTHONPATH=src $(PYTHON) -m psychedelics_rs_fc.provenance
 
 .PHONY: all setup preprocessing fc qc hypotheses confirmatory robustness wholebrain exploratory \
 	sensitivity sensitivity-fd05 sensitivity-n67 sensitivity-fd03 sensitivity-fd02 sensitivity-nosdc \
+	sensitivity-tpl2009c \
 	qc-plots notebooks kernel test manifest check-inputs reporting deposit
 
 all: setup preprocessing fc qc confirmatory reporting
@@ -115,10 +117,12 @@ exploratory:
 # Sensitivity variants (config/variants/*.yaml inherit config/config.yaml).
 # fd05 and fd02 denoise at their own FD threshold; n67 reuses fd05's denoising
 # and FC, fd03 and nosdc reuse the primary run's (paths.upstream,
-# 03_link_upstream.py).
+# 03_link_upstream.py); tpl2009c reuses the primary run's denoising only and
+# recomputes the FC, after the overlap check of decision 019 (script 39).
 V := config/variants
 
-sensitivity: sensitivity-fd05 sensitivity-n67 sensitivity-fd03 sensitivity-fd02 sensitivity-nosdc
+sensitivity: sensitivity-fd05 sensitivity-n67 sensitivity-fd03 sensitivity-fd02 sensitivity-nosdc \
+	sensitivity-tpl2009c
 
 sensitivity-fd05:
 	PSYCHEDELICS_RS_FC_CONFIG=$(V)/fd05.yaml $(MAKE) preprocessing fc qc hypotheses
@@ -134,6 +138,11 @@ sensitivity-fd03:
 sensitivity-nosdc:
 	PSYCHEDELICS_RS_FC_CONFIG=$(V)/nosdc.yaml $(PYTHON) $(S)/00_setup/03_link_upstream.py
 	PSYCHEDELICS_RS_FC_CONFIG=$(V)/nosdc.yaml $(MAKE) qc hypotheses
+
+sensitivity-tpl2009c:
+	$(PYTHON) $(S)/30_qc/39_atlas_space_overlap.py
+	PSYCHEDELICS_RS_FC_CONFIG=$(V)/tpl2009c.yaml $(PYTHON) $(S)/00_setup/03_link_upstream.py
+	PSYCHEDELICS_RS_FC_CONFIG=$(V)/tpl2009c.yaml $(MAKE) fc qc hypotheses
 
 sensitivity-fd02:
 	PSYCHEDELICS_RS_FC_CONFIG=$(V)/fd02.yaml $(MAKE) preprocessing

@@ -28,6 +28,7 @@ import pandas as pd
 from psychedelics_rs_fc.config import load_config
 from psychedelics_rs_fc.io import make_filename, read_fc
 from psychedelics_rs_fc.parcellation import (
+    atlas_source,
     load_schaefer_atlas,
     parcel_centroids,
     parcel_distance_matrix,
@@ -51,7 +52,9 @@ def run(config: dict) -> None:
     mean_fd = load_cohort(config).set_index("sub")["mean_fd"]
 
     atlas = load_schaefer_atlas(
-        n_rois=config["parcellation"]["n_parcels_primary"], yeo_networks=17
+        n_rois=config["parcellation"]["n_parcels_primary"],
+        yeo_networks=17,
+        **atlas_source(config),
     )
     atlas_name = atlas.name
 

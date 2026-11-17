@@ -156,7 +156,9 @@ UPSTREAM_FOLDERS = (
 )
 
 
-def link_upstream(outputs_dir: Path, upstream_dir: Path) -> list[Path]:
+def link_upstream(
+    outputs_dir: Path, upstream_dir: Path, folders: tuple[str, ...] = UPSTREAM_FOLDERS
+) -> list[Path]:
     """Symlink the threshold-dependent folders of ``upstream_dir`` into ``outputs_dir``.
 
     Parameters
@@ -165,11 +167,14 @@ def link_upstream(outputs_dir: Path, upstream_dir: Path) -> list[Path]:
         Output folder of the variant (created if missing).
     upstream_dir : Path
         Output folder of a run with the same FD threshold.
+    folders : tuple of str
+        Folders to link, by default all of `UPSTREAM_FOLDERS`; a variant that
+        recomputes the FC links only the denoising (docs/decisions/019).
 
     Returns
     -------
     list of Path
-        The links, one per folder in `UPSTREAM_FOLDERS`.
+        The links, one per folder in ``folders``.
 
     Raises
     ------
@@ -184,7 +189,7 @@ def link_upstream(outputs_dir: Path, upstream_dir: Path) -> list[Path]:
         raise ValueError(f"{outputs_dir} and {upstream_dir} must share a parent folder")
     outputs_dir.mkdir(parents=True, exist_ok=True)
     links = []
-    for name in UPSTREAM_FOLDERS:
+    for name in folders:
         source = upstream_dir / name
         if not source.is_dir():
             raise FileNotFoundError(
