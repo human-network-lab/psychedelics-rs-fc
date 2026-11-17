@@ -1,5 +1,21 @@
 \section{Results}
 
+We tested four preregistered hypotheses about whether users differ from
+non-users at rest, outside the acute state, in sets of connections that
+change during drug action (Introduction; \cref{fig:design}). H1 and H2
+concerned the default mode network (DMN), within itself and with other
+networks, H3 five regions involved in emotional processing, and H4 the
+coupling of subcortical regions with sensorimotor cortex. Each outcome entered
+an ANCOVA with group, age, sex and mean framewise displacement, with false
+discovery rate (FDR) correction within each hypothesis. Because a
+non-significant test cannot show that groups are alike, every test was also
+complemented by a Bayes factor and an equivalence test (Methods). A Bayes
+factor for the null ($\mathrm{BF}_{01}$) above 3 means that the data are at
+least three times more likely under no difference than under a difference.
+The equivalence test (TOST) evaluates whether an effect is smaller than
+$d = 0.5$, the smallest effect of interest. \Cref{fig:overview} and
+\cref{tab:confirmatory} show all twelve tests.
+
 \subsection{Sample and head motion}
 
 We first examined whether the two groups were comparable and whether head
@@ -52,27 +68,6 @@ only weakly on the distance between nodes ($r = \QcfcDistanceR$). Tightening sto
 0.2~mm the correlation did not change ($\rho = \QcfcFdPointTwoRho$), while ten
 participants exceeded the 30\% rule (Supplementary \cref{tab:s-motion}). Mean
 FD is a covariate in every model below.
-
-\subsection{Confirmatory tests}
-
-We next tested whether users differ from non-users at rest, outside the
-acute state, in four sets of connections that change during drug action
-(Introduction). For the default mode network (DMN), we compared
-connectivity within its subnetwork A (DN\_A) and between its medial
-prefrontal (mPFC) and posterior cingulate (PCC) parcels (H1). We also
-compared the connectivity of the DMN with the control (CON) and
-salience/ventral attention (SN) networks (H2). H3 concerned five regions involved in
-emotional processing, and H4 the connectivity of the caudate, putamen and
-thalamus with somatomotor network B (SMN\_B; \cref{fig:design}). Each
-outcome entered an ANCOVA with group, age, sex and mean FD, with false
-discovery rate (FDR) correction within each hypothesis. Because a non-significant test cannot
-show that groups are alike, every test was also complemented by a Bayes factor
-and an equivalence test (Methods). A Bayes factor for the null
-($\mathrm{BF}_{01}$) above 3 means that the data are at least three times
-more likely under no difference than under a difference. The equivalence
-test (TOST) evaluates whether an effect is smaller than $d = 0.5$, the smallest
-effect of interest. \Cref{fig:overview} and
-\cref{tab:confirmatory} show all twelve tests.
 
 \begin{figure*}
 \includegraphics[width=\textwidth]{fig-00a_study-design}
@@ -130,42 +125,35 @@ Test & Tail & Users & Non-users & $d$ [95\% CI] & ANCOVA $p$ & $p_\mathrm{FDR}$ 
 \end{tabular}
 \end{table*}
 
-Acute psychedelics weaken connectivity within networks
-\citep{berkovitch2025,girn2026} and change the connectivity of the DMN with
-other networks \citep{roseman2014,tagliazucchi2016,berkovitch2025}. For users tested at rest, the
-registration made no directional prediction for these DMN measures. No DMN
-test passed FDR correction. Connectivity within DN\_A and between the mPFC and
-PCC was higher in users ($d = \HoneAD$ and $\HoneBD$), as was DMN--CON
-connectivity ($d = \HtwoAD$). For these three outcomes, the Bayes factors
-favoured neither a difference nor its absence ($\mathrm{BF}_{01} =
-\DmnBFmin$--$\DmnBFmax$), and no effect was small enough to count as
-equivalent to zero. DMN--SN connectivity differed little ($d = \HtwoBD$). Its Bayes factor gave
-moderate evidence for no difference ($\mathrm{BF}_{01} = \HtwoBBF$), but the
-estimate was not precise enough to show equivalence within $d = \pm 0.5$.
-The same held when parcels were assigned to the networks through their
-17-network labels, the registered alternative (Supplementary
-\cref{tab:s-alternative}).
+\subsection{H1: Connectivity within the default mode network}
 
-H4 was the only network hypothesis with a registered direction. During drug
-action, the caudate and putamen become more strongly coupled with
-somatomotor networks \citep{girn2026}, and we expected the same increase in
-users. Users showed no such increase. Caudate--SMN\_B connectivity was lower
-in users ($d = \HfourAD$), and putamen--SMN\_B connectivity hardly differed
-($d = \HfourBD$). For both, the Bayes factor of the one-tailed test gave
-moderate evidence against the predicted increase ($\mathrm{BF}_{01} =
-\HfourABF$ and $\HfourBBF$). Putamen--SMN\_B connectivity was also
-equivalent between groups (TOST $p = \HfourBTost$), and two-tailed tests of the
-caudate and putamen did not pass correction either (Supplementary
-\cref{tab:s-alternative}). For the thalamus, the registration expected no
-difference. In the mega-analysis \citep{girn2026}, its acute effect appeared mainly after
-global signal regression, which our pipeline does not apply (Methods).
-Thalamus--SMN\_B connectivity indeed did not differ ($d = \HfourCD$) and was
-equivalent between groups (TOST $p = \HfourCTost$). In sum, none of the
-network hypotheses separated the groups, and for subcortical--sensorimotor
-connectivity the data favoured the absence of the increase seen during drug
-action.
+H1 compared connectivity within subnetwork A of the DMN (DN\_A) and between
+its medial prefrontal (mPFC) and posterior cingulate (PCC) parcels. Acute
+psychedelics weaken connectivity within networks
+\citep{berkovitch2025,girn2026}, but for users tested at rest the
+registration made no directional prediction. Neither test passed FDR
+correction. Connectivity within DN\_A and between the mPFC and PCC was higher
+in users ($d = \HoneAD$ and $\HoneBD$). The Bayes factors favoured neither a
+difference nor its absence ($\mathrm{BF}_{01} = \HoneABF$ and $\HoneBBF$),
+and neither effect was small enough to count as equivalent to zero.
 
-\subsection{Seed-based connectivity of emotional-processing regions}
+\subsection{H2: Coupling of the default mode network with control and salience networks}
+
+H2 compared the connectivity of the DMN with the control (CON) and
+salience/ventral attention (SN) networks. During drug action, the
+connectivity of the DMN with other networks changes
+\citep{roseman2014,tagliazucchi2016,berkovitch2025}, and here too the
+registration made no directional prediction. Neither test passed correction.
+DMN--CON connectivity was higher in users ($d = \HtwoAD$), with a Bayes factor
+that favoured neither hypothesis ($\mathrm{BF}_{01} = \HtwoABF$) and no
+equivalence. DMN--SN connectivity differed little ($d = \HtwoBD$). Its Bayes
+factor gave moderate evidence for no difference ($\mathrm{BF}_{01} =
+\HtwoBBF$), but the estimate was not precise enough to show equivalence
+within $d = \pm 0.5$. The same held when parcels were assigned to the
+networks through their 17-network labels, the registered alternative
+(Supplementary \cref{tab:s-alternative}).
+
+\subsection{H3: Connectivity of emotional-processing regions}
 
 Psychedelic experiences are often accompanied by strong emotions
 \citep{griffiths2006,kraehenmann2015,mueller2017,moujaes2025}, and changes in emotional
@@ -226,6 +214,28 @@ seed-to-voxel maps, which the registration included as a descriptive
 analysis (Supplementary \cref{fig:s-wholebrain}). The mPFC and PCC outcomes were
 strongly correlated across participants ($r = \HthreeMpfcPccR$), so their
 two effects largely reflect one difference.
+
+\subsection{H4: Subcortical--sensorimotor connectivity}
+
+H4 compared the connectivity of the caudate, putamen and thalamus with
+somatomotor network B (SMN\_B) and was the only network hypothesis with a
+registered direction. During drug action, the caudate and putamen become more strongly coupled with
+somatomotor networks \citep{girn2026}, and we expected the same increase in
+users. Users showed no such increase. Caudate--SMN\_B connectivity was lower
+in users ($d = \HfourAD$), and putamen--SMN\_B connectivity hardly differed
+($d = \HfourBD$). For both, the Bayes factor of the one-tailed test gave
+moderate evidence against the predicted increase ($\mathrm{BF}_{01} =
+\HfourABF$ and $\HfourBBF$). Putamen--SMN\_B connectivity was also
+equivalent between groups (TOST $p = \HfourBTost$), and two-tailed tests of the
+caudate and putamen did not pass correction either (Supplementary
+\cref{tab:s-alternative}). For the thalamus, the registration expected no
+difference. In the mega-analysis \citep{girn2026}, its acute effect appeared mainly after
+global signal regression, which our pipeline does not apply (Methods).
+Thalamus--SMN\_B connectivity indeed did not differ ($d = \HfourCD$) and was
+equivalent between groups (TOST $p = \HfourCTost$). In sum, none of the
+network hypotheses (H1, H2 and H4) separated the groups, and for subcortical--sensorimotor
+connectivity the data favoured the absence of the increase seen during drug
+action.
 
 \subsection{Sensitivity and robustness}
 
