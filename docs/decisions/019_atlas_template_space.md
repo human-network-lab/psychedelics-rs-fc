@@ -77,4 +77,17 @@ computed.
 
 ## Result
 
-Added after steps 2–4.
+**Overlap (2026-11-17, script 39, before the variant).** The TemplateFlow
+Schaefer parcels match nilearn's by label value (every parcel's best spatial
+match has the same value); the names differ only because TemplateFlow's table
+comes from an earlier Schaefer release, so nilearn's names are used. Every
+Harvard–Oxford label used keeps its FSL value. Containment ranged from 0.83
+(SN, dACC) to 0.97 (thalamus); every unit was above its one-voxel reference,
+which ranged from 0.57 (parahippocampal) to 0.82 (thalamus). The margins were
+smallest in the cortical parcel sets (DN_A 0.84 against 0.77, SN 0.83 against
+0.77, dACC 0.83 against 0.78). The amygdala kept 0.92 of its voxels
+(reference 0.69, Dice 0.90). Under rule 3 the primary analysis stays and the
+2009cAsym version runs as a sensitivity variant. Table:
+`outputs/qc/atlas_space_overlap.tsv`.
+
+**Variant.** Added after step 4.
