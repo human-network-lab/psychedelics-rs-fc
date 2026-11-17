@@ -2,12 +2,12 @@
 
 \subsection{Sample and head motion}
 
-We first asked whether the two groups were comparable and whether head
+We first examined whether the two groups were comparable and whether head
 motion could confound a group comparison of connectivity. Of the \NscannedTotal{} participants with usable data (\NscannedUsers{} psychedelic users, \NscannedNonusers{} non-users;
-Methods), \Nprimary{} entered the analysis. The preregistered motion path excludes a participant
+Methods), \Nprimary{} were included in the analysis. The preregistered motion path excludes a participant
 when more than 30\% of their volumes are flagged for framewise displacement
 (FD) above the threshold; at FD 0.3~mm, the threshold the quality-control
-path led to, three participants crossed this rule (two
+path led to (see below), three participants crossed this rule (two
 non-users, one user), leaving \NprimaryUsers{} users and \NprimaryNonusers{} non-users. Users and non-users
 did not differ in age (\SampleAgeUsers{} vs \SampleAgeNonusers{} years), sex (\SampleWomen{} women and \SampleMen{} men in each
 group), mean FD (\SampleFdUsers{} vs \SampleFdNonusers~mm, Welch $p = \SampleFdP$) or the share of flagged
@@ -55,7 +55,7 @@ FD is a covariate in every model below.
 
 \subsection{Confirmatory tests}
 
-We first asked whether users differ from non-users at rest, outside the
+We next tested whether users differ from non-users at rest, outside the
 acute state, in four sets of connections that change during drug action
 (Introduction). For the default mode network (DMN), we compared
 connectivity within its subnetwork A (DN\_A) and between its medial
@@ -64,13 +64,13 @@ compared the connectivity of the DMN with the control (CON) and
 salience/ventral attention (SN) networks (H2). H3 concerned five regions involved in
 emotional processing, and H4 the connectivity of the caudate, putamen and
 thalamus with somatomotor network B (SMN\_B; \cref{fig:design}). Each
-outcome entered an ANCOVA with group, age, sex and mean FD, with FDR
-correction within each hypothesis. Because a non-significant test cannot
-show that groups are alike, every test was also read with a Bayes factor
+outcome entered an ANCOVA with group, age, sex and mean FD, with false
+discovery rate (FDR) correction within each hypothesis. Because a non-significant test cannot
+show that groups are alike, every test was also complemented by a Bayes factor
 and an equivalence test (Methods). A Bayes factor for the null
 ($\mathrm{BF}_{01}$) above 3 means that the data are at least three times
 more likely under no difference than under a difference. The equivalence
-test (TOST) asks whether an effect is smaller than $d = 0.5$, the smallest
+test (TOST) evaluates whether an effect is smaller than $d = 0.5$, the smallest
 effect of interest. \Cref{fig:overview} and
 \cref{tab:confirmatory} show all twelve tests.
 
@@ -134,7 +134,7 @@ Acute psychedelics weaken connectivity within networks \citep{girn2026} and
 change the connectivity of the DMN with other networks
 \citep{roseman2014,tagliazucchi2016}. For users tested at rest, the
 registration made no directional prediction for these DMN measures. No DMN
-test passed false discovery rate (FDR) correction. Connectivity within DN\_A and between the mPFC and
+test passed FDR correction. Connectivity within DN\_A and between the mPFC and
 PCC was higher in users ($d = \HoneAD$ and $\HoneBD$), as was DMN--CON
 connectivity ($d = \HtwoAD$). For these three outcomes, the Bayes factors
 favoured neither a difference nor its absence ($\mathrm{BF}_{01} =
@@ -157,7 +157,7 @@ moderate evidence against the predicted increase ($\mathrm{BF}_{01} =
 equivalent between groups (TOST $p = \HfourBTost$), and two-tailed tests of the
 caudate and putamen did not pass correction either (Supplementary
 \cref{tab:s-alternative}). For the thalamus, the registration expected no
-difference. In the mega-analysis, its acute effect appeared mainly after
+difference. In the mega-analysis \citep{girn2026}, its acute effect appeared mainly after
 global signal regression, which our pipeline does not apply (Methods).
 Thalamus--SMN\_B connectivity indeed did not differ ($d = \HfourCD$) and was
 equivalent between groups (TOST $p = \HfourCTost$). In sum, none of the
@@ -168,18 +168,18 @@ action.
 \subsection{Seed-based connectivity of emotional-processing regions}
 
 Psychedelic experiences are often accompanied by strong emotions
-\citep{griffiths2006,kraehenmann2015,mueller2017}, and changes in emotional
+\citep{griffiths2006,kraehenmann2015,mueller2017,moujaes2025}, and changes in emotional
 functioning are among the effects reported to last beyond the drug state
 \citep{aday2020,barrett2020}. With H3, we therefore asked whether
-five regions involved in emotional processing differ in their connectivity with their targets in users, without a directional prediction. The seeds were
+five regions involved in emotional processing differ in their connectivity with predefined cortical and limbic targets in users and non-users, without a directional prediction. The seeds were
 the bilateral amygdala, the dorsal anterior cingulate cortex (dACC), the
 dorsolateral prefrontal cortex (DLPFC), the mPFC and the PCC. For each seed,
 the outcome was its mean correlation with seven target regions of the
-Harvard--Oxford atlas implicated in emotional processing. The amygdala seed
-had six targets, because the amygdala is itself one of them. Higher values mean that the activity of a seed
-rose and fell more closely with that of its targets during rest.
+Harvard--Oxford atlas implicated in emotional processing (six for the
+amygdala seed, which was not correlated with itself). Higher values indicate
+more strongly correlated activity between a seed and its targets.
 
-Three of the five seeds, the amygdala, mPFC and PCC, showed stronger connectivity with their targets in users (\cref{fig:h3}a). The effects were
+Three of the five seeds, the amygdala, mPFC and PCC, showed stronger connectivity with their targets in users compared to non-users (\cref{fig:h3}a). The effects were
 moderate in size ($d = \HthreeDmin$--$\HthreeDmax$) and passed correction
 ($p_\mathrm{FDR} \le \HthreePfdrMax$). Permutation tests gave the same
 result, and so did the registered variant in which voxels shared by a seed
@@ -236,7 +236,7 @@ parcellations instead of Schaefer 200, and looked for influential
 observations. We added variants with other motion thresholds and exclusions,
 including one without the two users whose runs lacked distortion correction
 (Methods). Supplementary \cref{tab:s-sensitivity} and \cref{fig:s-sensitivity}
-give every test in every variant. The conclusions for H1, H2 and H4 were the
+report every test in every variant. The conclusions for H1, H2 and H4 were the
 same in all of them. No participant was an influential observation under the
 registered criterion (largest internally studentised residual
 \InfluentialMaxResidual, below 3.5), so no model was rerun.
@@ -251,8 +251,8 @@ Schaefer 400, the mPFC effect was the largest of all variants
 ($d = \SensSchaeferMpfcD$, $\mathrm{BF}_{10} = \SensSchaeferMpfcBFten$). In
 the two variants that also excluded the five participants flagged by visual
 review of motion (mean FD $\ge 0.2$~mm or a single-volume FD $\ge 5$~mm; not
-registered; $N = \NreviewCohort$), all three fell just short of
-significance ($p_\mathrm{FDR} = \SensReviewPfdrMin$--$\SensReviewPfdrMax$).
+registered; $N = \NreviewCohort$), none of the three passed correction
+($p_\mathrm{FDR} = \SensReviewPfdrMin$--$\SensReviewPfdrMax$).
 The Power 264 atlas, whose cortical seeds are small 5-mm spheres, kept the direction ($d = \SensPowerDmin$--$\SensPowerDmax$), but no
 effect passed correction ($p_\mathrm{FDR} = \SensPowerPfdr$). Without the
 two users whose runs lacked distortion correction ($N = \Nnosdc$), the
@@ -288,7 +288,7 @@ whole thalamus, it could miss a difference confined to some of its nuclei.
 Splitting the thalamus into ventral and dorsal nuclei (E6; Supplementary
 \cref{tab:s-e6}) showed no such difference. With the registered thalamic
 atlas, $d$ was $\EsixVentralD$ for the ventral and $\EsixDorsalD$ for the
-dorsal nuclei, and the parcellation of the mega-analysis gave
+dorsal nuclei, and the parcellation of the mega-analysis \citep{girn2026} gave
 $\EsixTianVentralD$ and $\EsixTianDorsalD$. All four Bayes factors gave
 moderate evidence for no difference.
 
