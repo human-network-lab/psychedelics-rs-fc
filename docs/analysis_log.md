@@ -35,9 +35,47 @@ robustness atlases and H3 seed-to-voxel maps: 2026-10-30; FD 0.2 motion path:
 PERS-S: 2026-11-05; variant without distortion correction and the rerun from
 scratch: 2026-11-07; manuscript numbers and the deposit: 2026-11-07 and
 2026-11-08; per-target H3 effects and largest residuals as outputs:
-2026-11-16.
+2026-11-16; atlases in the template space of the data: 2026-11-17.
 
 ---
+
+## 2026-11-17 — Atlases in the template space of the data (decision 019)
+
+Question from Iga Adamska-Stolarczyk (17 Nov): the Schaefer and Harvard–Oxford
+atlases come from nilearn in MNI152NLin6Asym, the data are in
+MNI152NLin2009cAsym. The rule was committed first (`938fc3a`), then the
+overlap was measured without group data (script 39, `outputs/qc/atlas_space_overlap.tsv`),
+then the outcome was committed (`1992c17`), and only then the variant was run.
+
+Overlap on the BOLD grid, 19 confirmatory units: containment 0.83 (SN, dACC)
+to 0.97 (thalamus), Dice 0.73 (MFG) to 0.92 (thalamus); every unit above its
+one-voxel shift reference (0.57–0.82). Amygdala 0.92 (reference 0.69). The
+primary analysis stays; the 2009cAsym version is a sensitivity variant.
+
+Variant (`config/variants/tpl2009c.yaml`, `outputs_tpl2009c/`, N = 64, the
+primary denoising linked, FC recomputed with the TemplateFlow atlases):
+
+| Test | d primary → 2009c | p_FDR primary → 2009c | BF₀₁ primary → 2009c | TOST p primary → 2009c |
+|---|---|---|---|---|
+| H1a within-DN_A | 0.40 → 0.44 | 0.163 → 0.118 | 1.36 → 1.08 | 0.341 → 0.402 |
+| H1b mPFC–PCC | 0.30 → 0.31 | 0.163 → 0.159 | 2.10 → 2.01 | 0.218 → 0.230 |
+| H2a DMN–CON | 0.34 → 0.36 | 0.322 → 0.279 | 1.76 → 1.63 | 0.268 → 0.289 |
+| H2b DMN–SN | 0.16 → 0.16 | 0.620 → 0.643 | 3.26 → 3.31 | 0.092 → 0.087 |
+| H3 amygdala | 0.58 → 0.59 | 0.045 → 0.041 | 0.42 → 0.40 | 0.625 → 0.633 |
+| H3 dACC | −0.03 → −0.11 | 0.768 → 0.537 | 3.90 → 3.62 | 0.031 → 0.061 |
+| H3 DLPFC | 0.39 → 0.36 | 0.164 → 0.198 | 1.41 → 1.64 | 0.330 → 0.288 |
+| H3 mPFC | 0.68 → 0.69 | 0.043 → 0.033 | 0.19 → 0.18 | 0.763 → 0.770 |
+| H3 PCC | 0.58 → 0.62 | 0.045 → 0.033 | 0.42 → 0.31 | 0.623 → 0.682 |
+| H4a caudate (one-tailed) | −0.32 → −0.37 | 0.977 → 0.929 | 8.08 → 8.73 | 0.238 → 0.298 |
+| H4b putamen (one-tailed) | −0.06 → −0.03 | 0.977 → 0.929 | 4.66 → 4.30 | 0.043 → 0.033 |
+| H4c thalamus | −0.02 → −0.09 | 0.977 → 0.929 | 3.91 → 3.70 | 0.029 → 0.053 |
+
+BF₀₁ at r = 0.707 (one-sided for H4a/b). **Reading:** every conclusion holds;
+the three H3 effects are slightly larger and pass correction more clearly.
+The dACC and thalamus equivalence tests move just above 0.05 while their Bayes
+factors still favour no difference, the same borderline TOST behaviour as in
+the variant without the two uncorrected runs (decision 017). Not yet in the
+manuscript or the SI tables.
 
 ## 2026-11-16 — Cleanup: tables, figure copies, dead code (review package E)
 

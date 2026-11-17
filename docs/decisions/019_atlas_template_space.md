@@ -90,4 +90,15 @@ smallest in the cortical parcel sets (DN_A 0.84 against 0.77, SN 0.83 against
 2009cAsym version runs as a sensitivity variant. Table:
 `outputs/qc/atlas_space_overlap.tsv`.
 
-**Variant.** Added after step 4.
+**Variant (2026-11-17, `make sensitivity-tpl2009c`, N = 64).** Every
+conclusion of H1–H4 is unchanged. H3: the amygdala, mPFC and PCC pass FDR
+correction as in the primary analysis (d 0.59, 0.69, 0.62 against 0.58, 0.68,
+0.58; p_FDR 0.041, 0.033, 0.033 against 0.045, 0.043, 0.045); DLPFC and dACC
+do not. H1 and H2: no test passes correction; DMN–SN BF₀₁ 3.31 (3.26). H4:
+caudate and putamen BF₀₁ 8.73 and 4.30 against the predicted increase (8.08,
+4.66), thalamus BF₀₁ 3.70 (3.91). Two equivalence tests cross 0.05: dACC
+TOST p 0.061 (primary 0.031) and thalamus 0.053 (0.029), while their Bayes
+factors still favour no difference (3.62, 3.70); putamen stays equivalent
+(0.033). The same borderline behaviour of the TOST at d = ±0.5 shows in the
+other variants (putamen 0.043 → 0.051 without the two uncorrected runs,
+decision 017).

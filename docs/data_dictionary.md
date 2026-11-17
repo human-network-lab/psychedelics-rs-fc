@@ -99,6 +99,16 @@ One row per subject: `n_regressors`, columns of the confound matrix;
 degrees of freedom after denoising (`qc.effective_temporal_dof`; descriptive,
 Table 1).
 
+### outputs/qc/atlas_space_overlap.tsv (script 39)
+
+One row per unit that enters a confirmatory test (`unit`; `used_in`, the
+tests). On the BOLD grid: `n_voxels_current` and `n_voxels_2009c`, the
+unit's voxels with the nilearn (MNI152NLin6Asym) and the TemplateFlow
+(MNI152NLin2009cAsym) atlases; `containment`, the share of the current
+voxels inside the 2009cAsym unit; `dice`; `shift_reference`, the containment
+of the current unit in itself shifted by one voxel, mean over six
+directions; `below_reference`, the rule of decision 019.
+
 ### outputs/confirmatory/*/group_desc-h[1-4]_values.tsv (scripts 40–43)
 
 One row per participant of the cohort, `sub` and one column per outcome:
