@@ -43,9 +43,7 @@
 \author{Micha{\l} Bola}
 \affiliation{Centre for Brain Research, Jagiellonian University, Krak\'ow, Poland}
 
-% Corresponding authors in one line under the affiliations, in place of the
-% date and of REVTeX's per-author e-mail footnotes.
-\date[Corresponding authors: ]{Karolina Finc (\href{mailto:finc@umk.pl}{finc@umk.pl}) and Micha{\l} Bola (\href{mailto:michal.bola@uj.edu.pl}{michal.bola@uj.edu.pl})}
+\date{\today}
 
 \begin{abstract}
 Classic psychedelics acutely alter functional connectivity across large-scale
@@ -73,6 +71,10 @@ this difference predates psychedelic use or results from it.
 \end{abstract}
 
 \maketitle
+
+% Corresponding authors as an unmarked footnote on the first page, with no
+% symbols at the names.
+{\renewcommand{\thefootnote}{}\footnotetext{Corresponding authors: Karolina Finc (\href{mailto:finc@umk.pl}{finc@umk.pl}) and Micha{\l} Bola (\href{mailto:michal.bola@uj.edu.pl}{michal.bola@uj.edu.pl}).}}
 
 \input{sections/introduction}
 \input{sections/results}
