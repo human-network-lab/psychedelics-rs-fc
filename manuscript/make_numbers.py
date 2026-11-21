@@ -33,7 +33,7 @@ from supplement.make_tables import (
 )
 
 OUT = Path(__file__).parent / "numbers.tex"
-WORDS = {2: "two", 3: "three", 4: "four", 5: "five", 6: "six", 7: "seven", 8: "eight", 10: "ten", 12: "twelve"}
+WORDS = {2: "two", 3: "three", 4: "four", 5: "five", 6: "six", 7: "seven", 8: "eight", 9: "nine", 10: "ten", 12: "twelve"}
 SIG = 0.05
 
 macros: dict[str, str] = {}
@@ -250,7 +250,7 @@ def confirmatory(analysis: Path) -> None:
 def sensitivity(analysis: Path) -> None:
     """Results, sensitivity and robustness; Discussion repeats the counts."""
     variants = [(name, folder, sub) for name, folder, sub in VARIANTS if name != "primary"]
-    claim(len(variants) == 8, "stable in direction across eight variants of the analysis")
+    claim(len(variants) == 9, "stable in direction across nine variants of the analysis")
     h3 = {seed: path for label, path, seed in CONFIRMATORY if seed in H3_SEEDS}
     res = {
         name: {seed: stats_file_row(variant_path(analysis, folder, sub, h3[seed]), seed) for seed in H3_SIGNIFICANT}
@@ -262,9 +262,9 @@ def sensitivity(analysis: Path) -> None:
     define("SensDmax", fmt(max(ds)))
     passing = {name: [s for s, r in v.items() if r["ancova_p_fdr"] < SIG] for name, v in res.items()}
     all_three = [n for n, p in passing.items() if len(p) == 3]
-    claim(sorted(all_three) == ["meditation", "n67", "schaefer400", "tpl2009c"],
-          "All three passed in four variants: meditation hours, N = 67 at FD 0.5 mm, Schaefer 400, "
-          "and the atlases in the template space of the data")
+    claim(sorted(all_three) == ["meditation", "n67", "nonsteady", "schaefer400", "tpl2009c"],
+          "All three passed in five variants: meditation hours, N = 67 at FD 0.5 mm, Schaefer 400, "
+          "the atlases in the template space of the data and the non-steady-state regressors")
     claim(passing["nosdc"] == ["mPFC"] and sum(len(p) == 0 for p in passing.values()) == 3,
           "passing the correction in three of them and, for the mPFC, in a fourth")
     claim(passing["power264"] == [], "lost in three of these variants, including the Power 264 atlas")
@@ -298,6 +298,12 @@ def sensitivity(analysis: Path) -> None:
     define("SensNosdcDmin", fmt(min(r["cohens_d"] for r in nosdc.values())))
     define("SensNosdcDmax", fmt(max(r["cohens_d"] for r in nosdc.values())))
     define("SensNosdcMpfcPfdr", fmt(nosdc["mPFC"]["ancova_p_fdr"], 3))
+    # decision 020: one regressor per initial non-steady-state volume
+    ns = {o: stats_file_row(variant_path(analysis, "outputs_nonsteady", None, path), o) for _, path, o in CONFIRMATORY}
+    define("SensNonsteadyMaxDdiff", fmt(max(abs(ns[o]["cohens_d"] - prim[o]["cohens_d"]) for o in ns)))
+    claim(all((ns[o]["ancova_p_fdr"] < SIG) == (prim[o]["ancova_p_fdr"] < SIG)
+              and (ns[o]["tost_p"] < SIG) == (prim[o]["tost_p"] < SIG) for o in ns),
+          "With the non-steady-state regressors, every test reached the same conclusion")
 
     for name, folder, sub in variants:
         for label, path, outcome in CONFIRMATORY:
@@ -326,6 +332,18 @@ def sensitivity(analysis: Path) -> None:
     claim(len(review_flagged - rule_03) == 2, "Two variants with two further participants excluded for high mean or peak FD")
     claim(int(macros["Nprimary"]) - int(macros["Nnosdc"]) == 2, "Without the two users whose runs were not corrected")
     claim(n_of("outputs_tpl2009c") == macros["Nprimary"], "the atlas-space variant keeps the primary cohort")
+    claim(n_of("outputs_nonsteady") == macros["Nprimary"], "the non-steady-state variant keeps the primary cohort")
+    cohort = {r["sub"] for r in read_tsv(analysis / "outputs" / "qc" / "motion_summary.tsv") if r["excluded"] == "False"}
+    nonsteady = {}
+    for path in sorted((analysis / "outputs_nonsteady" / "confounds").glob("*_regressors.tsv")):
+        sub = f"sub-{int(path.name.split('_')[0][4:]):02d}"  # file names carry three digits
+        with path.open() as f:
+            n = sum(c.startswith("non_steady_state") for c in f.readline().rstrip("\n").split("\t"))
+        if n and sub in cohort:
+            nonsteady[sub] = n
+    claim(len(nonsteady) == 7 and sum(nonsteady.values()) == 8, "eight volumes in seven participants (decision 020)")
+    define("NnonsteadyParticipants", WORDS[len(nonsteady)])  # in words, as counts below ten in the prose
+    define("NnonsteadyVolumes", WORDS[sum(nonsteady.values())])
 
     rows = influential_rows(analysis)
     claim(all(n == 0 for *_, n in rows), "No participant was an influential observation under the registered criterion")

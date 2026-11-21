@@ -313,7 +313,12 @@ and 0.3~mm ($N = \NreviewCohort$). The review flagged a mean FD
 $\ge 0.2$~mm or a single-volume FD $\ge 5$~mm. The review preceded any group result, and three of
 the five are also removed by the registered rule at 0.3~mm. The fourth is
 the primary cohort without the two users whose runs were not corrected for
-susceptibility distortion ($N = \Nnosdc$). Analyses were run in Python 3.11
+susceptibility distortion ($N = \Nnosdc$). A further variant, also not
+registered, kept the primary cohort and added one regressor for each initial
+volume that fMRIPrep marks as non-steady-state. The registered confound model
+has no such regressor, so these volumes, \NnonsteadyVolumes{} in
+\NnonsteadyParticipants{} participants, remained in the primary analysis.
+Analyses were run in Python 3.11
 with nilearn 0.14.1, SciPy 1.17, statsmodels 0.15, pingouin 0.7 and bctpy
 0.6.1. The environment specification, the code and the derived results are
 in the analysis repository (Data and code availability).

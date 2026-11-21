@@ -207,7 +207,8 @@ def group_rows(sections: list[tuple[str | None, list[tuple[str, Path, str]]]], n
 
 # Sensitivity variants of the confirmatory tests: column -> (outputs folder, subfolder
 # under confirmatory/ or None for the primary layout). The two robustness parcellations
-# cover H3-H4 only; tpl2009c (atlases in the data's template space, decision 019) all tests.
+# cover H3-H4 only; tpl2009c (atlases in the data's template space, decision 019) and
+# nonsteady (non-steady-state regressors, decision 020) all tests.
 VARIANTS = [
     ("primary", "outputs", None),
     ("meditation", "outputs", "sensitivity_meditation"),
@@ -215,6 +216,7 @@ VARIANTS = [
     ("n62fd05", "outputs_fd05", None),
     ("n62fd03", "outputs_fd03", None),
     ("nosdc", "outputs_nosdc", None),
+    ("nonsteady", "outputs_nonsteady", None),
     ("tpl2009c", "outputs_tpl2009c", None),
     ("schaefer400", "outputs", "robustness/schaefer400-17networks"),
     ("power264", "outputs", "robustness/power264"),
