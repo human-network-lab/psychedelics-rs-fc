@@ -235,7 +235,15 @@ def variant_path(analysis: Path, folder: str, sub: str | None, path: str) -> Pat
     return None
 
 
-def sensitivity_table(analysis: Path) -> str:
+# Cell of a sensitivity table: FDR-corrected p (bold below 0.05), BF01 or TOST p.
+SENSITIVITY_CELLS = {
+    "p_fdr": lambda r: f"\\textbf{{{fmt_p(r['ancova_p_fdr'])}}}" if r["ancova_p_fdr"] < 0.05 else fmt_p(r["ancova_p_fdr"]),
+    "bf01": lambda r: num(1 / r["bf10_r0.7071"]),
+    "tost": lambda r: fmt_p(r["tost_p"]),
+}
+
+
+def sensitivity_table(analysis: Path, metric: str = "p_fdr") -> str:
     lines, previous = [], None
     for label, path, outcome in CONFIRMATORY:
         if family_gap(label, previous):
@@ -243,11 +251,12 @@ def sensitivity_table(analysis: Path) -> str:
         cells = []
         for _, folder, sub in VARIANTS:
             file = variant_path(analysis, folder, sub, path)
-            if file is None:
+            # BF01 and TOST use the unadjusted group difference, so the meditation
+            # covariate leaves them as in the primary analysis
+            if file is None or (metric != "p_fdr" and sub == "sensitivity_meditation"):
                 cells.append("--")
                 continue
-            p = stats_file_row(file, outcome)["ancova_p_fdr"]
-            cells.append(f"\\textbf{{{fmt_p(p)}}}" if p < 0.05 else fmt_p(p))
+            cells.append(SENSITIVITY_CELLS[metric](stats_file_row(file, outcome)))
         lines.append(" & ".join([label, *cells]) + r" \\")
         previous = label
     return "\n".join(lines) + "\n\\bottomrule\n"
@@ -541,6 +550,8 @@ def main() -> None:
         "h3targets": h3targets_table,
         "wholebrain": wholebrain_table,
         "sensitivity": sensitivity_table,
+        "sensitivitybf": lambda a: sensitivity_table(a, "bf01"),
+        "sensitivitytost": lambda a: sensitivity_table(a, "tost"),
         "atlases": atlases_table,
         "atlasspace": atlas_space_table,
         "influential": influential_table,

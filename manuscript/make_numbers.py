@@ -309,6 +309,11 @@ def sensitivity(analysis: Path) -> None:
     define("NreviewCohort", n_of("outputs_fd05"))
     claim(n_of("outputs_fd03") == macros["NreviewCohort"], "N = 62, at FD 0.5 and 0.3 mm")
     define("Nnosdc", n_of("outputs_nosdc"))
+    for name, folder in (("NreviewCohort", "outputs_fd05"), ("Nnosdc", "outputs_nosdc")):
+        h1a = read_tsv(analysis / folder / "confirmatory" / "h1_within_dmn" / "group_desc-h1a_stats.tsv")[0]
+        define(f"{name}Users", h1a["n_users"])
+        define(f"{name}Nonusers", h1a["n_nonusers"])
+        claim(int(h1a["n_users"]) + int(h1a["n_nonusers"]) == int(macros[name]), f"{name}: users + non-users = N")
     review_flagged = {r["sub"] for r in read_tsv(analysis / "outputs_fd05" / "qc" / "motion_summary.tsv") if r["excluded_cohort"] == "True"}
     rule_03 = {r["sub"] for r in read_tsv(analysis / "outputs" / "qc" / "motion_summary.tsv") if r["excluded"] == "True"}
     claim(len(review_flagged) == 5 and len(review_flagged & rule_03) == 3,
