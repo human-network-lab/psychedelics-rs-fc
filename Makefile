@@ -29,7 +29,7 @@ PROV = PYTHONPATH=src $(PYTHON) -m psychedelics_rs_fc.provenance
 
 .PHONY: all setup preprocessing fc qc hypotheses confirmatory robustness wholebrain exploratory \
 	sensitivity sensitivity-fd05 sensitivity-n67 sensitivity-fd03 sensitivity-fd02 sensitivity-nosdc \
-	sensitivity-tpl2009c \
+	sensitivity-tpl2009c sensitivity-nonsteady \
 	qc-plots notebooks kernel test manifest check-inputs reporting deposit
 
 all: setup preprocessing fc qc confirmatory reporting
@@ -118,11 +118,13 @@ exploratory:
 # fd05 and fd02 denoise at their own FD threshold; n67 reuses fd05's denoising
 # and FC, fd03 and nosdc reuse the primary run's (paths.upstream,
 # 03_link_upstream.py); tpl2009c reuses the primary run's denoising only and
-# recomputes the FC, after the overlap check of decision 019 (script 39).
+# recomputes the FC, after the overlap check of decision 019 (script 39);
+# nonsteady recomputes denoising and FC with the non-steady-state regressors
+# (decision 020).
 V := config/variants
 
 sensitivity: sensitivity-fd05 sensitivity-n67 sensitivity-fd03 sensitivity-fd02 sensitivity-nosdc \
-	sensitivity-tpl2009c
+	sensitivity-tpl2009c sensitivity-nonsteady
 
 sensitivity-fd05:
 	PSYCHEDELICS_RS_FC_CONFIG=$(V)/fd05.yaml $(MAKE) preprocessing fc qc hypotheses
@@ -143,6 +145,9 @@ sensitivity-tpl2009c:
 	$(PYTHON) $(S)/30_qc/39_atlas_space_overlap.py
 	PSYCHEDELICS_RS_FC_CONFIG=$(V)/tpl2009c.yaml $(PYTHON) $(S)/00_setup/03_link_upstream.py
 	PSYCHEDELICS_RS_FC_CONFIG=$(V)/tpl2009c.yaml $(MAKE) fc qc hypotheses
+
+sensitivity-nonsteady:
+	PSYCHEDELICS_RS_FC_CONFIG=$(V)/nonsteady.yaml $(MAKE) preprocessing fc qc hypotheses
 
 sensitivity-fd02:
 	PSYCHEDELICS_RS_FC_CONFIG=$(V)/fd02.yaml $(MAKE) preprocessing

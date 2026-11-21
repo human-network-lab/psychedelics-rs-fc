@@ -1,0 +1,10 @@
+# Sensitivity check (docs/decisions/020): the primary analysis with one
+# regressor per initial volume that fMRIPrep marks as non-steady-state (seven
+# participants, one or two volumes each), which the registered confound model
+# does not include. Inherits config/config.yaml; denoising and FC are
+# recomputed. N=64.
+base: config/config.yaml
+paths:
+  outputs: outputs_nonsteady/
+preprocessing:
+  non_steady_state: true

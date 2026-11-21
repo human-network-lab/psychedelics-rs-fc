@@ -49,6 +49,7 @@ preprocessing:
   scrub_after: 1               # [doc] volumes flagged after a spike (§4.1: "and the subsequent volume")
   max_censored_fraction: 0.30  # exclude participant if > 30% censored
   apply_gsr: false             # [doc] see docs/decisions/001
+  non_steady_state: false      # registered model: no regressor for fMRIPrep's non-steady-state volumes; true in the nonsteady variant (decision 020)
 
 parcellation:
   primary_atlas: schaefer200-17networks  # [doc]
