@@ -107,19 +107,21 @@ registered stratification by substance could not be run
 Data were acquired on a 3T Siemens Magnetom Prisma with a 64-channel head
 coil at the Centre for Brain Research, Jagiellonian University
 \citep{orlowski2026}. A T1-weighted MPRAGE was acquired first (0.9~mm
-isotropic, TR 2300~ms, TE 2.32~ms, TI 900~ms, flip angle $8^\circ$,
-GRAPPA 2). It was followed by a 10-minute resting-state run (500 volumes)
+isotropic, 192 sagittal slices, field of view 240~mm, TR 2300~ms, TE
+2.32~ms, TI 900~ms, flip angle $8^\circ$, GRAPPA 2). It was followed by a 10-minute resting-state run (500 volumes)
 and then by the emotional face task analysed by \citet{orlowski2026}.
 Functional images used the CMRR multiband echo-planar sequence
 \citep{moeller2010} with 42 axial
-slices and 3~mm isotropic voxels (TR 1200~ms, TE 27~ms, flip angle
+slices, 3~mm isotropic voxels, a field of view of 192~mm and a $64 \times 64$
+matrix (TR 1200~ms, TE 27~ms, flip angle
 $75^\circ$, multiband factor 2, GRAPPA 2). Phase encoding was anterior to
 posterior, with a reverse-phase-encoded acquisition for distortion
 correction. During the resting-state run, participants had their eyes
 closed, as in several studies of the acute psychedelic state
 \citep{carhartharris2012pnas,roseman2014,tagliazucchi2016,preller2018}.
 
-Preprocessing used fMRIPrep 24.0.1 \citep{esteban2019}. The anatomical
+Preprocessing used fMRIPrep 24.0.1 \citep{esteban2019}, with ANTs 2.5,
+FreeSurfer 7.3.2 and FSL 6.0.7 in its container. The anatomical
 image underwent intensity correction, skull stripping, tissue segmentation
 and nonlinear normalisation. The functional images underwent slice-timing
 and head-motion correction, susceptibility distortion correction from the
@@ -131,12 +133,13 @@ nilearn \citep{abraham2014} as one regression per participant. Its
 regressors were 24 head-motion parameters (six rigid-body parameters, their
 temporal derivatives and the squares of both) and the first five anatomical
 CompCor components of white matter and the first five of cerebrospinal fluid
-\citep{behzadi2007}. They also included the cosine drift regressors of
+\citep{behzadi2007}, computed by fMRIPrep within its white-matter and
+cerebrospinal-fluid masks. They also included the cosine drift regressors of
 fMRIPrep (128~s cutoff, the high-pass side of the registered 0.008--0.1~Hz
 band) and one spike regressor for every flagged volume \citep{power2014}.
 The low-pass filter at 0.1~Hz (Butterworth) was applied in the same step,
 and the data were linearly detrended. Volumes were flagged when framewise
-displacement (FD) exceeded the threshold, together with the following
+displacement (FD), as computed by fMRIPrep \citep{power2012}, exceeded the threshold, together with the following
 volume. The registered threshold was 0.5~mm, and the primary analysis uses
 0.3~mm, the threshold to which the registered motion check led (below). No global signal
 regression was applied, as registered. Psychedelic exposure may alter the
@@ -271,7 +274,8 @@ with the covariates fixed (10,000 permutations, seed 42;
 
 Each test was also reported with three further quantities. The first was
 Cohen's $d$ (users minus non-users, pooled SD) and its 95\% confidence
-interval. The second was a Jeffreys--Zellner--Siow Bayes factor for the group
+interval, from the large-sample standard error of $d$ and the $t$
+distribution with $n - 2$ degrees of freedom (pingouin). The second was a Jeffreys--Zellner--Siow Bayes factor for the group
 difference \citep{rouder2009}, integrated numerically over Cauchy priors of
 scale 0.3, 0.5, $\sqrt{2}/2$ and 1 on the standardised effect. The text
 reports the scale $\sqrt{2}/2$, and the one-tailed tests use the half-Cauchy
