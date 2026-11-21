@@ -3,9 +3,11 @@ Sample characteristics of the primary cohort by group (manuscript Table 1).
 
 Means and SDs, medians and interquartile ranges, sex counts and the group
 tests of Table 1, unrounded; the manuscript and notebook 01 only format them.
-Welch's t-test for age and motion, chi-square for sex, Mann-Whitney U for
-meditation hours, PERS-S and the effective temporal degrees of freedom; psychedelic use (0 for non-users by design) and
-PIQ (users only) have no test.
+Welch's t-test for age and motion, chi-square for sex, higher education and
+residence, Mann-Whitney U for AUDIT-C, CUDIT-R, lifetime use of other
+substances, meditation hours, PERS-S and the effective temporal degrees of
+freedom; psychedelic use (0 for non-users by design) and PIQ (users only) have
+no test.
 
 Inputs:
     config/participants.tsv, outputs/qc/motion_summary.tsv,

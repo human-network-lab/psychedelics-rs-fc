@@ -478,10 +478,22 @@ SAMPLE_TABLE = [
     ("PERS-S negative", "pers_neg", 1),
 ]
 
+# Supplementary table of the variables on which the original study matched the groups
+MATCHING_TABLE = [
+    ("Higher education, $n$", "higher_education", 0),
+    ("City over 500,000, $n$", "large_city", 0),
+    ("AUDIT-C", "audit_c", 1),
+    ("CUDIT-R", "cudit_r", 1),
+    ("Lifetime uses of other substances", None, 0),
+    ("\\quad stimulants", "stimulants_lifetime", 1),
+    ("\\quad empathogens", "empathogens_lifetime", 1),
+    ("\\quad dissociatives", "dissociatives_lifetime", 1),
+]
+
 
 def sample_cell(r: dict, group: str, digits: int) -> str:
     a, b = r[f"{group}_a"], r[f"{group}_b"]
-    if r["summary"] == "count":
+    if r["summary"] in ("count", "n_true"):
         return str(int(float(a)))
     if r["summary"] == "f_m":
         return f"{int(float(a))} / {int(float(b))}"
@@ -492,10 +504,10 @@ def sample_cell(r: dict, group: str, digits: int) -> str:
     return f"{num(float(a), digits)} ({num(float(b), digits)})"
 
 
-def sample_table(analysis: Path) -> str:
+def sample_table(analysis: Path, spec: list = SAMPLE_TABLE) -> str:
     rows = {r["variable"]: r for r in read_tsv(analysis / REPORTING / "sample_characteristics.tsv")}
     lines = []
-    for label, variable, digits in SAMPLE_TABLE:
+    for label, variable, digits in spec:
         if variable is None:
             lines.append(f"{label} & & & \\\\")
             continue
@@ -549,6 +561,7 @@ def main() -> None:
         "alternative": alternative_table,
         "h3targets": h3targets_table,
         "wholebrain": wholebrain_table,
+        "matching": lambda a: sample_table(a, MATCHING_TABLE),
         "sensitivity": sensitivity_table,
         "sensitivitybf": lambda a: sensitivity_table(a, "bf01"),
         "sensitivitytost": lambda a: sensitivity_table(a, "tost"),

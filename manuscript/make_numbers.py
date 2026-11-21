@@ -133,6 +133,11 @@ def sample(analysis: Path) -> None:
     define("SampleMeditationUsers", trim(f["meditation_hours"]["users_a"]))
     define("SampleMeditationNonusers", trim(f["meditation_hours"]["nonusers_a"]))
     define("SampleMeditationP", fmt(f["meditation_hours"]["p"], 2))
+    matching = ("higher_education", "large_city", "audit_c", "cudit_r",
+                "stimulants_lifetime", "empathogens_lifetime", "dissociatives_lifetime")
+    define("SampleMatchingMinP", fmt(min(f[v]["p"] for v in matching), 2))
+    claim(all(f[v]["p"] >= SIG for v in matching),
+          "nor in the variables on which the original study had matched them")
     claim(all(f[v]["p"] >= SIG for v in ("age", "sex", "mean_fd", "flagged_pct", "meditation_hours")),
           "Users and non-users did not differ in age, sex, mean FD or the share of flagged volumes")
 

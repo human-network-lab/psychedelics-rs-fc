@@ -77,6 +77,43 @@ def load_behaviour(raw: pd.DataFrame) -> pd.DataFrame:
     return behaviour.reset_index(drop=True)
 
 
+# Variables on which the original study matched the groups (Orłowski et al.,
+# 2026), for Table 1: education and residence as one binary each, alcohol and
+# cannabis screening scores, lifetime use of the commonest other substances.
+MATCHING_COLUMNS = {
+    "AUDIT.C_Sum": "audit_c",
+    "CUDIT.R_Sum": "cudit_r",
+    "Stims_lt": "stimulants_lifetime",
+    "Emps_lt": "empathogens_lifetime",
+    "Diss_lt": "dissociatives_lifetime",
+}
+
+
+def load_matching(raw: pd.DataFrame) -> pd.DataFrame:
+    """Matching variables of the original study from the OSF table.
+
+    Parameters
+    ----------
+    raw : pd.DataFrame
+        ``participants_data_final.csv`` (OSF 46gmu), as in `load_behaviour`.
+
+    Returns
+    -------
+    pd.DataFrame
+        ``sub``, ``higher_education`` (bachelor's degree or higher),
+        ``large_city`` (city over 500,000 inhabitants) and the columns of
+        ``MATCHING_COLUMNS`` under their new names.
+    """
+    missing = ({"Sub_id", "education", "residence"} | set(MATCHING_COLUMNS)) - set(raw.columns)
+    if missing:
+        raise ValueError(f"missing columns: {sorted(missing)}")
+    matching = raw[list(MATCHING_COLUMNS)].rename(columns=MATCHING_COLUMNS)
+    matching.insert(0, "large_city", raw["residence"].str.startswith("City—population over 500K"))
+    matching.insert(0, "higher_education", raw["education"] != "Secondary")
+    matching.insert(0, "sub", raw["Sub_id"].map(lambda n: f"sub-{int(n):02d}"))
+    return matching.reset_index(drop=True)
+
+
 def build_analysis_cohort(
     participants: pd.DataFrame, motion_summary: pd.DataFrame, exclude: list[str]
 ) -> pd.DataFrame:
@@ -136,8 +173,8 @@ def load_cohort(config: dict | None = None, behaviour: bool = False) -> pd.DataF
     `build_analysis_cohort` on ``subjects.file`` and the motion summary of
     ``paths.outputs`` (both counted from the repository root when relative),
     minus ``subjects.exclude``. With ``behaviour=True`` the questionnaire
-    variables of ``subjects.behaviour_csv`` are merged in (`load_behaviour`;
-    left join, so a participant without a questionnaire row keeps NaN).
+    variables of ``subjects.behaviour_csv`` are merged in (`load_behaviour`
+    and `load_matching`; left join, so a participant without a questionnaire row keeps NaN).
 
     Parameters
     ----------
@@ -158,8 +195,9 @@ def load_cohort(config: dict | None = None, behaviour: bool = False) -> pd.DataF
         config["subjects"]["exclude"],
     )
     if behaviour:
-        table = load_behaviour(pd.read_csv(config["subjects"]["behaviour_csv"]))
-        cohort = cohort.merge(table, on="sub", how="left")
+        raw = pd.read_csv(config["subjects"]["behaviour_csv"])
+        for table in (load_behaviour(raw), load_matching(raw)):
+            cohort = cohort.merge(table, on="sub", how="left")
     return cohort
 
 
@@ -195,19 +233,27 @@ def load_cohort_values(
 
 # Table 1 rows: (column, summary, test). Summaries: "count" (n per group), "f_m"
 # (women / men), "mean_sd", "median_iqr". Tests: "welch" (Welch's t-test), "chi2"
-# (chi-square on the sex counts), "mwu" (Mann-Whitney U) or None. Psychedelic
+# (chi-square on the group-by-category counts), "mwu" (Mann-Whitney U) or None;
+# "n_true" counts the participants for whom a binary column is true. Psychedelic
 # use is 0 for non-users by design and PIQ was given to users only, so they
 # have no test.
 SAMPLE_ROWS = [
     ("n", "count", None),
     ("age", "mean_sd", "welch"),
     ("sex", "f_m", "chi2"),
+    ("higher_education", "n_true", "chi2"),
+    ("large_city", "n_true", "chi2"),
+    ("audit_c", "median_iqr", "mwu"),
+    ("cudit_r", "median_iqr", "mwu"),
     ("mean_fd", "mean_sd", "welch"),
     ("n_flagged", "mean_sd", "welch"),
     ("flagged_pct", "mean_sd", "welch"),
     ("dof_eff", "median_iqr", "mwu"),  # effective temporal dof, descriptive
     ("lifetime_psychedelics", "median_iqr", None),
     ("lastyear_psychedelics", "median_iqr", None),
+    ("stimulants_lifetime", "median_iqr", "mwu"),
+    ("empathogens_lifetime", "median_iqr", "mwu"),
+    ("dissociatives_lifetime", "median_iqr", "mwu"),
     ("meditation_hours", "median_iqr", "mwu"),
     ("piq_amp", "mean_sd", None),
     ("piq_gap", "mean_sd", None),
@@ -232,7 +278,7 @@ def sample_characteristics(data: pd.DataFrame) -> pd.DataFrame:
         One row per entry of ``SAMPLE_ROWS``: ``variable``, ``summary``,
         ``users_a``, ``users_b``, ``nonusers_a``, ``nonusers_b``, ``p`` and
         ``test``. ``_a``/``_b`` are mean and SD, median and interquartile
-        range, women and men, or n and nothing; NaN where a group has no
+        range, women and men, or a count and nothing; NaN where a group has no
         values or a row has no test.
     """
     groups = {g: data[data["group"] == g] for g in ("users", "nonusers")}
@@ -245,6 +291,8 @@ def sample_characteristics(data: pd.DataFrame) -> pd.DataFrame:
                 a, b = len(part), np.nan
             elif summary == "f_m":
                 a, b = (part["sex"] == "F").sum(), (part["sex"] == "M").sum()
+            elif summary == "n_true":
+                a, b = part[column].astype(bool).sum(), np.nan
             else:
                 x = part[column].dropna()
                 values[g] = x
@@ -263,7 +311,7 @@ def sample_characteristics(data: pd.DataFrame) -> pd.DataFrame:
         elif test == "mwu":
             p = stats.mannwhitneyu(values["users"], values["nonusers"]).pvalue
         elif test == "chi2":
-            p = stats.chi2_contingency(pd.crosstab(data["group"], data["sex"])).pvalue
+            p = stats.chi2_contingency(pd.crosstab(data["group"], data[column])).pvalue
         else:
             p = np.nan
         rows.append({**row, "p": float(p), "test": test or ""})
