@@ -82,16 +82,22 @@ def test_non_steady_state_volumes_get_one_regressor_each(fake_fmriprep_func):
     tsv = fake_fmriprep_func.parent / "sub-01_task-rest_desc-confounds_timeseries.tsv"
     table = pd.read_csv(tsv, sep="\t")
     for i in range(2):
-        table[f"non_steady_state_outlier{i:02d}"] = (np.arange(N_SCANS) == i).astype(float)
+        table[f"non_steady_state_outlier{i:02d}"] = (np.arange(N_SCANS) == i).astype(
+            float
+        )
     table.to_csv(tsv, sep="\t", index=False)
 
     default = build_confound_regressors(fake_fmriprep_func, n_compcor=5)
-    variant = build_confound_regressors(fake_fmriprep_func, n_compcor=5, non_steady_state=True)
+    variant = build_confound_regressors(
+        fake_fmriprep_func, n_compcor=5, non_steady_state=True
+    )
 
     assert not any(c.startswith("non_steady_state") for c in default.columns)
     added = [c for c in variant.columns if c.startswith("non_steady_state")]
     assert added == ["non_steady_state_000", "non_steady_state_001"]
-    assert variant["non_steady_state_001"].tolist() == [0.0, 1.0] + [0.0] * (N_SCANS - 2)
+    assert variant["non_steady_state_001"].tolist() == [0.0, 1.0] + [0.0] * (
+        N_SCANS - 2
+    )
 
 
 def test_build_confound_regressors_selects_expected_columns(fake_fmriprep_func):

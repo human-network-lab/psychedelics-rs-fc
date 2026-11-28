@@ -6,9 +6,9 @@ from psychedelics_rs_fc.participants import (
     build_analysis_cohort,
     clean_participants,
     load_behaviour,
-    load_matching,
     load_cohort,
     load_cohort_values,
+    load_matching,
     sample_characteristics,
 )
 

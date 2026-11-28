@@ -104,11 +104,15 @@ def load_matching(raw: pd.DataFrame) -> pd.DataFrame:
         ``large_city`` (city over 500,000 inhabitants) and the columns of
         ``MATCHING_COLUMNS`` under their new names.
     """
-    missing = ({"Sub_id", "education", "residence"} | set(MATCHING_COLUMNS)) - set(raw.columns)
+    missing = ({"Sub_id", "education", "residence"} | set(MATCHING_COLUMNS)) - set(
+        raw.columns
+    )
     if missing:
         raise ValueError(f"missing columns: {sorted(missing)}")
     matching = raw[list(MATCHING_COLUMNS)].rename(columns=MATCHING_COLUMNS)
-    matching.insert(0, "large_city", raw["residence"].str.startswith("City—population over 500K"))
+    matching.insert(
+        0, "large_city", raw["residence"].str.startswith("City—population over 500K")
+    )
     matching.insert(0, "higher_education", raw["education"] != "Secondary")
     matching.insert(0, "sub", raw["Sub_id"].map(lambda n: f"sub-{int(n):02d}"))
     return matching.reset_index(drop=True)

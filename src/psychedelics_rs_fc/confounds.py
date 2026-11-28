@@ -40,7 +40,7 @@ def build_confound_regressors(
         n_compcor=n_compcor,
     )
     if non_steady_state and sample_mask is not None:
-        dropped = sorted(set(range(len(confounds))) - set(int(i) for i in sample_mask))
+        dropped = sorted(set(range(len(confounds))) - {int(i) for i in sample_mask})
         for i in dropped:
             spike = np.zeros(len(confounds))
             spike[i] = 1.0
