@@ -8,6 +8,7 @@ from psychedelics_rs_fc.participants import (
     load_behaviour,
     load_cohort,
     load_cohort_values,
+    load_matching,
     sample_characteristics,
 )
 
@@ -125,6 +126,13 @@ def _cohort_config(tmp_path):
             "PIQ_GAP": [2.0, np.nan, np.nan],
             "PERS_Pos": [3, 4, 5],
             "PERS_Neg": [1, 2, 3],
+            "education": ["Secondary", "Bachelor’s degree", "Master’s degree"],
+            "residence": ["Village", "City—population over 500K", "Village"],
+            "AUDIT.C_Sum": [2, 3, 4],
+            "CUDIT.R_Sum": [0, 1, 2],
+            "Stims_lt": [0, 0, 1],
+            "Emps_lt": [1, 0, 0],
+            "Diss_lt": [0, 0, 0],
         }
     ).to_csv(tmp_path / "behaviour.csv", index=False)
     return {
@@ -228,9 +236,19 @@ def test_sample_characteristics_summaries_and_tests():
             "piq_gap": [4.0] * 4 + [np.nan] * 4,
             "pers_pos": [30, 31, 32, 33, 30, 31, 32, 33],
             "pers_neg": [20, 21, 22, 23, 20, 21, 22, 23],
+            "higher_education": [True, True, False, True, True, False, False, False],
+            "large_city": [True] * 8,
+            "audit_c": [1, 2, 3, 4, 1, 2, 3, 4],
+            "cudit_r": [0, 0, 1, 2, 0, 0, 1, 2],
+            "stimulants_lifetime": [0, 0, 1, 5, 0, 0, 0, 1],
+            "empathogens_lifetime": [0, 1, 2, 3, 0, 0, 1, 1],
+            "dissociatives_lifetime": [0] * 8,
         }
     )
     table = sample_characteristics(data).set_index("variable")
+    assert table.loc["higher_education", ["users_a", "nonusers_a"]].tolist() == [3, 1]
+    assert table.loc["higher_education", "test"] == "chi2"
+    assert table.loc["audit_c", "p"] == pytest.approx(1.0)
     assert table.loc["n", ["users_a", "nonusers_a"]].tolist() == [4, 4]
     assert table.loc[
         "sex", ["users_a", "users_b", "nonusers_a", "nonusers_b"]
@@ -245,3 +263,28 @@ def test_sample_characteristics_summaries_and_tests():
     )
     assert table.loc["age", "test"] == "welch" and 0 < table.loc["age", "p"] < 0.05
     assert table.loc["pers_pos", "p"] == pytest.approx(1.0)
+
+
+def test_load_matching_binarises_education_and_residence():
+    raw = pd.DataFrame(
+        {
+            "Sub_id": [3, 12],
+            "education": ["Secondary", "Master’s degree"],
+            "residence": ["City—population over 500K", "Village"],
+            "AUDIT.C_Sum": [2, 5],
+            "CUDIT.R_Sum": [0, 3],
+            "Stims_lt": [0, 4],
+            "Emps_lt": [1, 0],
+            "Diss_lt": [0, 0],
+        }
+    )
+    matching = load_matching(raw)
+    assert list(matching["sub"]) == ["sub-03", "sub-12"]
+    assert list(matching["higher_education"]) == [False, True]
+    assert list(matching["large_city"]) == [True, False]
+    assert list(matching["audit_c"]) == [2, 5]
+
+
+def test_load_matching_rejects_missing_columns():
+    with pytest.raises(ValueError, match="residence"):
+        load_matching(pd.DataFrame({"Sub_id": [1], "education": ["Secondary"]}))

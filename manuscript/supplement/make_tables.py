@@ -207,7 +207,8 @@ def group_rows(sections: list[tuple[str | None, list[tuple[str, Path, str]]]], n
 
 # Sensitivity variants of the confirmatory tests: column -> (outputs folder, subfolder
 # under confirmatory/ or None for the primary layout). The two robustness parcellations
-# cover H3-H4 only; tpl2009c (atlases in the data's template space, decision 019) all tests.
+# cover H3-H4 only; tpl2009c (atlases in the data's template space, decision 019) and
+# nonsteady (non-steady-state regressors, decision 020) all tests.
 VARIANTS = [
     ("primary", "outputs", None),
     ("meditation", "outputs", "sensitivity_meditation"),
@@ -215,6 +216,7 @@ VARIANTS = [
     ("n62fd05", "outputs_fd05", None),
     ("n62fd03", "outputs_fd03", None),
     ("nosdc", "outputs_nosdc", None),
+    ("nonsteady", "outputs_nonsteady", None),
     ("tpl2009c", "outputs_tpl2009c", None),
     ("schaefer400", "outputs", "robustness/schaefer400-17networks"),
     ("power264", "outputs", "robustness/power264"),
@@ -235,7 +237,15 @@ def variant_path(analysis: Path, folder: str, sub: str | None, path: str) -> Pat
     return None
 
 
-def sensitivity_table(analysis: Path) -> str:
+# Cell of a sensitivity table: FDR-corrected p (bold below 0.05), BF01 or TOST p.
+SENSITIVITY_CELLS = {
+    "p_fdr": lambda r: f"\\textbf{{{fmt_p(r['ancova_p_fdr'])}}}" if r["ancova_p_fdr"] < 0.05 else fmt_p(r["ancova_p_fdr"]),
+    "bf01": lambda r: num(1 / r["bf10_r0.7071"]),
+    "tost": lambda r: fmt_p(r["tost_p"]),
+}
+
+
+def sensitivity_table(analysis: Path, metric: str = "p_fdr") -> str:
     lines, previous = [], None
     for label, path, outcome in CONFIRMATORY:
         if family_gap(label, previous):
@@ -243,11 +253,12 @@ def sensitivity_table(analysis: Path) -> str:
         cells = []
         for _, folder, sub in VARIANTS:
             file = variant_path(analysis, folder, sub, path)
-            if file is None:
+            # BF01 and TOST use the unadjusted group difference, so the meditation
+            # covariate leaves them as in the primary analysis
+            if file is None or (metric != "p_fdr" and sub == "sensitivity_meditation"):
                 cells.append("--")
                 continue
-            p = stats_file_row(file, outcome)["ancova_p_fdr"]
-            cells.append(f"\\textbf{{{fmt_p(p)}}}" if p < 0.05 else fmt_p(p))
+            cells.append(SENSITIVITY_CELLS[metric](stats_file_row(file, outcome)))
         lines.append(" & ".join([label, *cells]) + r" \\")
         previous = label
     return "\n".join(lines) + "\n\\bottomrule\n"
@@ -469,10 +480,22 @@ SAMPLE_TABLE = [
     ("PERS-S negative", "pers_neg", 1),
 ]
 
+# Supplementary table of the variables on which the original study matched the groups
+MATCHING_TABLE = [
+    ("Higher education, $n$", "higher_education", 0),
+    ("City over 500,000, $n$", "large_city", 0),
+    ("AUDIT-C", "audit_c", 1),
+    ("CUDIT-R", "cudit_r", 1),
+    ("Lifetime uses of other substances", None, 0),
+    ("\\quad stimulants", "stimulants_lifetime", 1),
+    ("\\quad empathogens", "empathogens_lifetime", 1),
+    ("\\quad dissociatives", "dissociatives_lifetime", 1),
+]
+
 
 def sample_cell(r: dict, group: str, digits: int) -> str:
     a, b = r[f"{group}_a"], r[f"{group}_b"]
-    if r["summary"] == "count":
+    if r["summary"] in ("count", "n_true"):
         return str(int(float(a)))
     if r["summary"] == "f_m":
         return f"{int(float(a))} / {int(float(b))}"
@@ -483,10 +506,10 @@ def sample_cell(r: dict, group: str, digits: int) -> str:
     return f"{num(float(a), digits)} ({num(float(b), digits)})"
 
 
-def sample_table(analysis: Path) -> str:
+def sample_table(analysis: Path, spec: list = SAMPLE_TABLE) -> str:
     rows = {r["variable"]: r for r in read_tsv(analysis / REPORTING / "sample_characteristics.tsv")}
     lines = []
-    for label, variable, digits in SAMPLE_TABLE:
+    for label, variable, digits in spec:
         if variable is None:
             lines.append(f"{label} & & & \\\\")
             continue
@@ -540,7 +563,10 @@ def main() -> None:
         "alternative": alternative_table,
         "h3targets": h3targets_table,
         "wholebrain": wholebrain_table,
+        "matching": lambda a: sample_table(a, MATCHING_TABLE),
         "sensitivity": sensitivity_table,
+        "sensitivitybf": lambda a: sensitivity_table(a, "bf01"),
+        "sensitivitytost": lambda a: sensitivity_table(a, "tost"),
         "atlases": atlases_table,
         "atlasspace": atlas_space_table,
         "influential": influential_table,

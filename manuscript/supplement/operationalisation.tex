@@ -13,7 +13,7 @@ GAP, goals and adaptive patterns); JZS, Jeffreys--Zellner--Siow; TOST, two
 one-sided tests.}
 \label{tab:s-operationalisation}
 \footnotesize
-\setlength{\defaultaddspace}{1.5pt}  % tighter row gaps: the table fits under the title
+\setlength{\defaultaddspace}{0pt}  % tighter row gaps: the table fits under the title
 \begin{tabular}{@{}p{0.26\textwidth}p{0.62\textwidth}p{0.08\textwidth}@{}}
 \toprule
 Point & Implementation & Record \\
@@ -113,6 +113,12 @@ Without two uncorrected runs &
 Two users without distortion correction excluded, $N = \Nnosdc$
 (\cref{tab:s-sensitivity}) &
 017 \\
+\addlinespace
+Without the initial non-steady-state volumes &
+One regressor for each initial volume marked as non-steady-state by fMRIPrep
+(\NnonsteadyVolumes{} volumes in \NnonsteadyParticipants{} participants),
+$N = \Nprimary$ (\cref{tab:s-sensitivity}) &
+020 \\
 \addlinespace
 Atlases in the template space of the data &
 Schaefer 200 and Harvard--Oxford in MNI152NLin2009cAsym (TemplateFlow);

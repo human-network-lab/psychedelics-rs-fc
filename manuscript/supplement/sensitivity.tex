@@ -5,30 +5,78 @@
 analysis and its variants; bold, $p_\mathrm{FDR} < 0.05$. Primary: FD
 0.3~mm, $N = \Nprimary$. + meditation: the registered sensitivity model with
 lifetime meditation hours as an additional covariate. $N = \NscannedTotal$: the full
-sample at the registered first-pass threshold (FD 0.5~mm). $N = \NreviewCohort$: the
+sample at the registered first-pass threshold (FD 0.5~mm; not registered). $N = \NreviewCohort$: the
 cohort without the five participants flagged by visual review for mean FD
-$\ge 0.2$~mm or a single-volume FD $\ge 5$~mm, at FD 0.5 and 0.3~mm (not
-registered). No SDC: the primary cohort without the two users whose runs had
-no susceptibility distortion correction, $N = \Nnosdc$ (not registered).
+$\ge 0.2$~mm or a single-volume FD $\ge 5$~mm (\NreviewCohortUsers{} users,
+\NreviewCohortNonusers{} non-users), at FD 0.5 and 0.3~mm (not registered). No SDC: the primary cohort without the two users whose runs had
+no susceptibility distortion correction, $N = \Nnosdc$ (\NnosdcUsers{} users,
+\NnosdcNonusers{} non-users; not registered). Initial volumes: the primary
+analysis with one regressor for each initial volume that fMRIPrep marks as
+non-steady-state, in \NnonsteadyParticipants{} participants (not registered).
 2009c atlases: the registered atlases in the template space of the data,
-MNI152NLin2009cAsym from TemplateFlow, every test (\cref{tab:s-atlasspace};
-not registered). Schaefer 400 and Power 264: the registered parcellation
+MNI152NLin2009cAsym from TemplateFlow, every test (not registered; overlap of
+the regions between the two spaces in \cref{tab:s-atlasspace}). Schaefer 400 and Power 264: the registered parcellation
 robustness check, H3 and H4 only (\cref{tab:s-atlases}). FDR within the
-hypothesis family as in the primary analysis; $^\dagger$one-tailed. The
+hypothesis family as in the primary analysis; $^\dagger$one-tailed. Bayes
+factors and equivalence tests of the same variants are in
+\cref{tab:s-sensitivity-bf,tab:s-sensitivity-tost}. The
 influential-observation check flagged no participant
 (\cref{tab:s-influential}), so its results equal the primary analysis.}
 \label{tab:s-sensitivity}
 \footnotesize
-\begin{tabular}{@{}lrrrrrrrrr@{}}
+\begin{tabular}{@{}lrrrrrrrrrr@{}}
 \toprule
-& & & \multicolumn{4}{c}{Cohort} & \multicolumn{3}{c}{Atlases} \\
-\cmidrule(lr){4-7}\cmidrule(lr){8-10}
+& & & \multicolumn{4}{c}{Cohort} & & \multicolumn{3}{c}{Atlases} \\
+\cmidrule(lr){4-7}\cmidrule(lr){9-11}
 Test & Primary & \shortstack[r]{+\\meditation} & \shortstack[r]{$N = \NscannedTotal$\\FD 0.5} &
 \shortstack[r]{$N = \NreviewCohort$\\FD 0.5} & \shortstack[r]{$N = \NreviewCohort$\\FD 0.3} &
-\shortstack[r]{No\\SDC} & \shortstack[r]{2009c\\atlases} & \shortstack[r]{Schaefer\\400} &
-\shortstack[r]{Power\\264} \\
+\shortstack[r]{No\\SDC} & \shortstack[r]{Initial\\volumes} & \shortstack[r]{2009c\\atlases} &
+\shortstack[r]{Schaefer\\400} & \shortstack[r]{Power\\264} \\
 \midrule
 \sitable{sensitivity}
+\end{tabular}
+\end{table}
+
+\begin{table}
+\caption{Bayes factors $\mathrm{BF}_{01}$ (evidence for no group difference;
+Cauchy prior scale $r = 0.707$) of every confirmatory test in the variants of
+\cref{tab:s-sensitivity}. Values above 3 are moderate evidence for no
+difference, values below 1/3 moderate evidence for a difference. The Bayes
+factor uses the unadjusted group difference, so the meditation covariate leaves
+it as in the primary analysis (--).}
+\label{tab:s-sensitivity-bf}
+\footnotesize
+\begin{tabular}{@{}lrrrrrrrrrr@{}}
+\toprule
+& & & \multicolumn{4}{c}{Cohort} & & \multicolumn{3}{c}{Atlases} \\
+\cmidrule(lr){4-7}\cmidrule(lr){9-11}
+Test & Primary & \shortstack[r]{+\\meditation} & \shortstack[r]{$N = \NscannedTotal$\\FD 0.5} &
+\shortstack[r]{$N = \NreviewCohort$\\FD 0.5} & \shortstack[r]{$N = \NreviewCohort$\\FD 0.3} &
+\shortstack[r]{No\\SDC} & \shortstack[r]{Initial\\volumes} & \shortstack[r]{2009c\\atlases} &
+\shortstack[r]{Schaefer\\400} & \shortstack[r]{Power\\264} \\
+\midrule
+\sitable{sensitivitybf}
+\end{tabular}
+\end{table}
+
+\begin{table}
+\caption{Equivalence tests (TOST $p$, bounds $d = \pm 0.5$) of every confirmatory
+test in the variants of \cref{tab:s-sensitivity}; $p < 0.05$ means the
+groups are equivalent within the bounds. The test uses the unadjusted group
+difference, so the meditation covariate leaves it as in the primary analysis
+(--).}
+\label{tab:s-sensitivity-tost}
+\footnotesize
+\begin{tabular}{@{}lrrrrrrrrrr@{}}
+\toprule
+& & & \multicolumn{4}{c}{Cohort} & & \multicolumn{3}{c}{Atlases} \\
+\cmidrule(lr){4-7}\cmidrule(lr){9-11}
+Test & Primary & \shortstack[r]{+\\meditation} & \shortstack[r]{$N = \NscannedTotal$\\FD 0.5} &
+\shortstack[r]{$N = \NreviewCohort$\\FD 0.5} & \shortstack[r]{$N = \NreviewCohort$\\FD 0.3} &
+\shortstack[r]{No\\SDC} & \shortstack[r]{Initial\\volumes} & \shortstack[r]{2009c\\atlases} &
+\shortstack[r]{Schaefer\\400} & \shortstack[r]{Power\\264} \\
+\midrule
+\sitable{sensitivitytost}
 \end{tabular}
 \end{table}
 

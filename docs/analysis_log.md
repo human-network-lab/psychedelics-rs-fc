@@ -35,7 +35,39 @@ robustness atlases and H3 seed-to-voxel maps: 2026-10-30; FD 0.2 motion path:
 PERS-S: 2026-11-05; variant without distortion correction and the rerun from
 scratch: 2026-11-07; manuscript numbers and the deposit: 2026-11-07 and
 2026-11-08; per-target H3 effects and largest residuals as outputs:
-2026-11-16; atlases in the template space of the data: 2026-11-17.
+2026-11-16; atlases in the template space of the data: 2026-11-17;
+non-steady-state volumes and the matching variables: 2026-11-21.
+
+---
+
+## 2026-11-21 — Non-steady-state volumes (decision 020) and matching variables
+
+fMRIPrep marks eight initial volumes as non-steady-state in seven
+participants of the primary cohort (sub-12 two; sub-13, 26, 29, 39, 47, 62
+one each). The registered confound model omits them, and
+`build_confound_regressors` dropped nilearn's sample mask, so they stayed in
+the primary analysis. Variant `config/variants/nonsteady.yaml`
+(`outputs_nonsteady/`, N = 64, denoising and FC recomputed, 49 min):
+
+| Test | d primary → variant | p_FDR primary → variant | TOST p primary → variant |
+|---|---|---|---|
+| H1a within-DN_A | 0.40 → 0.40 | 0.163 → 0.156 | 0.341 → 0.346 |
+| H2a DMN–CON | 0.34 → 0.34 | 0.322 → 0.342 | 0.268 → 0.256 |
+| H3 amygdala | 0.58 → 0.59 | 0.045 → 0.040 | 0.625 → 0.642 |
+| H3 dACC | −0.03 → −0.04 | 0.768 → 0.719 | 0.031 → 0.036 |
+| H3 mPFC | 0.68 → 0.69 | 0.043 → 0.040 | 0.763 → 0.772 |
+| H3 PCC | 0.58 → 0.59 | 0.045 → 0.040 | 0.623 → 0.635 |
+| H4b putamen–SMN_B | −0.06 → −0.07 | 0.977 → 0.938 | 0.043 → 0.047 |
+| H4c thalamus–SMN_B | −0.02 → −0.03 | 0.977 → 0.938 | 0.029 → 0.032 |
+
+Largest change in d over all tests 0.017; no FDR or equivalence outcome
+changed. In the article: Methods (sensitivity variants), Results, Tables
+S9–S11, Fig. S7, Table S1.
+
+Matching variables of the original study (education, residence, AUDIT-C,
+CUDIT-R, lifetime stimulants, empathogens, dissociatives) in the primary
+cohort, `60_sample_characteristics.py` → `outputs/reporting/sample_characteristics.tsv`:
+no group difference, smallest p = 0.106 (AUDIT-C). SI Table S3.
 
 ---
 

@@ -19,7 +19,7 @@ from nilearn.interfaces.fmriprep import load_confounds
 
 
 def build_confound_regressors(
-    bold_path: Path | str, n_compcor: int = 5
+    bold_path: Path | str, n_compcor: int = 5, non_steady_state: bool = False
 ) -> pd.DataFrame:
     """Build the confound regressor matrix for one subject's rest-run BOLD file.
 
@@ -28,14 +28,23 @@ def build_confound_regressors(
     bold_path : path to the fMRIPrep preprocessed BOLD file (the sibling
         desc-confounds_timeseries.tsv/json are located automatically by nilearn).
     n_compcor : number of aCompCor components to keep per mask (WM and CSF each).
+    non_steady_state : add one regressor per initial volume that fMRIPrep marks as
+        non-steady-state, which removes it from the fit like a spike regressor
+        (sensitivity variant, docs/decisions/020). The registered model has none.
     """
-    confounds, _ = load_confounds(
+    confounds, sample_mask = load_confounds(
         str(bold_path),
         strategy=("motion", "compcor", "high_pass"),
         motion="full",
         compcor="anat_separated",
         n_compcor=n_compcor,
     )
+    if non_steady_state and sample_mask is not None:
+        dropped = sorted(set(range(len(confounds))) - {int(i) for i in sample_mask})
+        for i in dropped:
+            spike = np.zeros(len(confounds))
+            spike[i] = 1.0
+            confounds[f"non_steady_state_{i:03d}"] = spike
     return confounds
 
 

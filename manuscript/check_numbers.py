@@ -29,6 +29,7 @@ CONSTANTS = {
     "0.008", "0.1",  # band-pass (Hz)
     "0.9", "2.32",  # T1w voxel size (mm), echo time (ms)
     "3.11", "1.17", "0.15",  # Python, SciPy, statsmodels versions
+    "2.5",  # ANTs version in the fMRIPrep 24.0.1 container
 }
 DECIMAL = re.compile(r"(?<![\w.])\d+\.\d+(?![\w.])")
 LAYOUT = re.compile(r"\d*\.\d+\\(?:textwidth|columnwidth|linewidth|textheight)|\\arraystretch\}\{\d*\.\d+\}")

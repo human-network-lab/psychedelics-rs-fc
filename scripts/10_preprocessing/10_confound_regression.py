@@ -3,7 +3,9 @@ Build confound regressor matrices for resting-state denoising (preregistration Â
 
 Per subject: 24 head motion parameters + top-N WM/CSF anatomical CompCor
 components + cosine high-pass drift regressors, read from fMRIPrep's
-confounds output (see src/psychedelics_rs_fc/confounds.py). No global signal
+confounds output (see src/psychedelics_rs_fc/confounds.py); with
+preprocessing.non_steady_state also one regressor per initial non-steady-state
+volume (sensitivity variant, docs/decisions/020). No global signal
 regression, no DVARS. FD-based spike regressors and the low-pass filter are
 added in 11_scrub_and_bandpass.py, applied together with these regressors in
 one nilearn call.
@@ -45,7 +47,11 @@ def run(config: dict, subject: str | None) -> None:
             print(f"[WARN] {bold_path} not found â€” skipping {sub_id}")
             continue
 
-        confounds = build_confound_regressors(bold_path, n_compcor=n_compcor_wm)
+        confounds = build_confound_regressors(
+            bold_path,
+            n_compcor=n_compcor_wm,
+            non_steady_state=config["preprocessing"].get("non_steady_state", False),
+        )
 
         out_name = make_filename(sub=sub_id, desc="confounds", suffix="regressors")
         out_path = confounds_dir / out_name

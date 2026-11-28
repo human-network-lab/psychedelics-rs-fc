@@ -30,7 +30,11 @@ group), mean FD (\SampleFdUsers{} vs \SampleFdNonusers~mm, Welch $p = \SampleFdP
 volumes (\SampleFlaggedUsers\% vs \SampleFlaggedNonusers\%, $p = \SampleFlaggedP$; \cref{tab:sample}). Users reported a
 median of \SampleLifetimeMedian{} lifetime psychedelic experiences (interquartile range \SampleLifetimeIqr) and
 \SampleLastyearMedian{} in the past year; the groups did not differ in lifetime meditation practice
-(median \SampleMeditationUsers{} vs \SampleMeditationNonusers{} hours, $p = \SampleMeditationP$).
+(median \SampleMeditationUsers{} vs \SampleMeditationNonusers{} hours, $p = \SampleMeditationP$),
+nor in the other variables on which the original study had matched them:
+education, place of residence, alcohol and cannabis use and lifetime use of
+other substances (all $p \ge \SampleMatchingMinP$; Supplementary
+\cref{tab:s-matching}).
 
 \begin{table}
 \caption{Sample characteristics after the preregistered motion exclusions
@@ -74,8 +78,8 @@ FD is a covariate in every model below.
 \caption{Networks and regions of the confirmatory hypotheses. (a) H1:
 default-mode subnetwork A (DN\_A; Schaefer 200 parcellation, 17 networks)
 and the mPFC and PCC parcel sets of H1b. (b) H2: default mode (DMN), control
-(CON) and salience/ventral attention (SN) networks of the Yeo 7-network
-labels. (c) H3: the five seeds (cortical seeds, Schaefer parcel sets;
+(CON) and salience/ventral attention (SN) networks, labelled by the Schaefer
+7-network atlas. (c) H3: the five seeds (cortical seeds, Schaefer parcel sets;
 bilateral amygdala, Harvard--Oxford atlas, coronal slice $y = -4$). Each
 seed's connectivity is averaged over seven Harvard--Oxford target regions
 (anterior cingulate, frontal medial cortex, frontal pole, middle frontal
@@ -245,8 +249,9 @@ a covariate, repeated H3 and H4 with the Schaefer 400 and Power 264
 parcellations instead of Schaefer 200, and looked for influential
 observations. We added variants with other motion thresholds and exclusions,
 including one without the two users whose runs lacked distortion correction,
-and one with the atlases in the template space of the data (Methods). Supplementary \cref{tab:s-sensitivity} and \cref{fig:s-sensitivity}
-report every test in every variant. The conclusions for H1, H2 and H4 were the
+one with the atlases in the template space of the data and one with
+regressors for the initial non-steady-state volumes (Methods). Supplementary \cref{tab:s-sensitivity,tab:s-sensitivity-bf,tab:s-sensitivity-tost}
+and \cref{fig:s-sensitivity} report every test in every variant. The conclusions for H1, H2 and H4 were the
 same in all of them. Two equivalence results were less stable. With the
 atlases in the template space of the data, the dACC and thalamus outcomes
 were no longer equivalent between groups (TOST $p = \SensTplDaccTost$ and
@@ -257,11 +262,12 @@ registered criterion (largest internally studentised residual
 
 Across the variants, the amygdala, mPFC and PCC effects kept their direction
 and a moderate size ($d = \SensDmin$--$\SensDmax$), but whether they passed
-correction depended on the variant. All three passed in four variants
+correction depended on the variant. All three passed in five variants
 ($p_\mathrm{FDR} \le \SensPassPfdrMax$): with meditation hours as a
 covariate, with all \NscannedTotal{} participants at the first-pass
-threshold of FD 0.5~mm, with the Schaefer 400 parcellation, and with the
-atlases in the template space of the data. With
+threshold of FD 0.5~mm, with the Schaefer 400 parcellation, with the
+atlases in the template space of the data, and with regressors for the
+initial non-steady-state volumes. With
 Schaefer 400, the mPFC effect was the largest of all variants
 ($d = \SensSchaeferMpfcD$, $\mathrm{BF}_{10} = \SensSchaeferMpfcBFten$). In
 the two variants that also excluded the five participants flagged by visual
@@ -274,7 +280,9 @@ two users whose runs lacked distortion correction ($N = \Nnosdc$), the
 effect sizes stayed close to those of the primary analysis
 ($d = \SensNosdcDmin$--$\SensNosdcDmax$, against
 $\HthreeDmin$--$\HthreeDmax$). In this variant, the mPFC effect alone passed
-correction ($p_\mathrm{FDR} = \SensNosdcMpfcPfdr$).
+correction ($p_\mathrm{FDR} = \SensNosdcMpfcPfdr$). The regressors for the initial non-steady-state volumes changed no
+effect size by more than $\SensNonsteadyMaxDdiff$, and every test reached
+the same conclusion as in the primary analysis.
 
 \subsection{Exploratory analyses}
 
