@@ -4,11 +4,11 @@ title: "psychedelics-rs-fc: resting-state functional connectivity in naturalisti
 authors:
   - family-names: Finc
     given-names: Karolina
-    affiliation: Nicolaus Copernicus University in Toruń
+    affiliation: "Institute of Advanced Studies, Centre for Modern Interdisciplinary Technologies, Nicolaus Copernicus University in Toruń, Toruń, Poland"
   - family-names: Adamska-Stolarczyk
     given-names: Iga
-    affiliation: Nicolaus Copernicus University in Toruń
-version: 0.1.0
+    affiliation: "Department of Psychiatry, The Chinese University of Hong Kong, Hong Kong SAR, China"
+version: 1.0.0
 license: MIT
 repository-code: "https://github.com/human-network-lab/psychedelics-rs-fc"
 identifiers:
