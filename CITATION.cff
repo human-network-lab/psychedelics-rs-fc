@@ -12,6 +12,9 @@ version: 1.0.0
 license: MIT
 repository-code: "https://github.com/human-network-lab/psychedelics-rs-fc"
 identifiers:
+  - type: doi
+    value: "10.5281/zenodo.24748474"
+    description: "Zenodo archive of version 1.0"
   - type: url
     value: "https://osf.io/28mjc"
     description: "Preregistration amendment (OSF, registered 2026-06-24)"

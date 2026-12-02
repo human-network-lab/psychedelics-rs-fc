@@ -262,7 +262,8 @@ without running anything.
 
 ## Licence and citation
 
-MIT (`LICENSE`). To cite the code, see `CITATION.cff`.
+MIT (`LICENSE`). To cite the code, see `CITATION.cff`. Version 1.0 is archived
+on Zenodo, https://doi.org/10.5281/zenodo.24748474.
 
 ## Contact
 
