@@ -7,7 +7,8 @@
 Resting-state fMRI functional connectivity analysis comparing naturalistic
 psychedelic users (N=33) vs. non-users (N=34), from the dataset of Orłowski et
 al. (2026, *Human Brain Mapping*). Primary analysis: N=64 (32 users, 32
-non-users) after the preregistered motion rule.
+non-users), after excluding three participants with more than 30% of volumes
+flagged for head motion (framewise displacement above 0.3 mm).
 
 Preprint: Finc, K., Adamska-Stolarczyk, I., Domagalik, A., Orłowski, P., &
 Bola, M. (2026). Resting-state functional connectivity in naturalistic
