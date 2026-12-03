@@ -1,11 +1,17 @@
 # psychedelics-rs-fc
 
 [![CI](https://github.com/human-network-lab/psychedelics-rs-fc/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/human-network-lab/psychedelics-rs-fc/actions/workflows/ci.yml)
+[![bioRxiv](https://img.shields.io/badge/bioRxiv-10.64898%2F2026.12.02.770749-b31b1b)](https://doi.org/10.64898/2026.12.02.770749)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24748474.svg)](https://doi.org/10.5281/zenodo.24748474)
 
 Resting-state fMRI functional connectivity analysis comparing naturalistic
 psychedelic users (N=33) vs. non-users (N=34), from the dataset of Orłowski et
 al. (2026, *Human Brain Mapping*). Primary analysis: N=64 (32 users, 32
 non-users) after the preregistered motion rule.
+
+Preprint: Finc, K., Adamska-Stolarczyk, I., Domagalik, A., Orłowski, P., &
+Bola, M. (2026). Resting-state functional connectivity in naturalistic
+psychedelic users. *bioRxiv*. https://doi.org/10.64898/2026.12.02.770749
 
 Preregistration amendment: https://osf.io/28mjc (registered 2026-06-24),
 amending the original preregistration https://doi.org/10.17605/OSF.IO/CQUJR.
@@ -262,8 +268,10 @@ without running anything.
 
 ## Licence and citation
 
-MIT (`LICENSE`). To cite the code, see `CITATION.cff`. Version 1.0 is archived
-on Zenodo, https://doi.org/10.5281/zenodo.24748474.
+MIT (`LICENSE`). To cite the findings, cite the preprint
+(https://doi.org/10.64898/2026.12.02.770749). To cite the code, see
+`CITATION.cff`; version 1.0 is archived on Zenodo,
+https://doi.org/10.5281/zenodo.24748474.
 
 ## Contact
 

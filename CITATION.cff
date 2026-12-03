@@ -23,3 +23,22 @@ keywords:
   - functional connectivity
   - psychedelics
   - preregistration
+preferred-citation:
+  type: article
+  title: "Resting-state functional connectivity in naturalistic psychedelic users"
+  authors:
+    - family-names: Finc
+      given-names: Karolina
+    - family-names: Adamska-Stolarczyk
+      given-names: Iga
+    - family-names: Domagalik
+      given-names: Aleksandra
+    - family-names: Orłowski
+      given-names: Paweł
+    - family-names: Bola
+      given-names: Michał
+  journal: "bioRxiv"
+  year: 2026
+  month: 12
+  doi: "10.64898/2026.12.02.770749"
+  url: "https://www.biorxiv.org/content/10.64898/2026.12.02.770749v1"
