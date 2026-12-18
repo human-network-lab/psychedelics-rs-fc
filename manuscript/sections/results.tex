@@ -1,40 +1,31 @@
 \section{Results}
 
 We tested four preregistered hypotheses about whether users differ from
-non-users at rest, outside the acute state, in sets of connections that
-change during drug action (Introduction; \cref{fig:design}). In H1 and H2,
-we examined the default mode network (DMN), within itself and with other
-networks, in H3 five regions involved in emotional processing, and in H4 the
-coupling of subcortical regions with sensorimotor cortex. Each outcome entered
-an ANCOVA with group, age, sex and mean framewise displacement, with false
-discovery rate (FDR) correction within each hypothesis. Because a
-non-significant test cannot show that groups are alike, every test was also
-complemented by a Bayes factor and an equivalence test (Methods). A Bayes
-factor for the null ($\mathrm{BF}_{01}$) above 3 means that the data are at
-least three times more likely under no difference than under a difference.
-The equivalence test (TOST) evaluates whether an effect is smaller than
-$d = 0.5$, the smallest effect of interest. \Cref{fig:overview} and
+non-users at rest in sets of connections that change during drug action
+(\cref{fig:design}). Because a non-significant test cannot show that groups
+are alike, every test was complemented by a Bayes factor for the null
+($\mathrm{BF}_{01}$; values above 3 mean that the data are at least three
+times more likely under no difference) and an equivalence test (TOST) against
+$d = \pm 0.5$, the smallest effect of interest. \Cref{fig:overview} and
 \cref{tab:confirmatory} show all twelve tests.
 
 \subsection{Sample and head motion}
 
-We first examined whether the two groups were comparable and whether head
-motion could confound a group comparison of connectivity. Of the \NscannedTotal{} participants with usable data (\NscannedUsers{} psychedelic users, \NscannedNonusers{} non-users;
-Methods), \Nprimary{} were included in the analysis. The preregistered motion path excludes a participant
-when more than 30\% of their volumes are flagged for framewise displacement
-(FD) above the threshold; at FD 0.3~mm, the threshold the quality-control
-path led to (see below), three participants crossed this rule (two
-non-users, one user), leaving \NprimaryUsers{} users and \NprimaryNonusers{} non-users. Users and non-users
-did not differ in age (\SampleAgeUsers{} vs \SampleAgeNonusers{} years), sex (\SampleWomen{} women and \SampleMen{} men in each
-group), mean FD (\SampleFdUsers{} vs \SampleFdNonusers~mm, Welch $p = \SampleFdP$) or the share of flagged
-volumes (\SampleFlaggedUsers\% vs \SampleFlaggedNonusers\%, $p = \SampleFlaggedP$; \cref{tab:sample}). Users reported a
-median of \SampleLifetimeMedian{} lifetime psychedelic experiences (interquartile range \SampleLifetimeIqr) and
-\SampleLastyearMedian{} in the past year; the groups did not differ in lifetime meditation practice
-(median \SampleMeditationUsers{} vs \SampleMeditationNonusers{} hours, $p = \SampleMeditationP$),
-nor in the other variables on which the original study had matched them:
-education, place of residence, alcohol and cannabis use and lifetime use of
-other substances (all $p \ge \SampleMatchingMinP$; Supplementary
-\cref{tab:s-matching}).
+Of the \NscannedTotal{} participants with usable data (\NscannedUsers{}
+users, \NscannedNonusers{} non-users), three (two non-users, one user) had
+more than 30\% of volumes flagged at the final FD threshold of 0.3~mm,
+leaving \NprimaryUsers{} users and \NprimaryNonusers{} non-users. The groups
+did not differ in age (\SampleAgeUsers{} vs \SampleAgeNonusers{} years), sex
+(\SampleWomen{} women and \SampleMen{} men in each group), mean FD
+(\SampleFdUsers{} vs \SampleFdNonusers~mm, Welch $p = \SampleFdP$) or the
+share of flagged volumes (\SampleFlaggedUsers\% vs \SampleFlaggedNonusers\%,
+$p = \SampleFlaggedP$; \cref{tab:sample}). Users reported a median of
+\SampleLifetimeMedian{} lifetime psychedelic experiences (interquartile range
+\SampleLifetimeIqr) and \SampleLastyearMedian{} in the past year. The groups
+did not differ in lifetime meditation practice (median
+\SampleMeditationUsers{} vs \SampleMeditationNonusers{} hours,
+$p = \SampleMeditationP$) or in the other matching variables (all
+$p \ge \SampleMatchingMinP$; Supplementary \cref{tab:s-matching}).
 
 \begin{table}
 \caption{Sample characteristics after the preregistered motion exclusions
@@ -58,20 +49,14 @@ added after the registration (Supplementary \cref{tab:s-e3e4pers}).}
 \end{tabular}
 \end{table}
 
-Motion during scanning can substantially distort estimates of functional
-connectivity and, with them, group comparisons
-\citep{power2012,parkes2018}. Head motion was related to connectivity in the full sample. At the
-registered first-pass threshold of FD 0.5~mm ($N = \NscannedTotal$), participants' mean
-connectivity correlated with their mean FD (Spearman $\rho = \QcfcFirstRho$,
-$p = \QcfcFirstP$), the registered trigger for a tighter threshold. At FD 0.3~mm
-the correlation weakened but remained ($\rho = \QcfcRho$, $p = \QcfcP$,
-$N = \Nprimary$), the share of edges whose connectivity correlated with motion
-(QC--FC) fell from \QcfcEdgesFirst\% to \QcfcEdges\%, and this edge-wise relation depended
-only weakly on the distance between nodes ($r = \QcfcDistanceR$). Tightening stopped at
-0.3~mm, a deviation from the registered rule described in Methods. At FD
-0.2~mm the correlation did not change ($\rho = \QcfcFdPointTwoRho$), while ten
-participants exceeded the 30\% rule (Supplementary \cref{tab:s-motion}). Mean
-FD is a covariate in every model below.
+At the registered first-pass threshold of FD 0.5~mm ($N = \NscannedTotal$),
+participants' mean connectivity correlated with their mean FD (Spearman
+$\rho = \QcfcFirstRho$, $p = \QcfcFirstP$), the registered trigger for a
+tighter threshold. At FD 0.3~mm the correlation weakened but remained
+($\rho = \QcfcRho$, $p = \QcfcP$, $N = \Nprimary$), the share of edges whose
+connectivity correlated with motion (QC--FC) fell from \QcfcEdgesFirst\% to
+\QcfcEdges\%, and this relation depended only weakly on the distance between
+nodes ($r = \QcfcDistanceR$; Supplementary \cref{tab:s-motion}).
 
 \begin{figure*}
 \includegraphics[width=\textwidth]{fig-00a_study-design}
@@ -131,23 +116,17 @@ Test & Tail & Users & Non-users & $d$ [95\% CI] & ANCOVA $p$ & $p_\mathrm{FDR}$ 
 
 \subsection{Connectivity within the default mode network}
 
-In H1, we compared connectivity within subnetwork A of the DMN (DN\_A) and between
-its medial prefrontal (mPFC) and posterior cingulate (PCC) parcels. Acute
-psychedelics weaken connectivity within networks
-\citep{berkovitch2025,girn2026}, but for users tested at rest the
-registration made no directional prediction. Neither test passed FDR
-correction. Connectivity within DN\_A and between the mPFC and PCC was higher
+Acute psychedelics weaken connectivity within networks
+\citep{berkovitch2025,girn2026}, but for users at rest the registration made
+no directional prediction. Neither H1 test passed FDR correction. Connectivity within DN\_A and between the mPFC and PCC was higher
 in users ($d = \HoneAD$ and $\HoneBD$). The Bayes factors favoured neither a
 difference nor its absence ($\mathrm{BF}_{01} = \HoneABF$ and $\HoneBBF$),
 and neither effect was small enough to count as equivalent to zero.
 
 \subsection{Coupling of the default mode network with control and salience networks}
 
-In H2, we compared the connectivity of the DMN with the control (CON) and
-salience/ventral attention (SN) networks. During drug action, the
-connectivity of the DMN with other networks changes
-\citep{roseman2014,tagliazucchi2016,berkovitch2025}, and here too the
-registration made no directional prediction. Neither test passed correction.
+For H2, the registration also made no directional prediction, and neither
+test passed correction.
 DMN--CON connectivity was higher in users ($d = \HtwoAD$), with a Bayes factor
 that favoured neither hypothesis ($\mathrm{BF}_{01} = \HtwoABF$) and no
 equivalence. DMN--SN connectivity differed little ($d = \HtwoBD$). Its Bayes
@@ -159,19 +138,11 @@ networks through their 17-network labels, the registered alternative
 
 \subsection{Connectivity of emotional-processing regions}
 
-Psychedelic experiences are often accompanied by strong emotions
-\citep{griffiths2006,kraehenmann2015,mueller2017,moujaes2025}, and changes in emotional
-functioning are among the effects reported to last beyond the drug state
-\citep{aday2020,barrett2020}. In H3, we therefore asked whether
-five regions involved in emotional processing differ in their connectivity with predefined cortical and limbic targets in users and non-users, without a directional prediction. The seeds were
-the bilateral amygdala, the dorsal anterior cingulate cortex (dACC), the
-dorsolateral prefrontal cortex (DLPFC), the mPFC and the PCC. For each seed,
-the outcome was its mean correlation with seven target regions of the
-Harvard--Oxford atlas implicated in emotional processing (six for the
-amygdala seed, which was not correlated with itself). Higher values indicate
+In H3, the outcome for each of the five seeds was its mean correlation with
+the target regions, without a directional prediction; higher values indicate
 more strongly correlated activity between a seed and its targets.
 
-Three of the five seeds, the amygdala, mPFC and PCC, showed stronger connectivity with their targets in users compared to non-users (\cref{fig:h3}a). The effects were
+Three of the five seeds, the amygdala, mPFC and PCC, showed stronger connectivity with their targets in users (\cref{fig:h3}a). The effects were
 moderate in size ($d = \HthreeDmin$--$\HthreeDmax$) and passed correction
 ($p_\mathrm{FDR} \le \HthreePfdrMax$). Permutation tests gave the same
 result, and so did the registered variant in which voxels shared by a seed
@@ -221,9 +192,8 @@ two effects largely reflect one difference.
 
 \subsection{Subcortical--sensorimotor connectivity}
 
-In H4, we compared the connectivity of the caudate, putamen and thalamus with
-somatomotor network B (SMN\_B). H4 was the only network hypothesis with a
-registered direction. During drug action, the caudate and putamen become more strongly coupled with
+H4 was the only network hypothesis with a registered direction: during drug
+action, the caudate and putamen become more strongly coupled with
 somatomotor networks \citep{girn2026}, and we expected the same increase in
 users. Users showed no such increase. Caudate--SMN\_B connectivity was lower
 in users ($d = \HfourAD$), and putamen--SMN\_B connectivity hardly differed
@@ -232,10 +202,9 @@ moderate evidence against the predicted increase ($\mathrm{BF}_{01} =
 \HfourABF$ and $\HfourBBF$). Putamen--SMN\_B connectivity was also
 equivalent between groups (TOST $p = \HfourBTost$), and two-tailed tests of the
 caudate and putamen did not pass correction either (Supplementary
-\cref{tab:s-alternative}). For the thalamus, the registration expected no
-difference. In the mega-analysis \citep{girn2026}, its acute effect appeared mainly after
-global signal regression, which our pipeline does not apply (Methods).
-Thalamus--SMN\_B connectivity indeed did not differ ($d = \HfourCD$) and was
+\cref{tab:s-alternative}). For the thalamus, whose acute effect appeared mainly
+after global signal regression \citep{girn2026}, the registration expected no
+difference. Thalamus--SMN\_B connectivity indeed did not differ ($d = \HfourCD$) and was
 equivalent between groups (TOST $p = \HfourCTost$). In sum, none of the
 network hypotheses (H1, H2 and H4) separated the groups, and for subcortical--sensorimotor
 connectivity the data favoured the absence of the increase seen during drug
@@ -243,55 +212,40 @@ action.
 
 \subsection{Sensitivity and robustness}
 
-These results could depend on the motion threshold, on who was excluded and
-on the parcellation. The registered checks added lifetime meditation hours as
-a covariate, repeated H3 and H4 with the Schaefer 400 and Power 264
-parcellations instead of Schaefer 200, and looked for influential
-observations. We added variants with other motion thresholds and exclusions,
-including one without the two users whose runs lacked distortion correction,
-one with the atlases in the template space of the data and one with
-regressors for the initial non-steady-state volumes (Methods). Supplementary \cref{tab:s-sensitivity,tab:s-sensitivity-bf,tab:s-sensitivity-tost}
-and \cref{fig:s-sensitivity} report every test in every variant. The conclusions for H1, H2 and H4 were the
-same in all of them. Two equivalence results were less stable. With the
-atlases in the template space of the data, the dACC and thalamus outcomes
-were no longer equivalent between groups (TOST $p = \SensTplDaccTost$ and
-$\SensTplThalamusTost$), while their Bayes factors still favoured no
-difference ($\mathrm{BF}_{01} = \SensTplDaccBF$ and $\SensTplThalamusBF$). No participant was an influential observation under the
-registered criterion (largest internally studentised residual
-\InfluentialMaxResidual, below 3.5), so no model was rerun.
+Supplementary \cref{tab:s-sensitivity,tab:s-sensitivity-bf,tab:s-sensitivity-tost}
+and \cref{fig:s-sensitivity} report every test in every sensitivity variant
+(Methods). The conclusions for H1, H2 and H4 were the same in all of them,
+except that with the atlases in the template space of the data the dACC and
+thalamus outcomes were no longer equivalent between groups (TOST
+$p = \SensTplDaccTost$ and $\SensTplThalamusTost$), while their Bayes
+factors still favoured no difference ($\mathrm{BF}_{01} = \SensTplDaccBF$ and
+$\SensTplThalamusBF$). No participant was an influential observation (largest
+internally studentised residual \InfluentialMaxResidual).
 
 Across the variants, the amygdala, mPFC and PCC effects kept their direction
 and a moderate size ($d = \SensDmin$--$\SensDmax$), but whether they passed
-correction depended on the variant. All three passed in five variants
-($p_\mathrm{FDR} \le \SensPassPfdrMax$): with meditation hours as a
-covariate, with all \NscannedTotal{} participants at the first-pass
-threshold of FD 0.5~mm, with the Schaefer 400 parcellation, with the
-atlases in the template space of the data, and with regressors for the
-initial non-steady-state volumes. With
-Schaefer 400, the mPFC effect was the largest of all variants
-($d = \SensSchaeferMpfcD$, $\mathrm{BF}_{10} = \SensSchaeferMpfcBFten$). In
-the two variants that also excluded the five participants flagged by visual
-review of motion (mean FD $\ge 0.2$~mm or a single-volume FD $\ge 5$~mm; not
-registered; $N = \NreviewCohort$), none of the three passed correction
-($p_\mathrm{FDR} = \SensReviewPfdrMin$--$\SensReviewPfdrMax$).
-The Power 264 atlas, whose cortical seeds are small 5-mm spheres, kept the direction ($d = \SensPowerDmin$--$\SensPowerDmax$), but no
-effect passed correction ($p_\mathrm{FDR} = \SensPowerPfdr$). Without the
-two users whose runs lacked distortion correction ($N = \Nnosdc$), the
-effect sizes stayed close to those of the primary analysis
-($d = \SensNosdcDmin$--$\SensNosdcDmax$, against
-$\HthreeDmin$--$\HthreeDmax$). In this variant, the mPFC effect alone passed
-correction ($p_\mathrm{FDR} = \SensNosdcMpfcPfdr$). The regressors for the initial non-steady-state volumes changed no
-effect size by more than $\SensNonsteadyMaxDdiff$, and every test reached
-the same conclusion as in the primary analysis.
+correction depended on the variant. All three passed
+($p_\mathrm{FDR} \le \SensPassPfdrMax$) with meditation hours as a covariate,
+with all \NscannedTotal{} participants at FD 0.5~mm, with the Schaefer 400
+parcellation (where the mPFC effect was largest, $d = \SensSchaeferMpfcD$,
+$\mathrm{BF}_{10} = \SensSchaeferMpfcBFten$), with the atlases in the
+template space of the data, and with regressors for the initial
+non-steady-state volumes, which changed no effect size by more than
+$\SensNonsteadyMaxDdiff$. None passed in the two variants that also excluded
+five participants flagged by visual review of motion ($N = \NreviewCohort$;
+$p_\mathrm{FDR} = \SensReviewPfdrMin$--$\SensReviewPfdrMax$), nor with the
+Power 264 atlas, whose cortical seeds are small 5-mm spheres
+($d = \SensPowerDmin$--$\SensPowerDmax$, $p_\mathrm{FDR} = \SensPowerPfdr$).
+Without the two users whose runs lacked distortion correction
+($N = \Nnosdc$), effect sizes stayed close to the primary analysis
+($d = \SensNosdcDmin$--$\SensNosdcDmax$) and the mPFC effect alone passed
+correction ($p_\mathrm{FDR} = \SensNosdcMpfcPfdr$).
 
 \subsection{Exploratory analyses}
 
-The exploratory analyses extended the comparison beyond the registered
-hypotheses and carry no confirmatory inference (Methods). We first compared
+The exploratory analyses carry no confirmatory inference. We first compared
 graph measures of the whole-brain network (E1) and the participation
-coefficient of the DMN (E2; Supplementary \cref{tab:s-e1e2}). A region's
-participation coefficient is high when its connections are spread evenly
-across networks. Modularity was slightly higher in users
+coefficient of the DMN (E2; Supplementary \cref{tab:s-e1e2}). Modularity was slightly higher in users
 ($d = \EoneModularityD$, $\mathrm{BF}_{01} = \EoneModularityBF$), the
 opposite direction to the decrease in modularity under LSD
 \citep{tagliazucchi2016}. Global
@@ -306,20 +260,17 @@ Supplementary \cref{tab:s-e5}). The mean over three a priori network pairs
 (Methods) differed little ($d = \EfiveD$), with moderate evidence for no
 difference ($\mathrm{BF}_{01} = \EfiveBF$). A broad transmodal $\times$
 unimodal set including the dorsal attention network was also equivalent
-between groups (TOST $p = \EfiveDanTost$). Because H4c averaged over the
-whole thalamus, it could miss a difference confined to some of its nuclei.
-Splitting the thalamus into ventral and dorsal nuclei (E6; Supplementary
-\cref{tab:s-e6}) showed no such difference. With the registered thalamic
+between groups (TOST $p = \EfiveDanTost$). Splitting the thalamus into
+ventral and dorsal nuclei (E6; Supplementary \cref{tab:s-e6}) showed no
+difference confined to some of its nuclei. With the registered thalamic
 atlas, $d$ was $\EsixVentralD$ for the ventral and $\EsixDorsalD$ for the
 dorsal nuclei, and the parcellation of the mega-analysis \citep{girn2026} gave
 $\EsixTianVentralD$ and $\EsixTianDorsalD$. All four Bayes factors gave
 moderate evidence for no difference.
 
-We also asked whether connectivity scales with the amount of psychedelic
-experience, as it might if repeated use changed it. Within users (E3;
-$N = \NprimaryUsers$), we correlated the six registered connectivity indices
-with four measures: lifetime psychedelic experiences, the two scales of the
-Psychological Insight Questionnaire and meditation hours. None of the
+Within users (E3; $N = \NprimaryUsers$), we correlated the six registered
+connectivity indices with lifetime psychedelic experiences, the two PIQ
+scales and meditation hours. None of the
 \EthreeCount{} Spearman correlations passed FDR correction (smallest
 $p_\mathrm{FDR} = \EthreeMinPfdr$), and neither did the partial correlations
 controlling for age, sex and mean FD. The largest was a negative correlation
@@ -327,8 +278,6 @@ between thalamus--SMN\_B connectivity and the goals-and-adaptive-patterns
 scale ($\rho = \EthreeTopRho$, uncorrected $p = \EthreeTopP$). Across both
 groups (E4; $N = \Nprimary$), correlations with lifetime psychedelic
 experiences and meditation hours were small (all
-$|\rho| \le \EfourMaxAbsRho$), and none passed correction. The registered
-stratification of users by primary substance could not be run, because the
-primary substance was not recorded (Methods). In sum, no exploratory measure
+$|\rho| \le \EfourMaxAbsRho$), and none passed correction. In sum, no exploratory measure
 separated the groups, and connectivity did not scale with psychedelic
 experience.
